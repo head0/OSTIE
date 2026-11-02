@@ -40,8 +40,8 @@ import java.io.File
 class MainActivity : ComponentActivity() {
     private lateinit var mapView: MapView
     private var map: MapLibreMap? = null
-    private lateinit var me: AuthorId
-    private lateinit var clock: HybridClock
+    private val me: AuthorId by lazy { loadOrCreateIdentity() }
+    private val clock: HybridClock by lazy { HybridClock(me, System::currentTimeMillis) }
     private lateinit var session: Session
     private val registry = BuiltinModules.registry()
 
@@ -51,8 +51,6 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
-        me = loadOrCreateIdentity()
-        clock = HybridClock(me, System::currentTimeMillis)
         session = loadOrCreateSession()
 
         mapView = MapView(this)
