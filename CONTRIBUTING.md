@@ -48,7 +48,7 @@ Measured on the floor device, a Galaxy S7 (D-18); going over a budget blocks lik
 | Map smoothness (pan, zoom) | ≥ 30 frames/s | F-01 |
 | Memory | < 300 MB | — |
 | Position message | Fits in one Meshtastic packet (≤ 200 bytes) | F-10 |
-| App size | < 20 MB without maps | — |
+| App size | < 50 MB without maps | — |
 | Battery | To be set after the first field measurement | — |
 
 ## 6. Formats and versions

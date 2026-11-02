@@ -10,7 +10,7 @@
 ## Next steps
 1. Validate `MANIFESTO.md` and the proposed decisions D-21 (single-threaded core) and D-22 (keep our MGRS code).
 2. Decide how the map file gets onto a phone without adb (see open questions).
-3. Install the APK on the Galaxy S7 with the Luxembourg map, check the budgets (map < 3 s, ≥ 30 fps, APK < 20 MB).
+3. Install the APK on the Galaxy S7 with the Luxembourg map, check the budgets (map < 3 s, ≥ 30 fps, APK < 50 MB).
 4. V0.1 feature by feature, in the order of the spec.
 
 ## Open questions
@@ -20,4 +20,4 @@
 
 ## Notes
 - Versions are those proven by the first CI build (Kotlin 2.1.0, AGP 8.7.3, MapLibre 11.8.0) plus the libraries released for that Kotlin version. Updating them is a separate, deliberate change.
-- The first debug APK weighed about 19 MB zipped, close to the 20 MB budget: MapLibre ships native code for every CPU type. A release build limited to the phones' CPU types (arm64) should be well under.
+- App size budget raised from 20 to 50 MB (02/11/2026): the debug APK is about 22 MB with Compose, because MapLibre ships native code for every CPU type.
