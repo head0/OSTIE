@@ -1,59 +1,62 @@
-# Règles du projet OSTIE
+# OSTIE project rules
 
-OSTIE doit rester simple à utiliser, simple à lire et simple à reprendre. Ces règles s'appliquent à chaque modification ; une modification qui en enfreint une est refusée, quelle que soit sa qualité par ailleurs.
+OSTIE must stay simple to use, simple to read and simple to take over. These rules apply to every change; a change that breaks one is refused, however good it is otherwise.
 
-## 1. KISS, vérifiable
+## 1. KISS, verifiable
 
-- **Une phrase.** Chaque fonction s'explique en une phrase à quelqu'un qui n'a jamais vu l'appli. Sinon, elle est trop compliquée.
-- **Budgets par version.** V0.1 : 5 écrans maximum, 5 réglages maximum. Dépasser un budget demande de retirer ou fusionner autre chose.
-- **Une seule façon de faire chaque chose.** Pas deux chemins pour poser un point.
-- **Pas de code « au cas où ».** On écrit ce que demande une exigence F-xx du [cahier des charges](docs/cahier-des-charges.md), rien d'autre.
+- **One sentence.** Every function can be explained in one sentence to someone who has never seen the app. Otherwise it is too complicated.
+- **Budgets per version.** V0.1: 5 screens at most, 5 settings at most. Going over a budget means removing or merging something else.
+- **One way to do each thing.** Not two paths to drop a point.
+- **No "just in case" code.** We write what an F-xx requirement of the [specification](docs/specification.md) asks for, nothing else.
 
-## 2. Écrit pour le repreneur
+## 2. Written for whoever takes over
 
-- Toute décision structurante a sa fiche dans [docs/DECISIONS.md](docs/DECISIONS.md) : ce qui est choisi, pourquoi, ce qui est écarté. On ne revient pas sur une décision sans nouvelle fiche qui la remplace.
-- Les commentaires expliquent **pourquoi**, jamais **quoi**.
-- Code (noms, commentaires) en anglais, pour être repris hors de France. Documentation utilisateur et cahier des charges en français d'abord. *(Décision D-11, à valider.)*
+- Every structural decision has its entry in [docs/DECISIONS.md](docs/DECISIONS.md): what is chosen, why, what is rejected. A decision is only reversed by a new entry that replaces it.
+- Comments explain **why**, never **what**.
+- Everything in English: code, comments, docs and specification (D-11).
+- File and message formats are documented in [docs/formats/](docs/formats/) (D-17).
 
-## 3. Dépendances
+## 3. Dependencies
 
-- Bibliothèque reconnue plutôt que code maison dès que le problème est déjà résolu ailleurs.
-- Chaque dépendance figure dans la liste ci-dessous avec sa raison. En ajouter une demande une fiche de décision.
-- Versions figées dans `gradle/libs.versions.toml`, mises à jour volontairement.
+- A recognised library rather than in-house code as soon as the problem is solved elsewhere.
+- Every dependency is listed below with its reason. Adding one requires a decision entry.
+- Versions pinned in `gradle/libs.versions.toml`, updated deliberately, one update per change.
 
-| Dépendance | Rôle | Raison |
+| Dependency | Role | Reason |
 | --- | --- | --- |
-| Kotlin stdlib, kotlinx.serialization | Langage, formats | Officiels JetBrains |
-| Jetpack Compose, AndroidX | Interface | Standard Android actuel |
-| MapLibre Native Android | Carte hors ligne | Open source, PMTiles |
-| NGA mgrs-java *(à vérifier)* | Conversion MGRS | Maintenu par l'agence géospatiale américaine |
-| Protobufs Meshtastic | Format Meshtastic | Interopérabilité, GPL-3.0 |
+| Kotlin stdlib, kotlinx.serialization | Language, formats | Official JetBrains libraries, multiplatform |
+| Jetpack Compose, AndroidX Activity | Interface | Current Android standard (D-13) |
+| MapLibre Native Android | Offline map | Open source, PMTiles (D-09) |
+| Meshtastic protobufs *(V0.3)* | Meshtastic format | Interoperability, GPL-3.0 |
+| ktlint *(build only)* | Formatting | Kotlin standard style, checked in CI |
+
+MGRS: our own code, see D-17 and D-22.
 
 ## 4. Tests
 
-- Chaque exigence F-xx a au moins un test dont le nom commence par son numéro (`F17_persoObjectIsNeverSent`).
-- Le cœur (`core/`) se teste sans Android.
-- Aucune modification n'entre si la compilation, les tests ou la mise en forme automatique (ktlint) échouent.
+- Every F-xx requirement has at least one test whose name starts with its number (`F17_privateObjectIsNeverSent`).
+- The core (`core/`) is tested without Android, on the JVM and on an iPhone simulator.
+- No change goes in if the build, the tests or the formatting check (ktlint) fail.
 
-## 5. Budgets mesurés
+## 5. Measured budgets
 
-Mesurés sur l'appareil plancher, un Galaxy S7 (décision D-18) ; un dépassement bloque comme un test qui échoue.
+Measured on the floor device, a Galaxy S7 (D-18); going over a budget blocks like a failing test.
 
-| Budget | Seuil | Exigence |
+| Budget | Threshold | Requirement |
 | --- | --- | --- |
-| Affichage de la carte | < 3 s | F-01 |
-| Fluidité carte (déplacement, zoom) | ≥ 30 images/s | F-01 |
-| Mémoire | < 300 Mo | — |
-| Message de position | Tient dans un paquet Meshtastic (≤ 200 octets) | F-10 |
-| Taille de l'appli | < 20 Mo hors cartes | — |
-| Batterie | À fixer après la première mesure terrain | — |
+| Map display | < 3 s | F-01 |
+| Map smoothness (pan, zoom) | ≥ 30 frames/s | F-01 |
+| Memory | < 300 MB | — |
+| Position message | Fits in one Meshtastic packet (≤ 200 bytes) | F-10 |
+| App size | < 50 MB without maps | — |
+| Battery | To be set after the first field measurement | — |
 
-## 6. Formats et versions
+## 6. Formats and versions
 
-- Le fichier `.ostie` et les messages portent un numéro de version dès la première ligne. Une version ancienne doit toujours pouvoir être lue.
-- Versions de l'appli numérotées (0.1.0, 0.2.0…), chaque version listée dans `CHANGELOG.md`.
+- The `.ostie` file and the messages carry a version number from their first line. An older version must always remain readable.
+- App versions are numbered (0.1.0, 0.2.0…), each listed in `CHANGELOG.md`.
 
 ## 7. Organisation
 
-- Deux mainteneurs minimum avant la V1.
-- Une modification = une demande de fusion, petite, liée à une exigence ou à un bug. Relue par un autre mainteneur.
+- At least two maintainers before V1.
+- One change = one pull request, small, tied to a requirement or a bug. Reviewed by another maintainer.

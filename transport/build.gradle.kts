@@ -1,16 +1,23 @@
 plugins {
-    alias(libs.plugins.kotlin.jvm)
+    alias(libs.plugins.kotlin.multiplatform)
 }
 
 kotlin {
     jvmToolchain(17)
+
+    jvm()
+    // iOS targets make the compiler reject any JVM-only API in common code (D-17).
+    iosArm64()
+    iosSimulatorArm64()
+
+    sourceSets {
+        // Channels only see bytes: no dependency on the core (D-08).
+        commonTest.dependencies {
+            implementation(kotlin("test"))
+        }
+    }
 }
 
-dependencies {
-    // Le transport ne voit que des octets : aucune dépendance vers le cœur.
-    testImplementation(kotlin("test"))
-}
-
-tasks.test {
+tasks.withType<Test>().configureEach {
     useJUnitPlatform()
 }

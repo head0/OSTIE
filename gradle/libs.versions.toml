@@ -1,17 +1,26 @@
-# Versions à confirmer à la première compilation (squelette écrit sans accès aux dépôts Maven).
+# Kotlin, AGP and MapLibre are the versions proven by the first CI build (02/11/2026).
+# The other libraries are the releases built for that Kotlin version. Updates are deliberate, one per change.
 [versions]
 kotlin = "2.1.0"
 agp = "8.7.3"
-maplibre = "11.8.0"   # première version avec PMTiles
-androidx-core = "1.15.0"
-androidx-appcompat = "1.7.0"
+maplibre = "11.8.0" # first version with PMTiles
+kotlinx-serialization = "1.8.0"
+compose-bom = "2024.12.01"
+activity-compose = "1.9.3"
+ktlint-gradle = "12.1.2"
+ktlint-cli = "1.5.0"
 
 [libraries]
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
 maplibre-android = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
-androidx-core = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
-androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
+androidx-compose-bom = { module = "androidx.compose:compose-bom", version.ref = "compose-bom" }
+androidx-compose-foundation = { module = "androidx.compose.foundation:foundation" }
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 
 [plugins]
-kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 android-application = { id = "com.android.application", version.ref = "agp" }
+ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlint-gradle" }

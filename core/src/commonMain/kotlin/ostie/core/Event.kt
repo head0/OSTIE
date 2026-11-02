@@ -1,0 +1,74 @@
+package ostie.core
+
+import kotlinx.serialization.SerialName
+import kotlinx.serialization.Serializable
+
+/**
+ * One event of a session's journal. Immutable.
+ *
+ * Everything the user does becomes an event: create a point, edit a note, delete a track.
+ * The displayed state is rebuilt from the journal ([SessionState]). Sharing a session
+ * means sending the events the other side does not have (D-05).
+ *
+ * `fields` is deliberately a plain text → text map: a module can add its own fields
+ * without changing the format, and an unknown field is kept as is.
+ */
+@Serializable
+data class Event(
+    val id: EventId,
+    val session: SessionId,
+    val stamp: Stamp,
+    val type: String,
+    @SerialName("object") val objectId: ObjectId? = null,
+    val fields: Map<String, String> = emptyMap(),
+) {
+    val author: AuthorId get() = stamp.author
+}
+
+/** Generic event types understood by the core. Modules can add others. */
+object EventTypes {
+    /** Creation of an object; `fields` holds at least [Fields.KIND]. */
+    const val CREATE = "object.create"
+
+    /** Change of some fields of an object; an empty value clears the field. */
+    const val UPDATE = "object.update"
+
+    /** Final deletion of an object. */
+    const val DELETE = "object.delete"
+
+    /** Session metadata (name, area…). */
+    const val SESSION_META = "session.meta"
+
+    val generic = setOf(CREATE, UPDATE, DELETE, SESSION_META)
+}
+
+/** Common field names. */
+object Fields {
+    const val KIND = "kind"
+    const val VISIBILITY = "visibility"
+    const val NAME = "name"
+    const val NOTE = "note"
+    const val LAT = "lat"
+    const val LON = "lon"
+}
+
+/** Basic object kinds. */
+object Kinds {
+    const val POI = "poi"
+    const val NOTE = "note"
+    const val TRACK = "track"
+    const val MEASURE = "measure"
+}
+
+/** An object is private (never sent) or shared. Private by default (D-06). */
+enum class Visibility(
+    val code: String,
+) {
+    PRIVATE("private"),
+    SHARED("shared"),
+    ;
+
+    companion object {
+        fun from(code: String?): Visibility = entries.firstOrNull { it.code == code } ?: PRIVATE
+    }
+}

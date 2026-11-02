@@ -1,0 +1,62 @@
+package ostie.core.module
+
+import ostie.core.Kinds
+
+/**
+ * Modules shipped with the app. The V0.1 ones are solo; the group ones are declared
+ * to reserve their buttons, their logic arrives with their version.
+ */
+object BuiltinModules {
+    /** V0.1: points of interest, notes, tracks, measures. */
+    object Notebook : OstieModule {
+        override val id = "notebook"
+        override val objectKinds = setOf(Kinds.POI, Kinds.NOTE, Kinds.TRACK, Kinds.MEASURE)
+        override val actions =
+            listOf(
+                Action(DROP_POINT, "Drop a point here", Button.VOLUME_UP),
+            )
+    }
+
+    /** V0.1: display modes, compass, grid. */
+    object Navigation : OstieModule {
+        override val id = "navigation"
+        override val actions =
+            listOf(
+                Action(NEXT_MODE, "Change display mode", Button.VOLUME_DOWN),
+                Action(RECENTER, "Back to my position", Button.A),
+            )
+    }
+
+    /** V0.2: priority alert on every channel. */
+    object Sos : OstieModule {
+        override val id = "sos"
+        override val eventTypes = setOf("sos.alert", "sos.cancel")
+        override val actions = listOf(Action(SOS_TRIGGER, "SOS (long press)", Button.SOS))
+        override val groupOnly = true
+    }
+
+    /** V0.2: members' positions. */
+    object Positions : OstieModule {
+        override val id = "positions"
+        override val eventTypes = setOf("position.report")
+        override val groupOnly = true
+    }
+
+    /** V0.4: voice. */
+    object Ptt : OstieModule {
+        override val id = "ptt"
+        override val actions = listOf(Action(PTT_TALK, "Talk (hold)", Button.PTT))
+        override val groupOnly = true
+    }
+
+    const val DROP_POINT = "notebook.drop-point"
+    const val NEXT_MODE = "navigation.next-mode"
+    const val RECENTER = "navigation.recenter"
+    const val SOS_TRIGGER = "sos.trigger"
+    const val PTT_TALK = "ptt.talk"
+
+    fun registry(): ModuleRegistry =
+        ModuleRegistry().apply {
+            listOf(Notebook, Navigation, Sos, Positions, Ptt).forEach(::register)
+        }
+}
