@@ -1,0 +1,17 @@
+# Versions à confirmer à la première compilation (squelette écrit sans accès aux dépôts Maven).
+[versions]
+kotlin = "2.1.0"
+agp = "8.7.3"
+maplibre = "11.8.0"   # première version avec PMTiles
+androidx-core = "1.15.0"
+androidx-appcompat = "1.7.0"
+
+[libraries]
+maplibre-android = { module = "org.maplibre.gl:android-sdk", version.ref = "maplibre" }
+androidx-core = { module = "androidx.core:core-ktx", version.ref = "androidx-core" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version.ref = "androidx-appcompat" }
+
+[plugins]
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
+kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
+android-application = { id = "com.android.application", version.ref = "agp" }
