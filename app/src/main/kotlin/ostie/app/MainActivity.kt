@@ -76,9 +76,9 @@ class MainActivity : ComponentActivity() {
     private fun perform(actionId: String) {
         when (actionId) {
             BuiltinModules.DROP_POINT -> dropPointAtCenter()
-            BuiltinModules.NEXT_MODE -> toast("Map / relief / satellite modes: coming")
-            BuiltinModules.RECENTER -> toast("GPS position: coming (F-02)")
-            else -> toast("Action \"$actionId\": coming")
+            BuiltinModules.NEXT_MODE -> toast(getString(R.string.coming_display_modes))
+            BuiltinModules.RECENTER -> toast(getString(R.string.coming_gps))
+            else -> toast(getString(R.string.coming_action, actionId))
         }
     }
 
@@ -92,14 +92,14 @@ class MainActivity : ComponentActivity() {
         session.createObject(
             Kinds.POI,
             mapOf(
-                Fields.NAME to "Point $count",
+                Fields.NAME to getString(R.string.point_name, count),
                 Fields.LAT to target.latitude.toString(),
                 Fields.LON to target.longitude.toString(),
             ),
         )
         refreshPoints()
         val mgrs = Mgrs.from(LatLon(target.latitude, target.longitude))
-        toast("Point $count · ${ShortRef.of(mgrs)} · ${mgrs.format()}")
+        toast(getString(R.string.point_dropped, count, ShortRef.of(mgrs).format(), mgrs.format()))
     }
 
     // --- Map ---
@@ -130,7 +130,7 @@ class MainActivity : ComponentActivity() {
         val template = assets.open("map/style.json").bufferedReader().use { it.readText() }
         val file = mapsDir.listFiles { f -> f.extension == "pmtiles" }?.firstOrNull()
         if (file == null) {
-            toast("No map found in ${mapsDir.absolutePath}: see tools/map")
+            toast(getString(R.string.no_map_found, mapsDir.absolutePath))
             return EMPTY_STYLE
         }
         return template.replace("{MAP}", "pmtiles://file://${file.absolutePath}")
@@ -166,7 +166,7 @@ class MainActivity : ComponentActivity() {
     private fun loadOrCreateSession(): Session {
         val last = sessionsDir.listFiles { f -> f.extension == "ostie" }?.maxByOrNull { it.lastModified() }
         return last?.let { runCatching { SessionFile.read(it.readText(), me, clock) }.getOrNull() }
-            ?: Session.create("My area", me, clock)
+            ?: Session.create(getString(R.string.default_session_name), me, clock)
     }
 
     private fun saveSession() {
