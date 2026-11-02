@@ -1,4 +1,4 @@
-name: Compilation et tests
+name: Build and test
 
 on:
   push:
@@ -17,14 +17,35 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Tests du cœur et des transports
-        run: ./gradlew :core:test :transport:test
+      - name: Formatting (ktlint)
+        run: ./gradlew ktlintCheck
 
-      - name: Compilation de l'appli Android
+      - name: Core and transport tests, common code compiled for every target
+        run: ./gradlew :core:build :transport:build
+
+      - name: Android app
         run: ./gradlew :app:assembleDebug
 
-      - name: APK de test
+      - name: Test APK
         uses: actions/upload-artifact@v4
         with:
           name: ostie-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+  # The core must run unchanged on iOS (D-17): its tests also run on an iPhone simulator.
+  # Mac minutes are expensive on a private repository: only for pull requests and main.
+  ios-core:
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Core and transport tests on iOS
+        run: ./gradlew :core:iosSimulatorArm64Test :transport:iosSimulatorArm64Test

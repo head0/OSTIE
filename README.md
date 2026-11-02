@@ -2,51 +2,57 @@
 
 *Open Source Tactical and Informational Equipment*
 
-Une appli Android pour qu'un petit groupe sache où chacun se trouve, partage des points d'intérêt et communique, **sans serveur, sans compte et même sans réseau**. Pensée pour des gens qui ne sont pas des opérateurs : ce qu'ATAK fait en 25 minutes, OSTIE doit le faire en un appui de bouton.
+An Android app so that a small group knows where everyone is, shares points of interest and communicates, **with no server, no account and even no network**. Made for people who are not operators: what ATAK does in 25 minutes, OSTIE should do with one button press.
 
-> **État : squelette (V0.1 en construction).** Le cœur (journal d'événements, sessions, carroyage MGRS, registre de modules) est écrit et testé. L'appli Android est un premier écran carte, pas encore compilé.
+> **Status: skeleton (V0.1 under construction).** The core (event journal, sessions, MGRS grid, module registry) is written and tested on the JVM and iOS. The Android app is a first map screen.
 
-## Le principe
+Read [MANIFESTO.md](MANIFESTO.md) for what OSTIE stands for, and [NEXT.md](NEXT.md) for where the project is.
 
-1. **J'explore mon coin et je note** (V0.1, solo) : une session = une zone, sa carte hors ligne, mes points, notes et traces.
-2. **Je partage avec mon crew** (V0.2) : la session devient un groupe, les autres la rejoignent par QR code.
-3. **On travaille ensemble** (V0.3+) : carte partagée en direct, chat, PTT, sur le premier canal disponible (Wi-Fi local ou mesh OpenMANET, réseau mobile, Meshtastic, talkie).
+## The idea
 
-Le solo est conçu comme déjà partagé : tout est un journal d'événements, chaque objet a un identifiant, un auteur et une visibilité (perso ou partageable). Partager, c'est envoyer les événements que l'autre n'a pas.
+1. **I explore my area and take notes** (V0.1, solo): a session = an area, its offline map, my points, notes and tracks.
+2. **I share with my crew** (V0.2): the session becomes a group, the others join it with a QR code.
+3. **We work together** (V0.3+): live shared map, chat, PTT, over the first available channel (local Wi-Fi or OpenMANET mesh, mobile network, Meshtastic, walkie-talkie).
 
-Le cahier des charges complet : [docs/cahier-des-charges.md](docs/cahier-des-charges.md).
+Solo is designed as already shared: everything is an event journal, every object has an id, an author and a visibility (private or shared). Sharing means sending the events the other side does not have.
 
-## Organisation du code
+Full specification: [docs/specification.md](docs/specification.md). Decisions: [docs/DECISIONS.md](docs/DECISIONS.md). Rules: [CONTRIBUTING.md](CONTRIBUTING.md).
 
-| Dossier | Contenu |
+## Code layout
+
+| Folder | Content |
 | --- | --- |
-| `core/` | Kotlin pur, sans Android : journal d'événements, sessions, fichiers `.ostie`, carroyage MGRS et référence courte, registre de modules. Testé. |
-| `transport/` | L'interface commune des canaux et le routeur (premier canal disponible, silence radio, SOS sur tous les canaux). Testé. |
-| `app/` | L'appli Android : carte MapLibre hors ligne, boutons physiques et manette. |
-| `tools/carte/` | Fabrication du fichier de carte hors ligne (PMTiles). |
-| `docs/` | Cahier des charges. |
+| `core/` | Common Kotlin (Kotlin Multiplatform), no Android or Java: event journal, sessions, `.ostie` files, MGRS grid and short reference, module registry, crypto interfaces. Tested. |
+| `transport/` | Common interface of the channels and the router (first available channel, radio silence, SOS on every channel). Tested. |
+| `app/` | The Android app (Jetpack Compose): offline MapLibre map, physical buttons and gamepad. |
+| `tools/map/` | Building the offline map file (PMTiles). |
+| `docs/` | Specification, decisions, file formats. |
 
-## Compiler et tester
+## Build and test
+
+Nothing to install: GitHub Actions builds and tests every change.
+
+- **Test APK:** *Actions* tab → latest *Build and test* run → `ostie-debug-apk`.
+- **Map file:** *Actions* tab → *Build map* → *Run workflow* → `luxembourg-map`. See [tools/map](tools/map/README.md).
+
+With a local Android SDK:
 
 ```bash
-./gradlew :core:test :transport:test   # tests du cœur, sans Android
-./gradlew :app:assembleDebug           # APK de test (SDK Android requis)
+./gradlew ktlintCheck                      # formatting
+./gradlew :core:build :transport:build     # core tests, without Android
+./gradlew :app:assembleDebug               # test APK
 ```
 
-Chaque modification est compilée et testée par GitHub Actions ; l'APK de test est téléchargeable depuis l'onglet *Actions*.
+## Controls (V0.1)
 
-Pour la carte : voir [tools/carte](tools/carte/README.md), puis copier le `.pmtiles` dans `Android/data/ostie.app/files/cartes/` sur le téléphone.
-
-## Commandes (V0.1)
-
-| Bouton | Action |
+| Button | Action |
 | --- | --- |
-| Volume + | Poser un point au centre de la carte (perso par défaut) |
-| Volume − | Changer de mode d'affichage |
-| A (manette) | Revenir sur ma position |
+| Volume + | Drop a point at the centre of the map (private by default) |
+| Volume − | Change display mode |
+| A (gamepad) | Back to my position |
 
-Les affectations viennent du registre de modules et seront réglables.
+Bindings come from the module registry and will be adjustable.
 
 ## Licence
 
-GPL-3.0, comme Meshtastic et OpenMANET. Voir [LICENSE](LICENSE).
+GPL-3.0, like Meshtastic and OpenMANET. See [LICENSE](LICENSE).

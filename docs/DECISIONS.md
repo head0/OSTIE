@@ -1,52 +1,52 @@
-# Décisions
+# Decisions
 
-Une fiche par décision structurante. On ne modifie pas une fiche acceptée : on en écrit une nouvelle qui la remplace.
+One entry per structural decision. An accepted entry is never edited: a new entry replaces it.
 
-Statuts : **acceptée**, **proposée** (à valider), **remplacée**.
+Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 
 ---
 
-### D-01 — Licence GPL-3.0 · acceptée · 02/11/2026
-**Choix :** GPL-3.0.
-**Pourquoi :** OSTIE utilise les formats Meshtastic (protobufs GPL-3.0) et vise OpenMANET (GPL-3.0). Tout dérivé reste ouvert.
-**Écarté :** Apache 2.0 (incompatible avec les protobufs Meshtastic ; permettrait de fermer un dérivé).
+### D-01 — GPL-3.0 licence · accepted · 02/11/2026
+**Choice:** GPL-3.0.
+**Why:** OSTIE uses the Meshtastic formats (GPL-3.0 protobufs) and targets OpenMANET (GPL-3.0). Every derivative stays open.
+**Rejected:** Apache 2.0 (incompatible with the Meshtastic protobufs; would allow a closed derivative).
 
-### D-02 — Android d'abord, en Kotlin · acceptée · 02/11/2026
-**Choix :** appli Android native en Kotlin ; cœur en Kotlin pur, réutilisable plus tard sur iPhone.
-**Pourquoi :** langage officiel, maintenu longtemps ; boutons physiques, USB, Bluetooth et manettes en natif. Sur iPhone, le multicast demande une autorisation d'Apple.
-**Écarté :** Flutter, React Native (écosystèmes de plugins trop mouvants pour un projet maintenu longtemps).
+### D-02 — Android first, in Kotlin · accepted · 02/11/2026
+**Choice:** native Android app in Kotlin; core in pure Kotlin, reusable on iPhone later.
+**Why:** official language, maintained for the long term; physical buttons, USB, Bluetooth and gamepads natively. On iPhone, multicast needs an authorisation from Apple.
+**Rejected:** Flutter, React Native (plugin ecosystems too volatile for a project maintained for years).
 
-### D-03 — Départ de zéro · acceptée · 02/11/2026
-**Choix :** nouveau code ; seul le client Meshtastic d'OmniTAK (Apache 2.0) peut être repris.
-**Pourquoi :** OmniTAK compte 83 000 lignes et 18 écrans, reproduit ATAK et n'échange rien sans serveur TAK.
-**Écarté :** fork d'OmniTAK, fork d'ATAK-CIV.
+### D-03 — Start from scratch · accepted · 02/11/2026
+**Choice:** new code; only the Meshtastic client of OmniTAK (Apache 2.0) may be reused.
+**Why:** OmniTAK has 83,000 lines and 18 screens, reproduces ATAK and exchanges nothing without a TAK server.
+**Rejected:** fork of OmniTAK, fork of ATAK-CIV.
 
-### D-04 — Zéro serveur, pas de compte · acceptée · 02/11/2026
-**Choix :** aucune infrastructure à héberger ; identité = paire de clés générée sur le téléphone.
-**Pourquoi :** rien à maintenir, rien à faire tomber, aucune donnée personnelle collectée.
-**Conséquence :** sur internet, passage par des relais publics interchangeables (Nostr ou Tor, voir questions ouvertes).
+### D-04 — No server, no account · accepted · 02/11/2026
+**Choice:** no infrastructure to host; identity = a key pair generated on the phone.
+**Why:** nothing to maintain, nothing to take down, no personal data collected.
+**Consequence:** over the internet, traffic goes through interchangeable public relays (Nostr or Tor, see open questions).
 
-### D-05 — Journal d'événements (local-first) · acceptée · 02/11/2026
-**Choix :** une session est un journal d'événements ; l'état se recalcule. Chaque champ : la valeur la plus récente gagne (horloge logique hybride). Suppression définitive.
-**Pourquoi :** le solo est conçu comme déjà partagé ; doublons et désordre sans effet, ce que la radio impose.
-**Écarté :** base « état courant » synchronisée après coup (conversion solo → groupe = réécriture).
+### D-05 — Event journal (local-first) · accepted · 02/11/2026
+**Choice:** a session is a journal of events; the state is rebuilt from it. Each field: the most recent value wins (hybrid logical clock). Deletion is final.
+**Why:** solo is designed as already shared; duplicates and disorder have no effect, which radio requires.
+**Rejected:** a "current state" database synchronised afterwards (turning solo into group would mean a rewrite).
 
-### D-06 — Perso par défaut · acceptée · 02/11/2026
-**Choix :** chaque objet est perso ou partageable, perso par défaut. Un objet perso ne sort jamais de l'appareil.
-**Pourquoi :** on explore et on note pour soi ; partager est un geste volontaire.
+### D-06 — Private by default · accepted · 02/11/2026
+**Choice:** every object is private or shared, private by default. A private object never leaves the device.
+**Why:** one explores and takes notes for oneself; sharing is a deliberate act.
 
-### D-07 — Registre interne de modules, pas d'API publique avant la V1 · acceptée · 02/11/2026
-**Choix :** chaque fonction est un module enregistré (types d'objets, actions, événements) ; les événements inconnus sont conservés et relayés.
-**Pourquoi :** la structure d'un système de plugins sans le contrat à maintenir ; l'API publique viendra quand le registre aura fait ses preuves.
-**Écarté :** API de plugins publique dès le départ (contrat figé trop tôt, sécurité des positions).
+### D-07 — Internal module registry, no public API before V1 · accepted · 02/11/2026
+**Choice:** each function is a registered module (object kinds, actions, events); unknown events are kept and relayed.
+**Why:** the structure of a plugin system without a contract to maintain; the public API will come once the registry has proved itself.
+**Rejected:** a public plugin API from the start (contract frozen too early, security of positions).
 
-### D-08 — Un format de message, plusieurs transports · acceptée · 02/11/2026
-**Choix :** le cœur produit des messages, les canaux ne voient que des octets ; envoi par le premier canal disponible.
-**Pourquoi :** ajouter un canal ne touche pas au reste.
+### D-08 — One message format, several transports · accepted · 02/11/2026
+**Choice:** the core produces messages, channels only see bytes; sending goes through the first available channel.
+**Why:** adding a channel touches nothing else.
 
-### D-09 — Carte MapLibre + PMTiles · acceptée · 02/11/2026
-**Choix :** un fichier PMTiles par zone, posé sur le téléphone ; style inspiré du Plan IGN Classique ; BD TOPO côté France, OpenStreetMap ailleurs.
-**Pourquoi :** hors ligne, un seul fichier, aucun menu d'import (contre-exemple : ATAK).
+### D-09 — MapLibre + PMTiles map · accepted · 02/11/2026
+**Choice:** one PMTiles file per area, placed on the phone; style inspired by the IGN Plan Classique; BD TOPO in France, OpenStreetMap elsewhere.
+**Why:** offline, a single file, no import menu (counter-example: ATAK).
 
 ### D-10 — MGRS is the only reference system · accepted · 02/11/2026
 **Choice:** MGRS is the one true grid. The short "47 12-7" grid (km square + 1–9 keypad) is only an optional display layer drawn on top, derived from MGRS, to make positions easy to say out loud. Full MGRS shown whenever the short form is ambiguous.
@@ -57,12 +57,12 @@ Statuts : **acceptée**, **proposée** (à valider), **remplacée**.
 **Why:** anyone can pick the project up.
 
 ### D-12 — Established libraries over custom code · accepted · 02/11/2026
-**Choix :** kotlinx.serialization pour les formats, une bibliothèque MGRS maintenue (NGA mgrs-java, à vérifier) ; ne garder chez nous que ce qui est propre à OSTIE.
-**Pourquoi :** moins de code à maintenir. Remplace le JSON et la conversion MGRS écrits à la main dans le squelette.
+**Choice:** kotlinx.serialization for formats, a maintained MGRS library (NGA mgrs-java, to be checked); keep in-house only what is specific to OSTIE.
+**Why:** less code to maintain. Replaces the hand-written JSON and MGRS conversion of the skeleton.
 
 ### D-13 — UI in Jetpack Compose · accepted · 02/11/2026
-**Choix :** Compose plutôt que l'ancien système de vues Android.
-**Pourquoi :** standard actuel, ce que connaît un développeur Android qui arrive sur le projet.
+**Choice:** Compose rather than the old Android view system.
+**Why:** current standard, what an Android developer joining the project knows.
 
 ### D-14 — Standard symbols · accepted · 02/11/2026
 **Choice:** a short set of map icons, each mapped to its NATO APP-6 / MIL-STD-2525 code.
@@ -99,3 +99,13 @@ Statuts : **acceptée**, **proposée** (à valider), **remplacée**.
 - *Keys:* the group key travels only in the invitation QR code or link; removing a member rotates the key.
 - *No custom crypto:* standard primitives through maintained libraries (Google Tink on Android, CryptoKit on iOS); independent review before the first group release (V0.2).
 **Limits:** traffic analysis (who talks when) is not hidden. Encryption is not allowed on amateur radio bands: the talkie transport (F-14) must be able to send in clear when the user is on a ham frequency, with a visible warning.
+
+### D-21 — The core is single-threaded · proposed · 02/11/2026
+**Choice:** the core (sessions, clocks, journal, transport router) has no locks. The app uses each session and the router from one thread only (the main thread in V0.1).
+**Why:** locks are platform-specific (`@Synchronized` is JVM-only, D-17), and one thread is enough for a handful of people and a few messages per minute. Removes a class of bugs instead of guarding against it.
+**Consequence:** when radios arrive (V0.2+), received bytes are handed to that one thread before touching a session.
+
+### D-22 — Keep our MGRS code · proposed · 02/11/2026
+**Choice:** the MGRS and UTM conversion stays our own common Kotlin code (as allowed by D-17).
+**Why:** the one maintained multiplatform candidate found, GeoGeometry (jillesvangurp, MIT, releases in 2026), is published on its author's own Maven repository rather than Maven Central, is a large geometry library of which we would use one file, and its MGRS part started as a self-described untested draft. Ours is ~400 lines, tested against GeoTrans reference values, and handles the short-grid ambiguity at the 6° E zone boundary (F-15), which needs a projection into a forced zone.
+**Revisit if:** a small, maintained multiplatform MGRS library appears on Maven Central.
