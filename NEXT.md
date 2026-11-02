@@ -15,6 +15,7 @@
 
 ## Open questions
 - **Map file without adb:** Android 12 hides `Android/data/` from file managers, so the PMTiles file cannot simply be copied there by hand. Lightest option: OSTIE opens a `.pmtiles` file tapped in the phone's Downloads ("Open with OSTIE") and copies it into its own folder. One tap, still no import menu (F-01).
+- **Device clocks:** edits are ordered by a hybrid clock. A phone running behind loses ties between edits made without seeing each other; a phone set far ahead drags everyone's stamps forward (ordering still works, displayed times would be wrong). Options: use GPS time when available; flag stamps more than a day ahead.
 - Nostr or Tor for the mobile network · walkie-talkie cable and PTT · session storage (file or SQLite) · group settings in the invitation QR · second maintainer before V1.
 - The living spec document (outside the repo) is still in French; `docs/specification.md` is the English copy.
 
