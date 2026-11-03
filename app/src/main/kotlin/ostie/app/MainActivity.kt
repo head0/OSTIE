@@ -14,7 +14,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -33,6 +35,7 @@ import ostie.core.grid.LatLon
 import ostie.core.grid.Mgrs
 import ostie.core.grid.ShortRef
 import ostie.core.io.SessionFile
+import ostie.core.map.MapInfo
 import ostie.core.module.BuiltinModules
 import java.io.File
 
@@ -86,7 +89,7 @@ class MainActivity : ComponentActivity() {
             when (result) {
                 MapFiles.InstallResult.INSTALLED -> {
                     toast(getString(R.string.map_installed))
-                    loadStyle()
+                    loadStyle(moveToMap = true)
                 }
                 MapFiles.InstallResult.NOT_A_MAP -> toast(getString(R.string.not_a_map))
                 MapFiles.InstallResult.FAILED -> toast(getString(R.string.map_copy_failed))
@@ -94,22 +97,39 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Draws the world map, the region map on top, then the points. */
-    private suspend fun loadStyle() {
+    /**
+     * Draws the world map, the region map on top, then the points. With `moveToMap`, also frames
+     * the region map, or a wide view when there is none; otherwise the view stays where the user left it.
+     */
+    private suspend fun loadStyle(moveToMap: Boolean) {
         val m = map ?: return
-        val style =
+        val (style, regionInfo) =
             withContext(Dispatchers.IO) {
                 val template = assets.open("map/style.json").bufferedReader().use { it.readText() }
                 val world = maps.world()
                 val region = maps.region()
-                if (world == null && region == null) null else MapStyle.compose(template, world, region)
+                val style = if (world == null && region == null) null else MapStyle.compose(template, world, region)
+                style to region?.let(maps::info)
             }
-        if (style == null) {
-            toast(getString(R.string.no_map_found))
-            m.setStyle(Style.Builder().fromJson(EMPTY_STYLE), ::addPointsLayer)
+        if (style == null) toast(getString(R.string.no_map_found))
+        m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE), ::addPointsLayer)
+        if (moveToMap) moveTo(regionInfo)
+    }
+
+    private fun moveTo(region: MapInfo?) {
+        val m = map ?: return
+        if (region == null) {
+            m.cameraPosition = WIDE_VIEW
             return
         }
-        m.setStyle(Style.Builder().fromJson(style), ::addPointsLayer)
+        val bounds =
+            LatLngBounds.from(
+                region.northEast.lat,
+                region.northEast.lon,
+                region.southWest.lat,
+                region.southWest.lon,
+            )
+        m.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, FRAME_PADDING_PX))
     }
 
     // --- Physical buttons (F-05) ---
@@ -157,13 +177,7 @@ class MainActivity : ComponentActivity() {
 
     private fun onMapReady(m: MapLibreMap) {
         map = m
-        m.cameraPosition =
-            CameraPosition
-                .Builder()
-                .target(LatLng(49.6116, 6.1319))
-                .zoom(12.0)
-                .build()
-        lifecycleScope.launch { loadStyle() }
+        lifecycleScope.launch { loadStyle(moveToMap = true) }
     }
 
     private fun addPointsLayer(style: Style) {
@@ -235,6 +249,16 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val POINTS_SOURCE = "ostie-points"
         const val POINTS_LAYER = "ostie-points-layer"
+        const val FRAME_PADDING_PX = 32
+
+        // Without a region map: Europe, where every catalogue region is for now. To revisit when the
+        // first-launch choice shows the catalogue (it can frame the regions on offer instead).
+        val WIDE_VIEW: CameraPosition =
+            CameraPosition
+                .Builder()
+                .target(LatLng(48.0, 8.0))
+                .zoom(3.0)
+                .build()
         const val EMPTY_STYLE =
             """{"version":8,"sources":{},"layers":[{"id":"background","type":"background","paint":{"background-color":"#EDEAE2"}}]}"""
     }

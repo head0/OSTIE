@@ -3,6 +3,7 @@ package ostie.app
 import android.content.Context
 import android.net.Uri
 import ostie.core.map.MapFile
+import ostie.core.map.MapInfo
 import java.io.File
 import java.io.IOException
 
@@ -25,6 +26,23 @@ class MapFiles(
 
     /** The region map, if any: the first PMTiles file in the maps folder. */
     fun region(): File? = mapsDir.listFiles { f -> f.extension == "pmtiles" }?.firstOrNull()
+
+    /** Area and zooms of a map file, from its header; `null` if unreadable. */
+    fun info(file: File): MapInfo? =
+        try {
+            file.inputStream().use { input ->
+                val header = ByteArray(MapFile.FULL_HEADER_BYTES)
+                var read = 0
+                while (read < header.size) {
+                    val n = input.read(header, read, header.size - read)
+                    if (n < 0) break
+                    read += n
+                }
+                MapFile.info(header)
+            }
+        } catch (e: IOException) {
+            null
+        }
 
     /**
      * The world map, copied out of the app on first use or after an app update that changed it.
