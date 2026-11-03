@@ -78,6 +78,8 @@ Each requirement has a number and a verifiable criterion: it is done when the cr
 | F-12 | PTT | Live voice on the OpenMANET mesh, voice messages over the internet | Speech heard by the group as long as the PTT button is held | V0.4 |
 | F-13 | Radio silence | A switch cuts every transmission of the app | Switch on: no packet sent by the app | V0.4 |
 | F-14 | Walkie-talkie | Text and positions through a walkie-talkie's audio, Rattlegram style | Message received between two phones each connected to a walkie-talkie | Later |
+| F-24 | Map sources | Add a map source by its server address (satellite, other open data, a group's own server), ATAK style; the app ships with no hidden address, the OSTIE region catalogue is only the default source | A source added by address shows its regions or tiles; removing it leaves already downloaded maps in place | Later |
+| F-25 | Cut an area | Draw a rectangle and download only that area from a source, up to the most detailed level the source has; or cut a piece of a map already on the phone to give to someone. Before downloading, show the estimated size and the warnings: the source sees the exact area, rights depend on the source, the source may disappear (what is downloaded stays) | A 10 km × 10 km area is cut and shown offline; the size estimate is within 20 % of the real size | Later |
 
 ## Limits
 
