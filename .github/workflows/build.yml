@@ -23,6 +23,24 @@ jobs:
       - name: Core and transport tests, common code compiled for every target
         run: ./gradlew :core:build :transport:build
 
+      # The light world map ships inside the app (D-23). Rebuilt once a month, kept in the cache otherwise.
+      - name: Month of the world map
+        id: month
+        run: echo "month=$(date -u +%Y%m)" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/cache@v4
+        id: world-map
+        with:
+          path: app/src/main/assets/map/world.pmtiles
+          key: world-map-z5-${{ steps.month.outputs.month }}
+
+      - name: World map
+        if: steps.world-map.outputs.cache-hit != 'true'
+        run: |
+          curl -sSfL https://github.com/protomaps/go-pmtiles/releases/download/v1.31.0/go-pmtiles_1.31.0_Linux_x86_64.tar.gz \
+            | tar xz -C /usr/local/bin pmtiles
+          tools/map/build-world.sh app/src/main/assets/map/world.pmtiles
+
       - name: Android app
         run: ./gradlew :app:assembleDebug
 

@@ -14,7 +14,7 @@
 
 ## Next steps
 1. ~~Validate `MANIFESTO.md`, D-21 and D-22~~ (done 03/11/2026).
-2. Maps (D-23, F-01 revised): "Open with OSTIE" and the built-in world map first, then the region catalogue and the first-launch choice.
+2. Maps (D-23, F-01 revised): "Open with OSTIE" and the built-in world map (done, pull request #2), then the region catalogue and the first-launch choice.
 3. Install the APK on the Galaxy S7 (or the Tab Active5) with the Luxembourg map, check the budgets (map < 3 s, ≥ 30 fps, APK < 50 MB).
 4. V0.1 feature by feature, in the order of the spec.
 

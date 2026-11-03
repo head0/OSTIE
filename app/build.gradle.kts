@@ -20,6 +20,11 @@ android {
         compose = true
     }
 
+    // Map tiles are already compressed; stored as is, the world map can be read without unpacking.
+    androidResources {
+        noCompress += "pmtiles"
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
