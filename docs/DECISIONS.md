@@ -110,3 +110,15 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Choice:** the MGRS and UTM conversion stays our own common Kotlin code (as allowed by D-17).
 **Why:** the one maintained multiplatform candidate found, GeoGeometry (jillesvangurp, MIT, releases in 2026), is published on its author's own Maven repository rather than Maven Central, is a large geometry library of which we would use one file, and its MGRS part started as a self-described untested draft. Ours is ~400 lines, tested against GeoTrans reference values, and handles the short-grid ambiguity at the 6° E zone boundary (F-15), which needs a projection into a forced zone.
 **Revisit if:** a small, maintained multiplatform MGRS library appears on Maven Central.
+
+### D-23 — Maps come from an OSTIE region catalogue, downloaded in the app · accepted · 03/11/2026
+**Choice:** our GitHub job builds one map file per region (Luxembourg first, then French regions…) and publishes them with a small list. The app offers them at first launch (Luxembourg suggested); maps stay on the phone until the user deletes them, and updating is the user's choice. A light world map (zoom 5, measured at 15 MB) ships inside the app. Any PMTiles file, including the user's own maps, opens with "Open with OSTIE".
+**Why:** no tools needed, no server of our own (any static host can replace GitHub), the host only sees which region was taken, and the phone works after months in a bag. The world map keeps the app useful offline from the first second; zoom 6 (45 MB) would break the 50 MB budget.
+**Rejected:** cutting areas on the fly from Protomaps' daily builds (a third-party service, files deleted after a week, reveals the exact area); asking users to build maps; reading GeoTIFF or GeoPDF in the app (too heavy for the Galaxy S7: they are converted on a PC, recipe in `tools/map`).
+**Later:** map sources added by address (F-24, satellite included) and cutting an area (F-25).
+**Refines D-09:** downloading a region is not an import menu.
+
+### D-24 — No outside address written in the code · accepted · 03/11/2026
+**Choice:** every outside address (map catalogue, map sources, later relays) is a setting with a default value, kept in one place.
+**Why:** a fork points to its own catalogue by changing one line, and a user can switch source without waiting for a new version. Nothing depends on a single host staying alive.
+

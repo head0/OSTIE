@@ -10,7 +10,7 @@ OSTIE is an open source Android app that lets a small group (sized for 4 to 5 pe
 
 ## What it does
 
-- Shows an offline map (topo, relief, satellite) from the moment it opens, without downloading anything.
+- Shows an offline map from the moment it opens: a light world map built in, and the detailed map of your region, downloaded once.
 - Keeps work in **sessions**: an area, its map, its points, notes, tracks and measures. One can come back to it at any time.
 - Gives my position, my heading, and the distance and direction to any point.
 - Records points of interest with one line of text and a photo, each marked private or shared.
@@ -55,7 +55,7 @@ Each requirement has a number and a verifiable criterion: it is done when the cr
 
 | No. | Function | Requirement | Acceptance criterion | Version |
 | --- | --- | --- | --- | --- |
-| F-01 | Map | Topo, relief and satellite offline, from a single file copied to the phone | Airplane mode on: the map shows in under 3 s after opening, with no import menu | V0.1 |
+| F-01 | Map | Topographic map available offline. A light world map (zoom 5, about 1:10,000,000: countries, coasts, large cities, main roads) ships inside the app, so it never opens on an empty screen. At first launch, the user picks a region from the OSTIE catalogue (Luxembourg suggested) and downloads it once over Wi-Fi or mobile data; a map file received from someone else opens with "Open with OSTIE". Once on the phone, a map never expires and needs no network. Relief (hillshade, contours) is part of the region maps; satellite comes later through map sources (F-24) | Airplane mode on: the map shows in under 3 s after opening; getting a region map takes one choice and one button | V0.1 |
 | F-02 | Position | My position, my heading, my track | Position shown outdoors in under 30 s after the GPS starts | V0.1 |
 | F-03 | Point of interest | Drop a point here or at the centre of the map, with a type, one line of text and a photo | Point dropped with 1 button press, without touching the screen | V0.1 |
 | F-04 | Navigation | Distance and heading to a point, compass | Distance and heading updated continuously while moving | V0.1 |
