@@ -13,6 +13,7 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.maplibre.android.MapLibre
@@ -57,9 +58,12 @@ class MainActivity : ComponentActivity() {
     private lateinit var session: Session
     private val registry = BuiltinModules.registry()
     private var position by mutableStateOf<MapPosition?>(null)
+    private var chooser by mutableStateOf<ChooserState?>(null)
+    private var chooserJob: Job? = null
 
     private val sessionsDir by lazy { File(filesDir, "sessions").apply { mkdirs() } }
     private val maps by lazy { MapFiles(this) }
+    private val downloader by lazy { MapDownloader(this, maps) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -71,7 +75,17 @@ class MainActivity : ComponentActivity() {
         lifecycle.addObserver(MapViewLifecycle(mapView))
         mapView.getMapAsync(::onMapReady)
 
-        setContent { MapScreen(mapView, position) }
+        setContent {
+            MapScreen(
+                mapView,
+                position,
+                chooser,
+                onOpenChooser = ::openChooser,
+                onSelectMap = ::selectMap,
+                onConfirmMap = ::confirmChooser,
+                onCloseChooser = ::closeChooser,
+            )
+        }
         installOpenedMap(intent)
     }
 
@@ -139,12 +153,102 @@ class MainActivity : ComponentActivity() {
         updatePosition()
     }
 
+    // --- Map chooser (D-23) ---
+
+    private fun openChooser() {
+        chooserJob?.cancel()
+        chooser = ChooserState.Loading
+        chooserJob =
+            lifecycleScope.launch {
+                val catalogue = downloader.catalogue()
+                chooser =
+                    if (catalogue == null || catalogue.regions.isEmpty()) {
+                        ChooserState.Offline
+                    } else {
+                        ChooserState.Choosing(catalogue.regions, catalogue.defaultIndex())
+                    }
+            }
+    }
+
+    private fun selectMap(index: Int) {
+        val state = chooser as? ChooserState.Choosing ?: return
+        chooser = state.copy(selected = index.coerceIn(0, state.regions.lastIndex), message = null)
+    }
+
+    /** A, or the main button: retry when offline, download the selected region otherwise. */
+    private fun confirmChooser() {
+        when (val state = chooser) {
+            ChooserState.Offline -> openChooser()
+            is ChooserState.Choosing -> download(state)
+            else -> Unit
+        }
+    }
+
+    /** B, or the close button. Closing during a download cancels it. */
+    private fun closeChooser() {
+        chooserJob?.cancel()
+        chooserJob = null
+        chooser = null
+    }
+
+    private fun download(state: ChooserState.Choosing) {
+        val entry = state.regions[state.selected]
+        chooser = ChooserState.Downloading(entry.name, 0f)
+        chooserJob =
+            lifecycleScope.launch {
+                val result = downloader.download(entry) { chooser = ChooserState.Downloading(entry.name, it) }
+                when (result) {
+                    MapDownloader.Result.INSTALLED -> {
+                        chooser = null
+                        toast(getString(R.string.map_installed))
+                        loadStyle(moveToMap = true)
+                    }
+
+                    MapDownloader.Result.CHECKSUM_MISMATCH -> {
+                        chooser = state.copy(message = getString(R.string.map_checksum_failed))
+                    }
+
+                    MapDownloader.Result.FAILED, MapDownloader.Result.CANCELLED -> {
+                        chooser = state.copy(message = getString(R.string.map_download_failed))
+                    }
+                }
+            }
+    }
+
+    /** While the chooser is open, buttons drive it (F-05): up/down select, A confirms, B closes. */
+    private fun handleChooserKey(keyCode: Int): Boolean {
+        val state = chooser
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_VOLUME_UP -> {
+                if (state is ChooserState.Choosing) selectMap(state.selected - 1)
+            }
+
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                if (state is ChooserState.Choosing) selectMap(state.selected + 1)
+            }
+
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                confirmChooser()
+            }
+
+            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> {
+                closeChooser()
+            }
+
+            else -> {
+                return false
+            }
+        }
+        return true
+    }
+
     // --- Physical buttons (F-05) ---
 
     override fun onKeyDown(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
+        if (chooser != null && handleChooserKey(keyCode)) return true
         val button = KeyMapping.buttonFor(keyCode) ?: return super.onKeyDown(keyCode, event)
         val action = registry.bindings(isGroup = false)[button] ?: return super.onKeyDown(keyCode, event)
         if (event.repeatCount == 0) perform(action.id)
@@ -156,6 +260,7 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.DROP_POINT -> dropPointAtCenter()
             BuiltinModules.NEXT_MODE -> toast(getString(R.string.coming_display_modes))
             BuiltinModules.RECENTER -> toast(getString(R.string.coming_gps))
+            BuiltinModules.CHOOSE_MAP -> openChooser()
             else -> toast(getString(R.string.coming_action, actionId))
         }
     }
@@ -220,7 +325,11 @@ class MainActivity : ComponentActivity() {
         map = m
         m.addOnCameraMoveListener(::updatePosition)
         m.addOnCameraIdleListener(::updatePosition)
-        lifecycleScope.launch { loadStyle(moveToMap = true) }
+        lifecycleScope.launch {
+            loadStyle(moveToMap = true)
+            // First launch, or no region map yet: offer one right away (D-23).
+            if (withContext(Dispatchers.IO) { maps.region() } == null) openChooser()
+        }
     }
 
     private fun addPointsLayer(style: Style) {

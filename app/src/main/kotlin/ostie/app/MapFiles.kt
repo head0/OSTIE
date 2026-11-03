@@ -6,6 +6,7 @@ import ostie.core.map.MapFile
 import ostie.core.map.MapInfo
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 
 /**
  * Where the maps live on the phone (D-23):
@@ -30,16 +31,7 @@ class MapFiles(
     /** Area and zooms of a map file, from its header; `null` if unreadable. */
     fun info(file: File): MapInfo? =
         try {
-            file.inputStream().use { input ->
-                val header = ByteArray(MapFile.FULL_HEADER_BYTES)
-                var read = 0
-                while (read < header.size) {
-                    val n = input.read(header, read, header.size - read)
-                    if (n < 0) break
-                    read += n
-                }
-                MapFile.info(header)
-            }
+            file.inputStream().use { MapFile.info(readHeader(it, MapFile.FULL_HEADER_BYTES)) }
         } catch (e: IOException) {
             null
         }
@@ -72,27 +64,53 @@ class MapFiles(
         return try {
             val input = context.contentResolver.openInputStream(uri) ?: return InstallResult.FAILED
             input.use {
-                val header = ByteArray(MapFile.HEADER_BYTES)
-                var read = 0
-                // InputStream.readNBytes only exists from Android 13; the floor device runs 12 (D-18).
-                while (read < header.size) {
-                    val n = it.read(header, read, header.size - read)
-                    if (n < 0) break
-                    read += n
-                }
-                if (read < header.size || !MapFile.isPmtiles(header)) return InstallResult.NOT_A_MAP
+                val header = readHeader(it, MapFile.HEADER_BYTES)
+                if (!MapFile.isPmtiles(header)) return InstallResult.NOT_A_MAP
                 part.outputStream().use { out ->
                     out.write(header)
                     it.copyTo(out)
                 }
             }
-            mapsDir.listFiles { f -> f.extension == "pmtiles" }?.forEach { it.delete() }
-            if (part.renameTo(File(mapsDir, REGION))) InstallResult.INSTALLED else InstallResult.FAILED
+            replaceRegion(part)
         } catch (e: IOException) {
             InstallResult.FAILED
         } finally {
             part.delete()
         }
+    }
+
+    /** Installs a map downloaded into the app's own storage, replacing the previous region map. */
+    fun install(file: File): InstallResult =
+        try {
+            val header = file.inputStream().use { readHeader(it, MapFile.HEADER_BYTES) }
+            if (MapFile.isPmtiles(header)) replaceRegion(file) else InstallResult.NOT_A_MAP
+        } catch (e: IOException) {
+            InstallResult.FAILED
+        }
+
+    private fun replaceRegion(newMap: File): InstallResult {
+        mapsDir.listFiles { f -> f.extension == "pmtiles" }?.forEach { it.delete() }
+        val target = File(mapsDir, REGION)
+        if (newMap.renameTo(target)) return InstallResult.INSTALLED
+        // Not on the same storage: copy instead.
+        newMap.copyTo(target, overwrite = true)
+        newMap.delete()
+        return InstallResult.INSTALLED
+    }
+
+    /** Reads up to `size` bytes. InputStream.readNBytes only exists from Android 13; the floor device runs 12 (D-18). */
+    private fun readHeader(
+        input: InputStream,
+        size: Int,
+    ): ByteArray {
+        val header = ByteArray(size)
+        var read = 0
+        while (read < size) {
+            val n = input.read(header, read, size - read)
+            if (n < 0) break
+            read += n
+        }
+        return if (read == size) header else header.copyOf(read)
     }
 
     private companion object {

@@ -50,6 +50,7 @@ With a local Android SDK:
 | Volume + | Drop a point at the centre of the map (private by default) |
 | Volume − | Change display mode |
 | A (gamepad) | Back to my position |
+| Y (gamepad) | Choose a map (also the *Maps* button on screen) |
 
 Bindings come from the module registry and will be adjustable.
 

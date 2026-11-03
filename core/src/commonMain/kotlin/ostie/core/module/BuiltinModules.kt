@@ -24,6 +24,7 @@ object BuiltinModules {
             listOf(
                 Action(NEXT_MODE, "Change display mode", Button.VOLUME_DOWN),
                 Action(RECENTER, "Back to my position", Button.A),
+                Action(CHOOSE_MAP, "Choose a map", Button.Y),
             )
     }
 
@@ -52,6 +53,7 @@ object BuiltinModules {
     const val DROP_POINT = "notebook.drop-point"
     const val NEXT_MODE = "navigation.next-mode"
     const val RECENTER = "navigation.recenter"
+    const val CHOOSE_MAP = "navigation.choose-map"
     const val SOS_TRIGGER = "sos.trigger"
     const val PTT_TALK = "ptt.talk"
 
