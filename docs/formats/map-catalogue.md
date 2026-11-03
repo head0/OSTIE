@@ -1,0 +1,53 @@
+# Map catalogue (`catalogue.json`), version 1
+
+The list of ready-made maps the app offers (D-23). Published with the map files by the [OSTIE maps](https://github.com/head0/OSTIE-Maps) repository; the app reads it from an address that is a setting, with this default (D-24):
+
+```
+https://github.com/head0/OSTIE-Maps/releases/latest/download/catalogue.json
+```
+
+A fork can publish its own catalogue in the same format and point its app to it.
+
+## Content
+
+```json
+{
+  "format": "ostie-map-catalogue",
+  "version": "1",
+  "build": "20261103",
+  "attribution": "© OpenStreetMap contributors, ODbL",
+  "regions": [
+    {
+      "id": "luxembourg",
+      "name": "Luxembourg",
+      "file": "luxembourg.pmtiles",
+      "url": "https://github.com/head0/OSTIE-Maps/releases/download/maps-20261103-0317/luxembourg.pmtiles",
+      "bytes": 126000000,
+      "sha256": "…",
+      "bbox": [5.60, 49.38, 6.60, 50.25],
+      "maxzoom": 15
+    }
+  ],
+  "world": { "id": "world", "name": "World", "file": "world.pmtiles", "url": "…", "bytes": 15000000, "sha256": "…", "bbox": [-180, -85, 180, 85], "maxzoom": 5 }
+}
+```
+
+| Key | Content |
+| --- | --- |
+| `format`, `version` | Always `ostie-map-catalogue` and `1` for this version. |
+| `build` | Date (`YYYYMMDD`) of the OpenStreetMap data the maps were made from. |
+| `attribution` | Credit to show with the maps. |
+| `regions` | The maps offered. `id` is stable across builds; `name` is shown to the user. |
+| `url` | Where to download the file: points to one release, so the catalogue and its files always match. |
+| `bytes` | File size, shown before downloading. |
+| `sha256` | Checksum of the file. The app checks it after downloading and keeps the file only if it matches. |
+| `bbox` | Area covered: min longitude, min latitude, max longitude, max latitude (WGS84). |
+| `maxzoom` | Most detailed zoom level in the file (15 ≈ 1:20,000). |
+| `world` | The light world map, same keys. The app ships its own copy; this one is for updating it. |
+
+Every file is a PMTiles version 3 file.
+
+## Rules
+
+- Readers ignore keys they do not know; any other change makes a new version number.
+- A map already downloaded is never removed or changed by a new catalogue: updating is the user's choice.
