@@ -122,3 +122,8 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Choice:** every outside address (map catalogue, map sources, later relays) is a setting with a default value, kept in one place.
 **Why:** a fork points to its own catalogue by changing one line, and a user can switch source without waiting for a new version. Nothing depends on a single host staying alive.
 
+### D-25 — Map labels show local names · accepted · 03/11/2026
+**Choice:** place, water and street names are shown as written on the spot (OpenStreetMap `name`), whatever the phone's language: Thionville stays Thionville on a German phone. Labels stay sparse (D-18): places by importance, water names from zoom 10, street names from zoom 15. Fonts (Noto Sans regular and italic, Latin, Greek and Cyrillic only) ship inside the app.
+**Why:** the name on the map matches the signs, and everyone in a group sees the same name for the same place, which is what matters on the radio.
+**Rejected:** names in the phone's language (two members could read two names for one place); downloading fonts (breaks offline use).
+
