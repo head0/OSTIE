@@ -33,7 +33,7 @@ A local app build without `world.pmtiles` still works: it just has no world map.
 | Base map | OpenStreetMap via Protomaps | ODbL | Done (world + Luxembourg) |
 | Relief | Luxembourg LiDAR, Copernicus DEM elsewhere (hillshade + contours) | Open data | To do |
 | France base map | IGN BD TOPO, same style | Etalab 2.0 | To do |
-| Place names | Bundled fonts (glyphs) | — | To do |
+| Place names | Bundled Noto Sans glyphs | SIL OFL | Done |
 | Satellite | Map sources added by address (F-24) | Depends on the source | Later |
 
-The style (`app/src/main/assets/map/style.json`) is inspired by the IGN Plan Classique. It shows no names yet: the fonts must be bundled first to stay 100 % offline.
+The style (`app/src/main/assets/map/style.json`) is inspired by the IGN Plan Classique. Names are local (D-25), with Noto Sans fonts bundled in `app/src/main/assets/fonts` to stay 100 % offline.

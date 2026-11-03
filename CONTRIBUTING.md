@@ -27,6 +27,7 @@ OSTIE must stay simple to use, simple to read and simple to take over. These rul
 | Kotlin stdlib, kotlinx.serialization | Language, formats | Official JetBrains libraries, multiplatform |
 | Jetpack Compose, AndroidX Activity | Interface | Current Android standard (D-13) |
 | MapLibre Native Android | Offline map | Open source, PMTiles (D-09) |
+| Noto Sans glyphs (Protomaps basemaps-assets) | Map labels | SIL Open Font License, bundled for offline use (D-25); licence in `app/src/main/assets/fonts/OFL.txt` |
 | Meshtastic protobufs *(V0.3)* | Meshtastic format | Interoperability, GPL-3.0 |
 | ktlint *(build only)* | Formatting | Kotlin standard style, checked in CI |
 
