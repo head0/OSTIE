@@ -105,7 +105,7 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Why:** locks are platform-specific (`@Synchronized` is JVM-only, D-17), and one thread is enough for a handful of people and a few messages per minute. Removes a class of bugs instead of guarding against it.
 **Consequence:** when radios arrive (V0.2+), received bytes are handed to that one thread before touching a session.
 
-### D-22 — Keep our MGRS code · proposed · 02/11/2026
+### D-22 — Keep our MGRS code · accepted · 03/11/2026
 **Choice:** the MGRS and UTM conversion stays our own common Kotlin code (as allowed by D-17).
 **Why:** the one maintained multiplatform candidate found, GeoGeometry (jillesvangurp, MIT, releases in 2026), is published on its author's own Maven repository rather than Maven Central, is a large geometry library of which we would use one file, and its MGRS part started as a self-described untested draft. Ours is ~400 lines, tested against GeoTrans reference values, and handles the short-grid ambiguity at the 6° E zone boundary (F-15), which needs a projection into a forced zone.
 **Revisit if:** a small, maintained multiplatform MGRS library appears on Maven Central.

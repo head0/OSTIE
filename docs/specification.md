@@ -68,6 +68,7 @@ Each requirement has a number and a verifiable criterion: it is done when the cr
 | F-20 | Draw | A line or an area with a name and a colour (route, boundary, danger zone) | A 4-point area drawn in under 30 s; exported to KML and GPX without loss | V0.1 |
 | F-21 | Go to coordinate | Type an MGRS grid (full, or short form near the current view) and centre the map on it | Map centred on the right point; ambiguous short form asks for the full grid | V0.1 |
 | F-22 | Session log | Timestamped, readable log of everything that happened: object changes (before → after, rebuilt from the event journal) and radio traffic (sent/received, type, channel, size, from whom). Shown in the session menu, exportable as text for debriefing. Stays on the device. Size-capped: when nearly full, a warning offers two choices: keep rolling (oldest entries overwritten) or save to a file and start fresh. Never rolls over silently. Clearing the log never touches the session itself (its event journal, points, notes) | Any change or packet appears in the log within 1 s; a full day of logging stays under 5 MB on the Galaxy S7 | V0.1 (changes), V0.2 (radio) |
+| F-23 | Coordinate formats | Choose how positions are shown: MGRS (default), decimal latitude/longitude, degrees-minutes-seconds. From any point, copy or share its position in any of these formats. MGRS stays the reference grid (D-10): the setting only changes the text shown. Counts as 1 of the 5 V0.1 settings | A point's position is copied or shared in any of the three formats in two button presses; the three formats designate the same place within 1 m | V0.1 |
 | F-06 | Group | Turn a session into a group, invite by QR code or link, assign leader and member roles | A new member joins in under 1 minute, without creating an account, and receives the shared history | V0.2 |
 | F-07 | Positions | Members' positions live | A member's position visible to the others in under 10 s on local Wi-Fi | V0.2 |
 | F-09 | SOS | Priority alert with position, sent on every channel at once | 1 long press on a button triggers the alert at every reachable member | V0.2 |
@@ -144,7 +145,7 @@ Each version is usable on its own; button navigation is there from the first one
 2. **V0.2 — Group.** Turning a session into a group, invitation by QR or link, roles, members' positions, SOS, encryption. "I share with my crew."
 3. **V0.3 — Collaboration.** Live shared map, chat, channel choice: local Wi-Fi and OpenMANET mesh, Meshtastic, then Nostr for the mobile network.
 4. **V0.4 — Voice and discretion.** Live PTT on MANET, voice messages over the internet, radio silence switch.
-5. **Later.** Rattlegram-style audio modem, iPhone, video, public plugin API.
+5. **Later.** Rattlegram-style audio modem, iPhone, video, public plugin API, commander mode (a group of leaders that sees the other groups through their leaders: each leader relays one unit per group, each group keeps its own key).
 
 ## Open questions
 
