@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
@@ -86,10 +87,20 @@ fun MapChooser(
                                 RoundedCornerShape(8.dp),
                             ).clickable { onSelect(i) }
                             .padding(horizontal = 10.dp, vertical = 8.dp),
-                        horizontalArrangement = Arrangement.SpaceBetween,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        BasicText(region.name, style = if (selected) text.copy(fontWeight = FontWeight.Bold) else text)
-                        BasicText(stringResource(R.string.size_mb, region.bytes / 1_000_000), style = muted)
+                        // The name wraps if it must; the size always stays on one line.
+                        BasicText(
+                            region.name,
+                            style = if (selected) text.copy(fontWeight = FontWeight.Bold) else text,
+                            modifier = Modifier.weight(1f),
+                        )
+                        BasicText(
+                            stringResource(R.string.size_mb, region.bytes / 1_000_000),
+                            style = muted,
+                            softWrap = false,
+                        )
                     }
                 }
                 state.message?.let { BasicText(it, style = text.copy(color = Color(0xFFB3261E))) }
