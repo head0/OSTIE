@@ -100,10 +100,11 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 - *No custom crypto:* standard primitives through maintained libraries (Google Tink on Android, CryptoKit on iOS); independent review before the first group release (V0.2).
 **Limits:** traffic analysis (who talks when) is not hidden. Encryption is not allowed on amateur radio bands: the talkie transport (F-14) must be able to send in clear when the user is on a ham frequency, with a visible warning.
 
-### D-21 — The core is single-threaded · proposed · 02/11/2026
+### D-21 — The core is single-threaded · accepted · 03/11/2026
 **Choice:** the core (sessions, clocks, journal, transport router) has no locks. The app uses each session and the router from one thread only (the main thread in V0.1).
 **Why:** locks are platform-specific (`@Synchronized` is JVM-only, D-17), and one thread is enough for a handful of people and a few messages per minute. Removes a class of bugs instead of guarding against it.
-**Consequence:** when radios arrive (V0.2+), received bytes are handed to that one thread before touching a session.
+**Consequence:** when radios arrive (V0.2+), received bytes are handed to that one thread before touching a session. The queue may serve some messages first (SOS before positions) without changing this decision.
+**Rejected:** locks (deadlock risk, needs a multiplatform library); an immutable session swapped on every change (more memory and work per change, heavy on the Galaxy S7). Either can replace this later without changing any file or message format.
 
 ### D-22 — Keep our MGRS code · accepted · 03/11/2026
 **Choice:** the MGRS and UTM conversion stays our own common Kotlin code (as allowed by D-17).
