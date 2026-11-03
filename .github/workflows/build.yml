@@ -3,6 +3,7 @@ name: Build and test
 on:
   push:
   pull_request:
+  workflow_dispatch:
 
 jobs:
   build:
@@ -51,9 +52,10 @@ jobs:
           path: app/build/outputs/apk/debug/*.apk
 
   # The core must run unchanged on iOS (D-17): its tests also run on an iPhone simulator.
-  # Mac minutes are expensive on a private repository: only for pull requests and main.
+  # On demand only (Actions → Build and test → Run workflow): Mac runners are scarce and costly,
+  # and the iOS app comes later. Every build already compiles the common code without JVM APIs.
   ios-core:
-    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    if: github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4

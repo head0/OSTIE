@@ -35,7 +35,7 @@ MGRS: our own code, see D-17 and D-22.
 ## 4. Tests
 
 - Every F-xx requirement has at least one test whose name starts with its number (`F17_privateObjectIsNeverSent`).
-- The core (`core/`) is tested without Android, on the JVM and on an iPhone simulator.
+- The core (`core/`) is tested without Android, on the JVM at every change and on an iPhone simulator on demand.
 - No change goes in if the build, the tests or the formatting check (ktlint) fail.
 
 ## 5. Measured budgets

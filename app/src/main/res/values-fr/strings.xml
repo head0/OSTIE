@@ -3,7 +3,7 @@
 <resources>
     <string name="default_session_name">Mon coin</string>
     <string name="point_name">Point %1$d</string>
-    <string name="point_dropped">Point %1$d · %2$s · %3$s</string>
+    <string name="point_dropped">Point %1$d · %2$s</string>
     <string name="coming_display_modes">Modes plan / relief / satellite : à venir</string>
     <string name="coming_gps">Position GPS : à venir</string>
     <string name="coming_action">Action « %1$s » : à venir</string>

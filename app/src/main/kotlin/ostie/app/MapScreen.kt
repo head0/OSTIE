@@ -1,16 +1,86 @@
 package ostie.app
 
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.maps.MapView
 
+/** Position under the crosshair: full MGRS, and the short reference when it is unambiguous (F-15). */
+data class MapPosition(
+    val full: String,
+    val short: String?,
+)
+
 /**
  * The map screen. MapLibre only exists as an Android view, so Compose hosts it as is:
- * no wrapper library to maintain (D-12, D-13).
+ * no wrapper library to maintain (D-12, D-13). On top: the crosshair that marks where a point
+ * will be dropped (F-03) and the position under it.
  */
 @Composable
-fun MapScreen(mapView: MapView) {
-    AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+fun MapScreen(
+    mapView: MapView,
+    position: MapPosition?,
+) {
+    Box(Modifier.fillMaxSize()) {
+        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        Crosshair(Modifier.align(Alignment.Center))
+        if (position != null) {
+            PositionReadout(position, Modifier.align(Alignment.TopStart).statusBarsPadding().padding(8.dp))
+        }
+    }
+}
+
+/** Four short arms around an empty centre, dark with a light outline: visible on any map colour. */
+@Composable
+private fun Crosshair(modifier: Modifier) {
+    Canvas(modifier.size(32.dp)) {
+        val gap = 5.dp.toPx()
+        val arm = size.minDimension / 2
+        val arms =
+            listOf(
+                Offset(0f, -1f),
+                Offset(0f, 1f),
+                Offset(-1f, 0f),
+                Offset(1f, 0f),
+            )
+        for ((color, width) in listOf(Color.White to 4.dp.toPx(), Color.Black to 1.5.dp.toPx())) {
+            for (d in arms) {
+                drawLine(color, center + d * gap, center + d * arm, width, StrokeCap.Round)
+            }
+        }
+    }
+}
+
+@Composable
+private fun PositionReadout(
+    position: MapPosition,
+    modifier: Modifier,
+) {
+    val style = TextStyle(color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
+    Column(
+        modifier
+            .background(Color(0xB3000000), RoundedCornerShape(6.dp))
+            .padding(horizontal = 8.dp, vertical = 4.dp),
+    ) {
+        BasicText(position.full, style = style)
+        if (position.short != null) BasicText(position.short, style = style)
+    }
 }

@@ -5,7 +5,7 @@
 ## State
 - Rules, decisions and philosophy are settled: `MANIFESTO.md`, `CONTRIBUTING.md`, `docs/DECISIONS.md` (D-01 to D-24 accepted), spec in `docs/specification.md` (F-01 to F-25). Everything is in English (D-11).
 - The skeleton follows the rules: core and transport in Kotlin Multiplatform common code (JVM + iOS), kotlinx.serialization, crypto interfaces for D-20, Android UI in Jetpack Compose, ktlint in CI. No new feature was added.
-- CI builds and tests everything, including the core on an iPhone simulator (pull requests and `main` only), and a manual *Build map* workflow makes the Luxembourg PMTiles file (126 MB, OpenStreetMap, zoom ≤ 15).
+- CI builds and tests everything at every change (the core on an iPhone simulator on demand only: Mac runners are scarce), and a manual *Build map* workflow makes the Luxembourg PMTiles file (126 MB, OpenStreetMap, zoom ≤ 15).
 - **First prototype tested on 03/11/2026** in the Android emulator (Pixel 6, Android 12L, AOSP image): the offline map shows in about 0.2 s on a desktop PC, and Volume + drops a point. Not yet measured on the Galaxy S7.
 
 ## Known map defects

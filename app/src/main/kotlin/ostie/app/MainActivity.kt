@@ -6,6 +6,9 @@ import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -14,7 +17,9 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
+import org.maplibre.android.camera.CameraUpdateFactory
 import org.maplibre.android.geometry.LatLng
+import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
@@ -29,10 +34,12 @@ import ostie.core.Fields
 import ostie.core.HybridClock
 import ostie.core.Kinds
 import ostie.core.Session
+import ostie.core.grid.GridDisplay
 import ostie.core.grid.LatLon
 import ostie.core.grid.Mgrs
 import ostie.core.grid.ShortRef
 import ostie.core.io.SessionFile
+import ostie.core.map.MapInfo
 import ostie.core.module.BuiltinModules
 import java.io.File
 
@@ -49,6 +56,7 @@ class MainActivity : ComponentActivity() {
     private val clock: HybridClock by lazy { HybridClock(me, System::currentTimeMillis) }
     private lateinit var session: Session
     private val registry = BuiltinModules.registry()
+    private var position by mutableStateOf<MapPosition?>(null)
 
     private val sessionsDir by lazy { File(filesDir, "sessions").apply { mkdirs() } }
     private val maps by lazy { MapFiles(this) }
@@ -63,7 +71,7 @@ class MainActivity : ComponentActivity() {
         lifecycle.addObserver(MapViewLifecycle(mapView))
         mapView.getMapAsync(::onMapReady)
 
-        setContent { MapScreen(mapView) }
+        setContent { MapScreen(mapView, position) }
         installOpenedMap(intent)
     }
 
@@ -86,7 +94,7 @@ class MainActivity : ComponentActivity() {
             when (result) {
                 MapFiles.InstallResult.INSTALLED -> {
                     toast(getString(R.string.map_installed))
-                    loadStyle()
+                    loadStyle(moveToMap = true)
                 }
                 MapFiles.InstallResult.NOT_A_MAP -> toast(getString(R.string.not_a_map))
                 MapFiles.InstallResult.FAILED -> toast(getString(R.string.map_copy_failed))
@@ -94,22 +102,41 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    /** Draws the world map, the region map on top, then the points. */
-    private suspend fun loadStyle() {
+    /**
+     * Draws the world map, the region map on top, then the points. With `moveToMap`, also frames
+     * the region map, or a wide view when there is none; otherwise the view stays where the user left it.
+     */
+    private suspend fun loadStyle(moveToMap: Boolean) {
         val m = map ?: return
-        val style =
+        val (style, regionInfo) =
             withContext(Dispatchers.IO) {
                 val template = assets.open("map/style.json").bufferedReader().use { it.readText() }
                 val world = maps.world()
                 val region = maps.region()
-                if (world == null && region == null) null else MapStyle.compose(template, world, region)
+                val style = if (world == null && region == null) null else MapStyle.compose(template, world, region)
+                style to region?.let(maps::info)
             }
-        if (style == null) {
-            toast(getString(R.string.no_map_found))
-            m.setStyle(Style.Builder().fromJson(EMPTY_STYLE), ::addPointsLayer)
+        if (style == null) toast(getString(R.string.no_map_found))
+        m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE), ::addPointsLayer)
+        if (moveToMap) moveTo(regionInfo)
+    }
+
+    private fun moveTo(region: MapInfo?) {
+        val m = map ?: return
+        if (region == null) {
+            m.cameraPosition = WIDE_VIEW
+            updatePosition()
             return
         }
-        m.setStyle(Style.Builder().fromJson(style), ::addPointsLayer)
+        val bounds =
+            LatLngBounds.from(
+                region.northEast.lat,
+                region.northEast.lon,
+                region.southWest.lat,
+                region.southWest.lon,
+            )
+        m.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, FRAME_PADDING_PX))
+        updatePosition()
     }
 
     // --- Physical buttons (F-05) ---
@@ -149,21 +176,51 @@ class MainActivity : ComponentActivity() {
             ),
         )
         refreshPoints()
-        val mgrs = Mgrs.from(LatLon(target.latitude, target.longitude))
-        toast(getString(R.string.point_dropped, count, ShortRef.of(mgrs).format(), mgrs.format()))
+        val where = positionAt(target, map?.projection?.visibleRegion?.latLngBounds)
+        val text = listOfNotNull(where?.short, where?.full).joinToString(" · ")
+        toast(getString(R.string.point_dropped, count, text))
+    }
+
+    // --- Position under the crosshair (F-03, F-15) ---
+
+    private fun updatePosition() {
+        val m = map ?: return
+        val target = m.cameraPosition.target ?: return
+        position = positionAt(target, m.projection.visibleRegion.latLngBounds)
+    }
+
+    /**
+     * Full MGRS of `target`, plus the short reference unless the screen spans more than one 100 km
+     * square (F-15). `null` where MGRS does not exist (beyond 84° N or 80° S, UPS not handled).
+     */
+    private fun positionAt(
+        target: LatLng,
+        visible: LatLngBounds?,
+    ): MapPosition? {
+        val p = target.wrap()
+        val mgrs = runCatching { Mgrs.from(LatLon(p.latitude, p.longitude)) }.getOrNull() ?: return null
+        val ambiguous =
+            visible == null ||
+                runCatching {
+                    val corners =
+                        listOf(
+                            LatLon(visible.latitudeNorth, visible.longitudeWest),
+                            LatLon(visible.latitudeNorth, visible.longitudeEast),
+                            LatLon(visible.latitudeSouth, visible.longitudeWest),
+                            LatLon(visible.latitudeSouth, visible.longitudeEast),
+                        )
+                    GridDisplay.needsFullReference(corners + LatLon(p.latitude, p.longitude))
+                }.getOrDefault(true)
+        return MapPosition(mgrs.format(), if (ambiguous) null else ShortRef.of(mgrs).format())
     }
 
     // --- Map ---
 
     private fun onMapReady(m: MapLibreMap) {
         map = m
-        m.cameraPosition =
-            CameraPosition
-                .Builder()
-                .target(LatLng(49.6116, 6.1319))
-                .zoom(12.0)
-                .build()
-        lifecycleScope.launch { loadStyle() }
+        m.addOnCameraMoveListener(::updatePosition)
+        m.addOnCameraIdleListener(::updatePosition)
+        lifecycleScope.launch { loadStyle(moveToMap = true) }
     }
 
     private fun addPointsLayer(style: Style) {
@@ -235,6 +292,16 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val POINTS_SOURCE = "ostie-points"
         const val POINTS_LAYER = "ostie-points-layer"
+        const val FRAME_PADDING_PX = 32
+
+        // Without a region map: Europe, where every catalogue region is for now. To revisit when the
+        // first-launch choice shows the catalogue (it can frame the regions on offer instead).
+        val WIDE_VIEW: CameraPosition =
+            CameraPosition
+                .Builder()
+                .target(LatLng(48.0, 8.0))
+                .zoom(3.0)
+                .build()
         const val EMPTY_STYLE =
             """{"version":8,"sources":{},"layers":[{"id":"background","type":"background","paint":{"background-color":"#EDEAE2"}}]}"""
     }
