@@ -6,6 +6,9 @@ import android.view.KeyEvent
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -31,6 +34,7 @@ import ostie.core.Fields
 import ostie.core.HybridClock
 import ostie.core.Kinds
 import ostie.core.Session
+import ostie.core.grid.GridDisplay
 import ostie.core.grid.LatLon
 import ostie.core.grid.Mgrs
 import ostie.core.grid.ShortRef
@@ -52,6 +56,7 @@ class MainActivity : ComponentActivity() {
     private val clock: HybridClock by lazy { HybridClock(me, System::currentTimeMillis) }
     private lateinit var session: Session
     private val registry = BuiltinModules.registry()
+    private var position by mutableStateOf<MapPosition?>(null)
 
     private val sessionsDir by lazy { File(filesDir, "sessions").apply { mkdirs() } }
     private val maps by lazy { MapFiles(this) }
@@ -66,7 +71,7 @@ class MainActivity : ComponentActivity() {
         lifecycle.addObserver(MapViewLifecycle(mapView))
         mapView.getMapAsync(::onMapReady)
 
-        setContent { MapScreen(mapView) }
+        setContent { MapScreen(mapView, position) }
         installOpenedMap(intent)
     }
 
@@ -120,6 +125,7 @@ class MainActivity : ComponentActivity() {
         val m = map ?: return
         if (region == null) {
             m.cameraPosition = WIDE_VIEW
+            updatePosition()
             return
         }
         val bounds =
@@ -130,6 +136,7 @@ class MainActivity : ComponentActivity() {
                 region.southWest.lon,
             )
         m.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, FRAME_PADDING_PX))
+        updatePosition()
     }
 
     // --- Physical buttons (F-05) ---
@@ -169,14 +176,50 @@ class MainActivity : ComponentActivity() {
             ),
         )
         refreshPoints()
-        val mgrs = Mgrs.from(LatLon(target.latitude, target.longitude))
-        toast(getString(R.string.point_dropped, count, ShortRef.of(mgrs).format(), mgrs.format()))
+        val where = positionAt(target, map?.projection?.visibleRegion?.latLngBounds)
+        val text = listOfNotNull(where?.short, where?.full).joinToString(" · ")
+        toast(getString(R.string.point_dropped, count, text))
+    }
+
+    // --- Position under the crosshair (F-03, F-15) ---
+
+    private fun updatePosition() {
+        val m = map ?: return
+        val target = m.cameraPosition.target ?: return
+        position = positionAt(target, m.projection.visibleRegion.latLngBounds)
+    }
+
+    /**
+     * Full MGRS of `target`, plus the short reference unless the screen spans more than one 100 km
+     * square (F-15). `null` where MGRS does not exist (beyond 84° N or 80° S, UPS not handled).
+     */
+    private fun positionAt(
+        target: LatLng,
+        visible: LatLngBounds?,
+    ): MapPosition? {
+        val p = target.wrap()
+        val mgrs = runCatching { Mgrs.from(LatLon(p.latitude, p.longitude)) }.getOrNull() ?: return null
+        val ambiguous =
+            visible == null ||
+                runCatching {
+                    val corners =
+                        listOf(
+                            LatLon(visible.latitudeNorth, visible.longitudeWest),
+                            LatLon(visible.latitudeNorth, visible.longitudeEast),
+                            LatLon(visible.latitudeSouth, visible.longitudeWest),
+                            LatLon(visible.latitudeSouth, visible.longitudeEast),
+                        )
+                    GridDisplay.needsFullReference(corners + LatLon(p.latitude, p.longitude))
+                }.getOrDefault(true)
+        return MapPosition(mgrs.format(), if (ambiguous) null else ShortRef.of(mgrs).format())
     }
 
     // --- Map ---
 
     private fun onMapReady(m: MapLibreMap) {
         map = m
+        m.addOnCameraMoveListener(::updatePosition)
+        m.addOnCameraIdleListener(::updatePosition)
         lifecycleScope.launch { loadStyle(moveToMap = true) }
     }
 
