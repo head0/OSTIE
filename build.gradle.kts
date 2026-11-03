@@ -8,7 +8,9 @@ plugins {
 }
 
 // Every module is checked by the same ktlint version (CONTRIBUTING, section 4).
-val ktlintVersion = libs.versions.ktlint.cli.get()
+val ktlintVersion =
+    libs.versions.ktlint.cli
+        .get()
 
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")

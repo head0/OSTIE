@@ -1,5 +1,6 @@
 package ostie.app
 
+import android.content.Intent
 import android.os.Bundle
 import android.view.KeyEvent
 import android.widget.Toast
@@ -7,6 +8,10 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.maplibre.android.MapLibre
 import org.maplibre.android.camera.CameraPosition
 import org.maplibre.android.geometry.LatLng
@@ -46,7 +51,7 @@ class MainActivity : ComponentActivity() {
     private val registry = BuiltinModules.registry()
 
     private val sessionsDir by lazy { File(filesDir, "sessions").apply { mkdirs() } }
-    private val mapsDir by lazy { File(getExternalFilesDir(null), "maps").apply { mkdirs() } }
+    private val maps by lazy { MapFiles(this) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -59,6 +64,52 @@ class MainActivity : ComponentActivity() {
         mapView.getMapAsync(::onMapReady)
 
         setContent { MapScreen(mapView) }
+        installOpenedMap(intent)
+    }
+
+    /** OSTIE was asked to open a file while already running ("Open with OSTIE"). */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        installOpenedMap(intent)
+    }
+
+    // --- Maps (F-01, D-23) ---
+
+    private fun installOpenedMap(intent: Intent?) {
+        if (intent?.action != Intent.ACTION_VIEW) return
+        val uri = intent.data ?: return
+        // Handled once: the same intent comes back if Android restarts the app.
+        setIntent(Intent())
+        lifecycleScope.launch {
+            toast(getString(R.string.map_copying))
+            val result = withContext(Dispatchers.IO) { maps.install(uri) }
+            when (result) {
+                MapFiles.InstallResult.INSTALLED -> {
+                    toast(getString(R.string.map_installed))
+                    loadStyle()
+                }
+                MapFiles.InstallResult.NOT_A_MAP -> toast(getString(R.string.not_a_map))
+                MapFiles.InstallResult.FAILED -> toast(getString(R.string.map_copy_failed))
+            }
+        }
+    }
+
+    /** Draws the world map, the region map on top, then the points. */
+    private suspend fun loadStyle() {
+        val m = map ?: return
+        val style =
+            withContext(Dispatchers.IO) {
+                val template = assets.open("map/style.json").bufferedReader().use { it.readText() }
+                val world = maps.world()
+                val region = maps.region()
+                if (world == null && region == null) null else MapStyle.compose(template, world, region)
+            }
+        if (style == null) {
+            toast(getString(R.string.no_map_found))
+            m.setStyle(Style.Builder().fromJson(EMPTY_STYLE), ::addPointsLayer)
+            return
+        }
+        m.setStyle(Style.Builder().fromJson(style), ::addPointsLayer)
     }
 
     // --- Physical buttons (F-05) ---
@@ -112,28 +163,19 @@ class MainActivity : ComponentActivity() {
                 .target(LatLng(49.6116, 6.1319))
                 .zoom(12.0)
                 .build()
-        m.setStyle(Style.Builder().fromJson(styleJson())) { style ->
-            style.addSource(GeoJsonSource(POINTS_SOURCE, points()))
-            style.addLayer(
-                CircleLayer(POINTS_LAYER, POINTS_SOURCE).withProperties(
-                    PropertyFactory.circleRadius(7f),
-                    PropertyFactory.circleColor("#E5484D"),
-                    PropertyFactory.circleStrokeWidth(2f),
-                    PropertyFactory.circleStrokeColor("#FFFFFF"),
-                ),
-            )
-        }
+        lifecycleScope.launch { loadStyle() }
     }
 
-    /** The bundled style points to a local PMTiles file (see tools/map). */
-    private fun styleJson(): String {
-        val template = assets.open("map/style.json").bufferedReader().use { it.readText() }
-        val file = mapsDir.listFiles { f -> f.extension == "pmtiles" }?.firstOrNull()
-        if (file == null) {
-            toast(getString(R.string.no_map_found, mapsDir.absolutePath))
-            return EMPTY_STYLE
-        }
-        return template.replace("{MAP}", "pmtiles://file://${file.absolutePath}")
+    private fun addPointsLayer(style: Style) {
+        style.addSource(GeoJsonSource(POINTS_SOURCE, points()))
+        style.addLayer(
+            CircleLayer(POINTS_LAYER, POINTS_SOURCE).withProperties(
+                PropertyFactory.circleRadius(7f),
+                PropertyFactory.circleColor("#E5484D"),
+                PropertyFactory.circleStrokeWidth(2f),
+                PropertyFactory.circleStrokeColor("#FFFFFF"),
+            ),
+        )
     }
 
     private fun points(): FeatureCollection =

@@ -1,29 +1,39 @@
 # Offline maps
 
-OSTIE reads its map from **one PMTiles file** placed on the phone, with no import menu (F-01).
+OSTIE reads its maps as **PMTiles files** (D-09, D-23):
 
-## Build the Luxembourg map
+- a **light world map** (zoom 5, about 15 MB) shipped inside the app, so it never opens on an empty screen;
+- one **region map** with full detail (zoom 15), that the user gets once and keeps.
 
-Without any local tool: *Actions* tab → *Build map* → *Run workflow*. The `luxembourg-map` file is ready a few minutes later in the run's artifacts.
+## How a map gets onto the phone
+
+- **Open with OSTIE:** tap a `.pmtiles` file in the phone's Downloads (or anywhere) and choose OSTIE. The app checks it is a map, copies it into its own folder and shows it. The new region map replaces the previous one.
+- **Coming next:** a catalogue of ready-made regions, offered at first launch (D-23).
+- **For testing:** `adb push luxembourg.pmtiles /sdcard/Android/data/ostie.app/files/maps/` still works.
+
+## Build the maps
+
+Without any local tool: *Actions* tab → *Build map* → *Run workflow*. The `luxembourg-map` file is ready a few minutes later in the run's artifacts. The world map is built by the *Build and test* workflow itself, once a month, and packed into the APK.
 
 With `pmtiles` installed locally:
 
 ```bash
-./build-luxembourg.sh                        # latest Protomaps build
-./build-luxembourg.sh 20261101               # a specific build
-./build-luxembourg.sh 20261101 out.pmtiles   # and an output name
+./build-luxembourg.sh                         # Luxembourg, latest Protomaps build
+./build-luxembourg.sh 20261101 out.pmtiles    # a specific build, an output name
+./build-world.sh ../../app/src/main/assets/map/world.pmtiles   # world map for a local app build
+./extract.sh 5.9,49.4,6.5,50.2 15 my-area.pmtiles             # any area: bbox, max zoom, output
 ```
 
-The app takes the first `.pmtiles` it finds in `Android/data/ostie.app/files/maps/` on the phone. With a USB cable and debugging on: `adb push luxembourg.pmtiles /sdcard/Android/data/ostie.app/files/maps/`. Without adb, see the open question in [NEXT.md](../../NEXT.md).
+A local app build without `world.pmtiles` still works: it just has no world map.
 
 ## Roadmap
 
 | Layer | Source | Licence | Status |
 | --- | --- | --- | --- |
-| Base map | OpenStreetMap via Protomaps | ODbL | Script ready |
+| Base map | OpenStreetMap via Protomaps | ODbL | Done (world + Luxembourg) |
 | Relief | Luxembourg LiDAR, Copernicus DEM elsewhere (hillshade + contours) | Open data | To do |
-| Satellite | Luxembourg orthophotos (data.public.lu), IGN BD ORTHO | Open data, Etalab 2.0 | To do |
 | France base map | IGN BD TOPO, same style | Etalab 2.0 | To do |
 | Place names | Bundled fonts (glyphs) | — | To do |
+| Satellite | Map sources added by address (F-24) | Depends on the source | Later |
 
-The style (`app/src/main/assets/map/style.json`) is inspired by the IGN Plan Classique: green forests, blue water, white, yellow and orange roads. It shows no names yet: the fonts must be bundled first to stay 100 % offline.
+The style (`app/src/main/assets/map/style.json`) is inspired by the IGN Plan Classique. It shows no names yet: the fonts must be bundled first to stay 100 % offline.

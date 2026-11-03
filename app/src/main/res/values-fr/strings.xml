@@ -4,8 +4,12 @@
     <string name="default_session_name">Mon coin</string>
     <string name="point_name">Point %1$d</string>
     <string name="point_dropped">Point %1$d · %2$s · %3$s</string>
-    <string name="no_map_found">Aucune carte trouvée dans %1$s : voir tools/map</string>
     <string name="coming_display_modes">Modes plan / relief / satellite : à venir</string>
     <string name="coming_gps">Position GPS : à venir</string>
     <string name="coming_action">Action « %1$s » : à venir</string>
+    <string name="no_map_found">Pas encore de carte : ouvrez un fichier carte avec OSTIE</string>
+    <string name="map_copying">Copie de la carte…</string>
+    <string name="map_installed">Carte installée</string>
+    <string name="not_a_map">Ce fichier n\'est pas une carte</string>
+    <string name="map_copy_failed">La carte n\'a pas pu être copiée</string>
 </resources>
