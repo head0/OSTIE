@@ -127,3 +127,8 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Why:** the name on the map matches the signs, and everyone in a group sees the same name for the same place, which is what matters on the radio.
 **Rejected:** names in the phone's language (two members could read two names for one place); downloading fonts (breaks offline use).
 
+### D-26 — No what3words · accepted · 04/11/2026
+**Choice:** OSTIE does not use what3words, neither to show nor to read positions.
+**Why:** a closed, patented system (contrary to D-01 and the manifesto, points 8 and 10) whose conversion needs its online API or a paid offline kit (contrary to D-04 and point 2), whose owner has had an open implementation taken down; words misheard on the radio can point anywhere, with no hierarchy to notice it. The short grid reference ("47 12-7", D-10) already gives positions that are easy to say, on top of MGRS.
+**Instead:** for emergency services, F-23 gives latitude/longitude. If an open short code is ever needed, Plus Codes (open source, computed offline) are the candidate.
+
