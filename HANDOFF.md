@@ -34,6 +34,7 @@
   - a **fixed debug signing key** (`app/debug.keystore`, password `android`) so future APKs install over old ones. Hugo must uninstall the old app **one last time**.
 - **First thing to do**: ask Hugo whether he tested PR #5. His checklist: uninstall, install APK, portrait and landscape, download Metz–Lux and Provence, airplane mode, Volume + point survives restart. Fix what he finds on the same branch, then he merges.
 - After the merge: update `NEXT.md` (step 2 done, mention the catalogue and chooser) directly on `main`.
+- **Update 13/11/2026, evening:** Hugo tested PR #5 (all checks OK) and merged it; the `map-download` branch is gone and `NEXT.md` is updated. The two points above are done: the next step is search, part 1 (below). The repo is now also cloned on Hugo's Windows PC, where Gradle, `gh` and `adb` work.
 
 ## Next steps (agreed order — each one explained and validated before coding)
 

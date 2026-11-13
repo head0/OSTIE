@@ -37,4 +37,4 @@ Android Studio → Device Manager → a virtual phone with an **Android 12 (API 
 - World map sizes measured on 03/11/2026 (Protomaps build, whole world): zoom 4 = 6 MB, zoom 5 = 15 MB, zoom 6 = 45 MB, zoom 7 = 189 MB.
 - Versions are those proven by the first CI build (Kotlin 2.1.0, AGP 8.7.3, MapLibre 11.8.0) plus the libraries released for that Kotlin version. Updating them is a separate, deliberate change.
 - App size budget raised from 20 to 50 MB (02/11/2026): the debug APK is about 22 MB with Compose, because MapLibre ships native code for every CPU type.
-- Measured on 13/11/2026: the debug APK from pull request #5 is about 80 MB uncompressed (36 MB zipped as a CI artifact), over the 50 MB budget. To check: the built-in world map (~15 MB) and debug code are in it; the release APK and per-CPU splits should be much smaller.
+- Measured on 13/11/2026: the debug APK file from pull request #5 is about 80 MB (36 MB once zipped as a CI artifact), over the 50 MB budget. The 22 MB above was measured on 02/11/2026 and is outdated. To check: the built-in world map (~15 MB) and debug code are in it; the release APK and per-CPU splits should be much smaller.
