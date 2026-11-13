@@ -8,7 +8,7 @@ OSTIE reads its maps as **PMTiles files** (D-09, D-23):
 ## How a map gets onto the phone
 
 - **Open with OSTIE:** tap a `.pmtiles` file in the phone's Downloads (or anywhere) and choose OSTIE. The app checks it is a map, copies it into its own folder and shows it. The new region map replaces the previous one.
-- **Coming next:** a catalogue of ready-made regions, offered at first launch (D-23).
+- **From the catalogue:** at first launch (or with Y / the *Maps* button), pick a region of the [OSTIE maps](https://github.com/head0/OSTIE-Maps) catalogue and download it in the app (D-23).
 - **For testing:** `adb push luxembourg.pmtiles /sdcard/Android/data/ostie.app/files/maps/` still works.
 
 ## Build the maps

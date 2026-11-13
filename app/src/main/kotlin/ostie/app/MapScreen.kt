@@ -2,12 +2,16 @@ package ostie.app
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
@@ -16,6 +20,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
@@ -38,14 +43,60 @@ data class MapPosition(
 fun MapScreen(
     mapView: MapView,
     position: MapPosition?,
+    chooser: ChooserState?,
+    onOpenChooser: () -> Unit,
+    onSelectMap: (Int) -> Unit,
+    onConfirmMap: () -> Unit,
+    onCloseChooser: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         Crosshair(Modifier.align(Alignment.Center))
-        if (position != null) {
-            PositionReadout(position, Modifier.align(Alignment.TopStart).statusBarsPadding().padding(8.dp))
+        // Everything on top of the map keeps clear of the system bars and the camera cut-out, in
+        // any orientation. Layout: position top-left, MapLibre's compass top-right, OpenStreetMap
+        // credit bottom-left (must stay visible, ODbL), maps button bottom-right.
+        Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+            if (position != null) {
+                PositionReadout(position, Modifier.align(Alignment.TopStart).padding(8.dp))
+            }
+            if (chooser == null) {
+                MapsButton(onOpenChooser, Modifier.align(Alignment.BottomEnd).padding(12.dp))
+            } else {
+                MapChooser(
+                    chooser,
+                    onSelectMap,
+                    onConfirmMap,
+                    onCloseChooser,
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .widthIn(max = CHOOSER_MAX_WIDTH)
+                        .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
+                )
+            }
         }
     }
+}
+
+private val CHOOSER_MAX_WIDTH = 520.dp
+
+// Height of MapLibre's logo and credit button at the bottom-left, which the chooser must not cover.
+private val ABOVE_CREDIT = 40.dp
+
+/** Opens the map chooser by touch; Y does the same on a gamepad (F-05). */
+@Composable
+private fun MapsButton(
+    onClick: () -> Unit,
+    modifier: Modifier,
+) {
+    BasicText(
+        "Y · " + stringResource(R.string.maps_button),
+        style = TextStyle(color = Color.White, fontSize = 14.sp),
+        modifier =
+            modifier
+                .background(Color(0xB3000000), RoundedCornerShape(6.dp))
+                .clickable(onClick = onClick)
+                .padding(horizontal = 10.dp, vertical = 6.dp),
+    )
 }
 
 /** Four short arms around an empty centre, dark with a light outline: visible on any map colour. */

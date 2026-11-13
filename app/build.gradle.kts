@@ -16,6 +16,18 @@ android {
         versionName = "0.1.0-dev"
     }
 
+    // One fixed test key for every build, so a new test APK installs over the previous one and
+    // keeps the user's sessions. Not a secret: it only signs test builds. The release key will be
+    // kept outside the repository.
+    signingConfigs {
+        getByName("debug") {
+            storeFile = file("debug.keystore")
+            storePassword = "android"
+            keyAlias = "androiddebugkey"
+            keyPassword = "android"
+        }
+    }
+
     buildFeatures {
         compose = true
     }

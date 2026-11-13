@@ -13,4 +13,18 @@
     <string name="map_installed">Map installed</string>
     <string name="not_a_map">This file is not a map</string>
     <string name="map_copy_failed">The map could not be copied</string>
+    <string name="maps_button">Maps</string>
+    <string name="choose_map_title">Choose your map</string>
+    <string name="choose_map_loading">Looking for the maps…</string>
+    <string name="choose_map_wifi">Downloaded once, then it works offline. Wi-Fi recommended.</string>
+    <string name="size_mb">%1$d MB</string>
+    <string name="download">Download</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="retry">Retry</string>
+    <string name="no_connection">No connection. The world map works; try again later.</string>
+    <string name="map_downloading">Downloading %1$s… %2$d %%</string>
+    <string name="map_checking">Checking %1$s…</string>
+    <string name="map_download_failed">The download did not work. Try again.</string>
+    <string name="map_checksum_failed">The downloaded file is damaged. Try again.</string>
 </resources>
