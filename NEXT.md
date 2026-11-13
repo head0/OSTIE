@@ -1,24 +1,28 @@
 # Where we are and what's next
 
-*Updated 2026-11-03. Read this first when picking the project up.*
+*Updated 2026-11-13 (first written 2026-11-03). Read this first when picking the project up.*
 
 ## State
 - Rules, decisions and philosophy are settled: `MANIFESTO.md`, `CONTRIBUTING.md`, `docs/DECISIONS.md` (D-01 to D-26 accepted), spec in `docs/specification.md` (F-01 to F-25). Everything is in English (D-11).
 - The skeleton follows the rules: core and transport in Kotlin Multiplatform common code (JVM + iOS), kotlinx.serialization, crypto interfaces for D-20, Android UI in Jetpack Compose, ktlint in CI. No new feature was added.
 - CI builds and tests everything at every change (the core on an iPhone simulator on demand only: Mac runners are scarce), and a manual *Build map* workflow makes the Luxembourg PMTiles file (126 MB, OpenStreetMap, zoom ≤ 15).
 - **First prototype tested on 03/11/2026** in the Android emulator (Pixel 6, Android 12L, AOSP image): the offline map shows in about 0.2 s on a desktop PC, and Volume + drops a point. Not yet measured on the Galaxy S7.
+- **Map download tested on 13/11/2026** in the emulator (pull request #5, merged): the region chooser (Y button / "Cartes" button) reads the catalogue published by `OSTIE-Maps`, downloads Metz–Lux and Provence with a SHA-256 check, maps work in airplane mode, portrait and landscape OK, a point survives a restart. Without network the chooser says so and offers Retry / Close. The debug APK is now signed with a fixed key (`app/debug.keystore`), so new APKs install over old ones.
 
 ## Known map defects
 - None open. Fixed on 03/11/2026: roads now coloured by class (IGN style), river lines no longer filled, local names shown (D-25).
 
 ## Next steps
 1. ~~Validate `MANIFESTO.md`, D-21 and D-22~~ (done 03/11/2026).
-2. Maps (D-23, F-01 revised): "Open with OSTIE" and the built-in world map (#2), map view and crosshair (#3), labels (#4), region catalogue in `OSTIE-Maps` and the in-app download (pull request #5).
+2. Maps (D-23, F-01 revised): "Open with OSTIE" and the built-in world map (#2), map view and crosshair (#3), labels (#4), region catalogue in `OSTIE-Maps` and the in-app download (pull request #5). **Done 13/11/2026.**
 3. Install the APK on the Galaxy S7 (or the Tab Active5) with the Luxembourg map, check the budgets (map < 3 s, ≥ 30 fps, APK < 50 MB).
-4. V0.1 feature by feature, in the order of the spec.
+4. Search, part 1 (F-21): a magnifier opens a search for typed or pasted coordinates (full MGRS, short MGRS near the view, decimal lat/lon, DMS) and the user's own points; the result is centred under the crosshair. Offline only.
+5. Search, part 2 (F-21): a place-names file per region published by `OSTIE-Maps`, searched offline in the app.
+6. Navigation to a point (F-04): arrow turning with the phone, magnetic bearing in degrees (`GeomagneticField`, offline), straight-line distance. No route (D-16).
+7. V0.1 feature by feature, in the order of the spec.
 
 ## Testing in the emulator
-Android Studio → Device Manager → a virtual phone with an **Android 12 (API 31/32), AOSP, x86_64** image. Install the APK from the latest *Build and test* run by dragging it onto the emulator, open OSTIE once, then copy the map from PowerShell:
+Android Studio → Device Manager → a virtual phone with an **Android 12 (API 31/32), AOSP, x86_64** image. Install the APK from the latest *Build and test* run by dragging it onto the emulator, open OSTIE once, then choose and download a region with the "Cartes" button (needs network in the emulator: if the chooser says there is no connection, turn the emulator's Wi-Fi off and on). To copy a map by hand instead, from PowerShell:
 
 ```
 & "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe" push "$env:USERPROFILE\Downloads\luxembourg.pmtiles" /sdcard/Android/data/ostie.app/files/maps/
@@ -33,3 +37,4 @@ Android Studio → Device Manager → a virtual phone with an **Android 12 (API 
 - World map sizes measured on 03/11/2026 (Protomaps build, whole world): zoom 4 = 6 MB, zoom 5 = 15 MB, zoom 6 = 45 MB, zoom 7 = 189 MB.
 - Versions are those proven by the first CI build (Kotlin 2.1.0, AGP 8.7.3, MapLibre 11.8.0) plus the libraries released for that Kotlin version. Updating them is a separate, deliberate change.
 - App size budget raised from 20 to 50 MB (02/11/2026): the debug APK is about 22 MB with Compose, because MapLibre ships native code for every CPU type.
+- Measured on 13/11/2026: the debug APK from pull request #5 is about 80 MB uncompressed (36 MB zipped as a CI artifact), over the 50 MB budget. To check: the built-in world map (~15 MB) and debug code are in it; the release APK and per-CPU splits should be much smaller.
