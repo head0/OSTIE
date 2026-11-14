@@ -29,4 +29,7 @@
     <string name="map_checking">Checking %1$s…</string>
     <string name="map_download_failed">The download did not work. Try again.</string>
     <string name="map_checksum_failed">The downloaded file is damaged. Try again.</string>
+    <string name="search_button">Search</string>
+    <string name="search_hint">MGRS, 47 12-7, lat lon, or a point\'s name</string>
+    <string name="search_nothing">Nothing found</string>
 </resources>

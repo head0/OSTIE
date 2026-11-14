@@ -41,6 +41,9 @@ import ostie.core.grid.Mgrs
 import ostie.core.grid.ShortRef
 import ostie.core.map.MapInfo
 import ostie.core.module.BuiltinModules
+import ostie.core.search.Hit
+import ostie.core.search.Place
+import ostie.core.search.Search
 import java.io.File
 import java.io.IOException
 
@@ -60,6 +63,7 @@ class MainActivity : ComponentActivity() {
     private var position by mutableStateOf<MapPosition?>(null)
     private var chooser by mutableStateOf<ChooserState?>(null)
     private var chooserJob: Job? = null
+    private var search by mutableStateOf<SearchState?>(null)
 
     private val sessions by lazy { SessionStore(File(filesDir, "sessions").apply { mkdirs() }, me, clock) }
     private val maps by lazy { MapFiles(this) }
@@ -84,6 +88,12 @@ class MainActivity : ComponentActivity() {
                 onSelectMap = ::selectMap,
                 onConfirmMap = ::confirmChooser,
                 onCloseChooser = ::closeChooser,
+                search = search,
+                onOpenSearch = ::openSearch,
+                onQuery = ::setQuery,
+                onSelectHit = ::selectHit,
+                onGoToHit = ::goToHit,
+                onCloseSearch = { search = null },
             )
         }
         installOpenedMap(intent)
@@ -156,6 +166,7 @@ class MainActivity : ComponentActivity() {
     // --- Map chooser (D-23) ---
 
     private fun openChooser() {
+        search = null
         chooserJob?.cancel()
         chooser = ChooserState.Loading
         chooserJob =
@@ -242,6 +253,44 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
+    // --- Search and go to (F-21) ---
+
+    private fun openSearch() {
+        closeChooser()
+        search = SearchState(hits = find(""))
+    }
+
+    private fun setQuery(query: String) {
+        search = SearchState(query, find(query))
+    }
+
+    /** Coordinates read from `query`, then the user's own points, measured from the centre of the view. */
+    private fun find(query: String): List<Hit> {
+        val target = map?.cameraPosition?.target?.wrap() ?: return emptyList()
+        val near = runCatching { LatLon(target.latitude, target.longitude) }.getOrNull() ?: return emptyList()
+        val places =
+            session
+                .state()
+                .objects.values
+                .filter { it.kind == Kinds.POI }
+                .mapNotNull { o -> runCatching { Place(o.name!!, LatLon(o.lat!!, o.lon!!)) }.getOrNull() }
+        return Search.find(query, near, places).take(MAX_HITS)
+    }
+
+    private fun selectHit(index: Int) {
+        val state = search ?: return
+        if (state.hits.isNotEmpty()) search = state.copy(selected = index.coerceIn(0, state.hits.lastIndex))
+    }
+
+    /** Centres the map on the result, under the crosshair, and closes the search. */
+    private fun goToHit(index: Int) {
+        val hit = search?.hits?.getOrNull(index) ?: return
+        val m = map ?: return
+        search = null
+        val zoom = maxOf(m.cameraPosition.zoom, GO_TO_MIN_ZOOM)
+        m.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(hit.position.lat, hit.position.lon), zoom))
+    }
+
     // --- Physical buttons (F-05) ---
 
     override fun onKeyDown(
@@ -249,6 +298,8 @@ class MainActivity : ComponentActivity() {
         event: KeyEvent,
     ): Boolean {
         if (chooser != null && handleChooserKey(keyCode)) return true
+        // The search panel handles its own keys; a button it let through must not act on the map behind.
+        if (search != null) return KeyMapping.buttonFor(keyCode) != null || super.onKeyDown(keyCode, event)
         val button = KeyMapping.buttonFor(keyCode) ?: return super.onKeyDown(keyCode, event)
         val action = registry.bindings(isGroup = false)[button] ?: return super.onKeyDown(keyCode, event)
         if (event.repeatCount == 0) perform(action.id)
@@ -261,6 +312,7 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.NEXT_MODE -> toast(getString(R.string.coming_display_modes))
             BuiltinModules.RECENTER -> toast(getString(R.string.coming_gps))
             BuiltinModules.CHOOSE_MAP -> openChooser()
+            BuiltinModules.SEARCH -> openSearch()
             else -> toast(getString(R.string.coming_action, actionId))
         }
     }
@@ -407,6 +459,10 @@ class MainActivity : ComponentActivity() {
         const val POINTS_SOURCE = "ostie-points"
         const val POINTS_LAYER = "ostie-points-layer"
         const val FRAME_PADDING_PX = 32
+        const val MAX_HITS = 20
+
+        // Going to a result from a wide view zooms in to about 1 km squares; a closer view is kept.
+        const val GO_TO_MIN_ZOOM = 13.0
 
         // Without a region map: Europe, where every catalogue region is for now. To revisit when the
         // first-launch choice shows the catalogue (it can frame the regions on offer instead).
