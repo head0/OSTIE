@@ -132,3 +132,8 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Why:** a closed, patented system (contrary to D-01 and the manifesto, points 8 and 10) whose conversion needs its online API or a paid offline kit (contrary to D-04 and point 2), whose owner has had an open implementation taken down; words misheard on the radio can point anywhere, with no hierarchy to notice it. The short grid reference ("47 12-7", D-10) already gives positions that are easy to say, on top of MGRS.
 **Instead:** for emergency services, F-23 gives latitude/longitude. If an open short code is ever needed, Plus Codes (open source, computed offline) are the candidate.
 
+
+### D-27 — Typing text: on-screen keyboard, driven with arrows once there are arrows · accepted · 14/11/2026
+**Choice:** where text must be typed (search F-21, later point names F-03), OSTIE uses the phone's on-screen keyboard, by touch. When a case or sleeve with arrow keys exists, an on-screen keyboard will be driven with the arrows and a confirm button, like a keyboard on a game console with a gamepad.
+**Why:** typing coordinates or a name needs a keyboard; the phone's own keyboard costs nothing and everyone knows it. An arrow-driven keyboard only makes sense once the hardware with arrows exists.
+**Refines F-05:** for now, typing text is the one action that needs touch; everything else stays doable with buttons.
