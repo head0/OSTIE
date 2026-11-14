@@ -17,6 +17,7 @@
 2. Maps (D-23, F-01 revised): "Open with OSTIE" and the built-in world map (#2), map view and crosshair (#3), labels (#4), region catalogue in `OSTIE-Maps` and the in-app download (pull request #5). **Done 13/11/2026.**
 3. Install the APK on the Galaxy S7 (or the Tab Active5) with the Luxembourg map, check the budgets (map < 3 s, ≥ 30 fps, APK < 50 MB).
 4. Search, part 1 (F-21): a magnifier opens a search for typed or pasted coordinates (full MGRS, short MGRS near the view, decimal lat/lon, DMS) and the user's own points; the result is centred under the crosshair. Offline only.
+   - **14/11/2026:** coded in pull request #7 (`search`, stacked on #6 `session-save`), CI green, tried by Claude in the emulator (coordinates, short reference, own points, portrait and landscape, X button and arrows). **Waiting for Hugo's test and merge**; merge #6 first.
 5. Search, part 2 (F-21): a place-names file per region published by `OSTIE-Maps`, searched offline in the app.
 6. Navigation to a point (F-04): arrow turning with the phone, magnetic bearing in degrees (`GeomagneticField`, offline), straight-line distance. No route (D-16).
 7. V0.1 feature by feature, in the order of the spec.
