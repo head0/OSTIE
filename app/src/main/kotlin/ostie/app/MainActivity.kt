@@ -39,10 +39,10 @@ import ostie.core.grid.GridDisplay
 import ostie.core.grid.LatLon
 import ostie.core.grid.Mgrs
 import ostie.core.grid.ShortRef
-import ostie.core.io.SessionFile
 import ostie.core.map.MapInfo
 import ostie.core.module.BuiltinModules
 import java.io.File
+import java.io.IOException
 
 /**
  * The only screen of V0.1 so far: the map, the current session, and the physical buttons
@@ -61,7 +61,7 @@ class MainActivity : ComponentActivity() {
     private var chooser by mutableStateOf<ChooserState?>(null)
     private var chooserJob: Job? = null
 
-    private val sessionsDir by lazy { File(filesDir, "sessions").apply { mkdirs() } }
+    private val sessions by lazy { SessionStore(File(filesDir, "sessions").apply { mkdirs() }, me, clock) }
     private val maps by lazy { MapFiles(this) }
     private val downloader by lazy { MapDownloader(this, maps) }
 
@@ -372,13 +372,18 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun loadOrCreateSession(): Session {
-        val last = sessionsDir.listFiles { f -> f.extension == "ostie" }?.maxByOrNull { it.lastModified() }
-        return last?.let { runCatching { SessionFile.read(it.readText(), me, clock) }.getOrNull() }
-            ?: Session.create(getString(R.string.default_session_name), me, clock)
+        val loaded = sessions.loadLatest()
+        // The unreadable file stays on the phone: say so rather than start again without a word.
+        if (loaded.unreadable > 0) toast(getString(R.string.session_unreadable))
+        return loaded.session ?: Session.create(getString(R.string.default_session_name), me, clock)
     }
 
     private fun saveSession() {
-        File(sessionsDir, "${session.id}.ostie").writeText(SessionFile.backup(session))
+        try {
+            sessions.save(session)
+        } catch (e: IOException) {
+            toast(getString(R.string.session_save_failed))
+        }
     }
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()

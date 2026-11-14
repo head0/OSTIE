@@ -3,6 +3,8 @@
 <resources>
     <string name="app_name">OSTIE</string>
     <string name="default_session_name">My area</string>
+    <string name="session_unreadable">The last saved session could not be read. It stays on the phone; the newest readable one was opened, if any.</string>
+    <string name="session_save_failed">The session could not be saved. Is the phone storage full?</string>
     <string name="point_name">Point %1$d</string>
     <string name="point_dropped">Point %1$d · %2$s</string>
     <string name="coming_display_modes">Map / relief / satellite modes: coming</string>

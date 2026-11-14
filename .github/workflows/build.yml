@@ -42,8 +42,8 @@ jobs:
             | tar xz -C /usr/local/bin pmtiles
           tools/map/build-world.sh app/src/main/assets/map/world.pmtiles
 
-      - name: Android app
-        run: ./gradlew :app:assembleDebug
+      - name: Android app (tests, then test APK)
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
 
       - name: Test APK
         uses: actions/upload-artifact@v4
