@@ -10,6 +10,7 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -46,9 +47,10 @@ class SessionStoreTest {
 
         val loaded = store().loadLatest()
 
+        val session = assertNotNull(loaded.session)
         assertEquals(0, loaded.unreadable)
-        assertEquals(saved.id, loaded.session?.id)
-        assertEquals(3, loaded.session?.state()?.objects?.size)
+        assertEquals(saved.id, session.id)
+        assertEquals(3, session.state().objects.size)
         assertEquals(listOf("${saved.id}.ostie"), dir.list()?.toList())
     }
 
@@ -65,9 +67,10 @@ class SessionStoreTest {
 
         val loaded = store().loadLatest()
 
+        val session = assertNotNull(loaded.session)
         assertEquals(1, loaded.unreadable)
-        assertEquals(older.id, loaded.session?.id)
-        assertEquals(2, loaded.session?.state()?.objects?.size)
+        assertEquals(older.id, session.id)
+        assertEquals(2, session.state().objects.size)
         assertTrue(newerFile.exists())
     }
 
