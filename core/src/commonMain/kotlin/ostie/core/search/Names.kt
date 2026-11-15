@@ -52,7 +52,8 @@ object Names {
         // A number alone is not an address; one-letter words ("à", "l'") say nothing.
         val number = all.firstOrNull { it[0].isDigit() }.takeIf { all.size > 1 }
         val named = (if (number == null) all else all - number).filter { it.length > 1 }
-        if (named.isEmpty()) return null
+        // Numbers alone are coordinates, not a name.
+        if (named.none { it[0].isLetter() }) return null
         return NameQuery(named.joinToString(" ") { "$it*" }, number)
     }
 }
