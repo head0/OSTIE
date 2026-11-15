@@ -50,6 +50,8 @@ import ostie.core.AuthorId
 import ostie.core.Fields
 import ostie.core.HybridClock
 import ostie.core.Kinds
+import ostie.core.LinePath
+import ostie.core.ObjectId
 import ostie.core.Session
 import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.GridDisplay
@@ -135,7 +137,11 @@ class MainActivity : ComponentActivity() {
                 onShowFormat = ::showFormat,
                 onCloseFormats = { formats = null },
                 measure = measure,
-                onToggleMeasure = ::toggleMeasure,
+                menuItems = menu?.let { menuItems().map { item -> item.first } },
+                menuSelected = menu ?: 0,
+                onOpenMenu = ::openMenu,
+                onChooseMenu = ::chooseMenu,
+                onCloseMenu = { menu = null },
             )
         }
         installOpenedMap(intent)
@@ -185,6 +191,7 @@ class MainActivity : ComponentActivity() {
         if (style == null) toast(getString(R.string.no_map_found))
         m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE)) {
             addPointsLayer(it)
+            addTrackLayer(it)
             addMeasureLayer(it)
             addDot(it, TARGET_SOURCE, "#F5A623", navTarget)
             addDot(it, ME_SOURCE, "#1E6FD9", myLocation)
@@ -215,6 +222,7 @@ class MainActivity : ComponentActivity() {
     private fun openChooser() {
         search = null
         formats = null
+        menu = null
         chooserJob?.cancel()
         chooser = ChooserState.Loading
         chooserJob =
@@ -306,6 +314,7 @@ class MainActivity : ComponentActivity() {
     private fun openSearch() {
         closeChooser()
         formats = null
+        menu = null
         // Opened again each time: the region map, and its names, may have changed since.
         names?.close()
         names = maps.names()?.let { NamesIndex.open(it) }
@@ -368,6 +377,7 @@ class MainActivity : ComponentActivity() {
         val place = crosshair() ?: return
         closeChooser()
         search = null
+        menu = null
         formats = FormatsState(place, coordinateFormat.ordinal)
     }
 
@@ -418,6 +428,7 @@ class MainActivity : ComponentActivity() {
         LocationListener { fix ->
             myLocation = runCatching { LatLon(fix.latitude, fix.longitude) }.getOrNull()
             moveDot(ME_SOURCE, myLocation)
+            myLocation?.let(::recordFix)
         }
 
     private val compass =
@@ -550,12 +561,15 @@ class MainActivity : ComponentActivity() {
                     )
                 (1..RINGS).map { RangeRings.ring(from, it * step) } + listOf(listOf(from, to))
             }
-        val features =
+        map?.style?.getSourceAs<GeoJsonSource>(MEASURE_SOURCE)?.setGeoJson(lineFeatures(lines))
+    }
+
+    private fun lineFeatures(lines: List<List<LatLon>>): FeatureCollection =
+        FeatureCollection.fromFeatures(
             lines.map { line ->
                 Feature.fromGeometry(LineString.fromLngLats(line.map { Point.fromLngLat(it.lon, it.lat) }))
-            }
-        map?.style?.getSourceAs<GeoJsonSource>(MEASURE_SOURCE)?.setGeoJson(FeatureCollection.fromFeatures(features))
-    }
+            },
+        )
 
     private fun addMeasureLayer(style: Style) {
         style.addSource(GeoJsonSource(MEASURE_SOURCE))
@@ -568,6 +582,123 @@ class MainActivity : ComponentActivity() {
         updateMeasure()
     }
 
+    // --- My track (F-02) ---
+
+    // shortcut: a track is recorded only while the app is on screen (the GPS stops in onPause);
+    // recording with the phone in a pocket needs a foreground service, the next step.
+    private var trackId: ObjectId? = null
+    private var trackChunk = 0
+    private var trackLast: LatLon? = null
+    private val trackPending = mutableListOf<LatLon>()
+
+    /** Starts recording where I go, as a new track of the session, or stops. */
+    private fun toggleTrack() {
+        if (trackId != null) {
+            flushTrack()
+            trackId = null
+            trackLast = null
+            toast(getString(R.string.track_stopped))
+            return
+        }
+        if (!hasLocationPermission()) {
+            askLocation.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            return
+        }
+        val count =
+            session
+                .state()
+                .objects.values
+                .count { it.kind == Kinds.TRACK } + 1
+        trackId = session.createObject(Kinds.TRACK, mapOf(Fields.NAME to getString(R.string.track_name, count)))
+        trackChunk = 0
+        toast(getString(R.string.track_started))
+        myLocation?.let(::recordFix)
+    }
+
+    /** Keeps a GPS fix if I moved enough since the last one kept: standing still adds nothing. */
+    private fun recordFix(fix: LatLon) {
+        if (trackId == null) return
+        val last = trackLast
+        if (last != null && UtmProjection.distanceMeters(last, fix) < TRACK_MIN_METERS) return
+        trackLast = fix
+        trackPending += fix
+        if (trackPending.size >= TRACK_CHUNK) flushTrack() else refreshTracks()
+    }
+
+    /** Writes the points not yet in the session as one more chunk of the track, and saves. */
+    private fun flushTrack() {
+        val id = trackId ?: return
+        if (trackPending.isEmpty()) return
+        session.update(id, mapOf(LinePath.field(trackChunk++) to LinePath.encode(trackPending)))
+        trackPending.clear()
+        saveSession()
+        refreshTracks()
+    }
+
+    // shortcut: rebuilt from the whole journal at each point kept; keep the lines in memory if a
+    // long session makes this slow.
+    private fun tracks(): FeatureCollection =
+        lineFeatures(
+            session
+                .state()
+                .objects.values
+                .filter { it.kind == Kinds.TRACK }
+                .map { LinePath.decode(it.fields) + if (it.id == trackId) trackPending else emptyList() }
+                .filter { it.size >= 2 },
+        )
+
+    private fun refreshTracks() {
+        map?.style?.getSourceAs<GeoJsonSource>(TRACKS_SOURCE)?.setGeoJson(tracks())
+    }
+
+    private fun addTrackLayer(style: Style) {
+        style.addSource(GeoJsonSource(TRACKS_SOURCE, tracks()))
+        style.addLayer(
+            LineLayer("$TRACKS_SOURCE-layer", TRACKS_SOURCE).withProperties(
+                PropertyFactory.lineColor("#1E6FD9"),
+                PropertyFactory.lineWidth(3f),
+            ),
+        )
+    }
+
+    // --- Menu: the actions that have no button of their own (F-05) ---
+
+    /** The selected line, or `null` while the menu is closed. */
+    private var menu by mutableStateOf<Int?>(null)
+
+    private fun menuItems(): List<Pair<String, () -> Unit>> =
+        listOf(
+            getString(if (measureFrom == null) R.string.measure else R.string.stop_measure) to ::toggleMeasure,
+            getString(if (trackId == null) R.string.record_track else R.string.stop_track) to ::toggleTrack,
+            getString(R.string.position_formats) to ::openFormats,
+        )
+
+    private fun openMenu() {
+        closeChooser()
+        search = null
+        formats = null
+        menu = 0
+    }
+
+    private fun chooseMenu(index: Int) {
+        val action = menuItems().getOrNull(index)?.second ?: return
+        menu = null
+        action()
+    }
+
+    private fun handleMenuKey(keyCode: Int): Boolean {
+        val selected = menu ?: return false
+        val last = menuItems().lastIndex
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_VOLUME_UP -> menu = (selected - 1).coerceAtLeast(0)
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN -> menu = (selected + 1).coerceAtMost(last)
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> chooseMenu(selected)
+            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_BUTTON_START -> menu = null
+            else -> return false
+        }
+        return true
+    }
+
     // --- Physical buttons (F-05) ---
 
     /**
@@ -575,11 +706,12 @@ class MainActivity : ComponentActivity() {
      * otherwise use the arrows to move its own focus, and they would never select a line.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (chooser == null && formats == null) return super.dispatchKeyEvent(event)
+        if (chooser == null && formats == null && menu == null) return super.dispatchKeyEvent(event)
         // Keys act when pressed; their release is swallowed so it does not click what Compose has focused.
         if (event.action != KeyEvent.ACTION_DOWN) return true
         val key = event.keyCode
-        return (chooser != null && handleChooserKey(key)) || handleFormatsKey(key) || super.dispatchKeyEvent(event)
+        val handled = (chooser != null && handleChooserKey(key)) || handleFormatsKey(key) || handleMenuKey(key)
+        return handled || super.dispatchKeyEvent(event)
     }
 
     override fun onKeyDown(
@@ -604,6 +736,8 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.SEARCH -> openSearch()
             BuiltinModules.POSITION_FORMATS -> openFormats()
             BuiltinModules.MEASURE -> toggleMeasure()
+            BuiltinModules.TRACK -> toggleTrack()
+            BuiltinModules.MENU -> openMenu()
             else -> toast(getString(R.string.coming_action, actionId))
         }
     }
@@ -773,6 +907,7 @@ class MainActivity : ComponentActivity() {
     override fun onPause() {
         locationManager.removeUpdates(onLocation)
         sensorManager.unregisterListener(compass)
+        flushTrack()
         saveSession()
         super.onPause()
     }
@@ -792,6 +927,9 @@ class MainActivity : ComponentActivity() {
         const val POINTS_LAYER = "ostie-points-layer"
         const val ME_SOURCE = "ostie-me"
         const val MEASURE_SOURCE = "ostie-measure"
+        const val TRACKS_SOURCE = "ostie-tracks"
+        const val TRACK_MIN_METERS = 10.0
+        const val TRACK_CHUNK = 20
         const val RINGS = 4
         const val METERS_PER_DEGREE = 111_320.0
         const val TARGET_SOURCE = "ostie-target"

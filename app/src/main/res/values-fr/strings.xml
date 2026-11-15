@@ -41,4 +41,11 @@
     <string name="measure">Mesurer</string>
     <string name="stop_measure">Fin de mesure</string>
     <string name="rings_every">Cercles tous les %s</string>
+    <string name="menu_button">Menu</string>
+    <string name="record_track">Enregistrer ma trace</string>
+    <string name="stop_track">Arrêter la trace</string>
+    <string name="track_name">Trace %1$d</string>
+    <string name="track_started">Trace démarrée</string>
+    <string name="track_stopped">Trace enregistrée</string>
+    <string name="position_formats">Formats de position</string>
 </resources>

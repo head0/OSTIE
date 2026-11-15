@@ -14,6 +14,7 @@ object BuiltinModules {
         override val actions =
             listOf(
                 Action(DROP_POINT, "Drop a point here", Button.VOLUME_UP),
+                Action(TRACK, "Record my track, or stop"),
             )
     }
 
@@ -28,7 +29,9 @@ object BuiltinModules {
                 Action(SEARCH, "Search and go to", Button.X),
                 Action(NAVIGATE, "Navigate to the crosshair, or stop", Button.B),
                 Action(POSITION_FORMATS, "Position: formats and copy", Button.FN),
-                Action(MEASURE, "Measure from the crosshair, or stop", Button.HOME),
+                Action(MEASURE, "Measure from the crosshair, or stop"),
+                // There are more actions than buttons: the others are in a menu.
+                Action(MENU, "More actions", Button.HOME),
             )
     }
 
@@ -62,6 +65,8 @@ object BuiltinModules {
     const val NAVIGATE = "navigation.navigate"
     const val POSITION_FORMATS = "navigation.position-formats"
     const val MEASURE = "navigation.measure"
+    const val MENU = "navigation.menu"
+    const val TRACK = "notebook.track"
     const val SOS_TRIGGER = "sos.trigger"
     const val PTT_TALK = "ptt.talk"
 

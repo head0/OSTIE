@@ -67,7 +67,11 @@ fun MapScreen(
     onShowFormat: () -> Unit,
     onCloseFormats: () -> Unit,
     measure: MeasureInfo?,
-    onToggleMeasure: () -> Unit,
+    menuItems: List<String>?,
+    menuSelected: Int,
+    onOpenMenu: () -> Unit,
+    onChooseMenu: (Int) -> Unit,
+    onCloseMenu: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
@@ -107,6 +111,17 @@ fun MapScreen(
                         .widthIn(max = CHOOSER_MAX_WIDTH)
                         .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
                 )
+            } else if (menuItems != null) {
+                MenuPanel(
+                    menuItems,
+                    menuSelected,
+                    onChooseMenu,
+                    onCloseMenu,
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .widthIn(max = CHOOSER_MAX_WIDTH)
+                        .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
+                )
             } else if (chooser == null) {
                 // Each touch button shows the gamepad button that does the same (F-05).
                 Column(
@@ -118,12 +133,11 @@ fun MapScreen(
                     // Navigation goes to what is under the crosshair (F-04): a search result, a point, any place.
                     val navLabel = if (nav == null) R.string.go_there else R.string.stop
                     MapButton("B · " + stringResource(navLabel), onToggleNav)
-                    // Measures from the crosshair, then to wherever the crosshair is moved (F-19).
-                    val measureLabel = if (measure == null) R.string.measure else R.string.stop_measure
-                    MapButton("START · " + stringResource(measureLabel), onToggleMeasure)
                     // The magnifier of F-21.
                     MapButton("X · \uD83D\uDD0E " + stringResource(R.string.search_button), onOpenSearch)
                     MapButton("Y · " + stringResource(R.string.maps_button), onOpenChooser)
+                    // Everything that has no button of its own: measure, track, position formats.
+                    MapButton("START · " + stringResource(R.string.menu_button), onOpenMenu)
                 }
             } else {
                 MapChooser(
