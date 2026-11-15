@@ -28,7 +28,7 @@
     <string name="map_download_failed">Le téléchargement n\'a pas marché. Réessaie.</string>
     <string name="map_checksum_failed">Le fichier téléchargé est abîmé. Réessaie.</string>
     <string name="search_button">Chercher</string>
-    <string name="search_hint">MGRS, 47 12-7, lat lon, ou le nom d\'un point</string>
+    <string name="search_hint">MGRS, 47 12-7, lat lon, un lieu, une adresse</string>
     <string name="search_nothing">Rien trouvé</string>
     <string name="my_position">Ma position</string>
     <string name="go_there">Y aller</string>

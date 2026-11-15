@@ -28,6 +28,12 @@ class MapFiles(
     /** The region map, if any: the first PMTiles file in the maps folder. */
     fun region(): File? = mapsDir.listFiles { f -> f.extension == "pmtiles" }?.firstOrNull()
 
+    /** The names file of the region map (F-21), if it came with it. */
+    fun names(): File? = File(mapsDir, NAMES).takeIf { it.exists() }
+
+    /** Puts a downloaded names file next to the region map. */
+    fun installNames(file: File) = move(file, File(mapsDir, NAMES))
+
     /** Area and zooms of a map file, from its header; `null` if unreadable. */
     fun info(file: File): MapInfo? =
         try {
@@ -90,12 +96,20 @@ class MapFiles(
 
     private fun replaceRegion(newMap: File): InstallResult {
         mapsDir.listFiles { f -> f.extension == "pmtiles" }?.forEach { it.delete() }
-        val target = File(mapsDir, REGION)
-        if (newMap.renameTo(target)) return InstallResult.INSTALLED
-        // Not on the same storage: copy instead.
-        newMap.copyTo(target, overwrite = true)
-        newMap.delete()
+        // The names belonged to the previous map.
+        File(mapsDir, NAMES).delete()
+        move(newMap, File(mapsDir, REGION))
         return InstallResult.INSTALLED
+    }
+
+    private fun move(
+        from: File,
+        to: File,
+    ) {
+        if (from.renameTo(to)) return
+        // Not on the same storage: copy instead.
+        from.copyTo(to, overwrite = true)
+        from.delete()
     }
 
     /** Reads up to `size` bytes. InputStream.readNBytes only exists from Android 13; the floor device runs 12 (D-18). */
@@ -116,5 +130,6 @@ class MapFiles(
     private companion object {
         const val WORLD = "world.pmtiles"
         const val REGION = "region.pmtiles"
+        const val NAMES = "region.names"
     }
 }
