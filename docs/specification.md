@@ -1,6 +1,6 @@
 # OSTIE — specification V0
 
-*Open Source Tactical and Informational Equipment*
+*Open Source Tactical and Informational Exchange*
 
 Version of 2 November 2026. Living document: the reference is the shared working document; this copy is versioned with the code.
 
@@ -31,7 +31,7 @@ OSTIE is an open source Android app that lets a small group (sized for 4 to 5 pe
 - **No ATAK clone**: no full compatibility with the TAK ecosystem, no trade-specific functions (ballistics, medevac, fire support).
 - **No public plugin API** before V1: functions are internal modules, registered in a registry that can evolve freely.
 - **No large group**: designed for a handful of people, not to coordinate a hundred.
-- **No built-in radio**: the app uses existing radios (OpenMANET node, Meshtastic, walkie-talkie), it does not build any.
+- **No built-in radio**: the app uses existing radios (OpenMANET node, Meshtastic, MeshCore, walkie-talkie), it does not build any.
 - **No control of the phone**: it does not turn off the system's 4G or Wi-Fi, only its own transmissions.
 - **No choice of frequency on the user's behalf**: the radio and band used are the user's responsibility.
 
@@ -66,7 +66,7 @@ Each requirement has a number and a verifiable criterion: it is done when the cr
 | F-18 | Export / import | Session exported as one file (shared objects only), imported by someone else; GPX, KML, GeoJSON import | A file sent by messaging app recreates the session identically at the recipient's | V0.1 |
 | F-19 | Measure | Distance and bearing between two points; range rings around a point | Distance within 1 % and bearing within 1° of a reference tool; done with buttons only | V0.1 |
 | F-20 | Draw | A line or an area with a name and a colour (route, boundary, danger zone) | A 4-point area drawn in under 30 s; exported to KML and GPX without loss | V0.1 |
-| F-21 | Search and go to | A magnifier opens a search that reads, typed or pasted: full MGRS, the short reference near the current view, decimal latitude/longitude, degrees-minutes-seconds; and names: the user's own points, then the places of the downloaded region (towns, villages, summits…) from a names file published with each region map. Offline only: no online search, nothing leaves the phone. The chosen result centres the map under the crosshair | Map centred on the right point; an ambiguous short form lists its candidates; a place of the region is found by name in airplane mode | V0.1 |
+| F-21 | Search and go to | A magnifier opens a search that reads, typed or pasted: full MGRS, the short reference near the current view, decimal latitude/longitude, degrees-minutes-seconds; and names: the user's own points, then the places of the downloaded region (towns, villages, summits…) from a names file published with each region map. The same file holds the streets and house numbers of the region, so an address is found too ("31 route de Peppange à Bettembourg"; added 15/11/2026). Offline only: no online search, nothing leaves the phone. The chosen result centres the map under the crosshair | Map centred on the right point; an ambiguous short form lists its candidates; a place of the region is found by name in airplane mode; an address of the region is found in airplane mode, or its street when the house number is not in the data | V0.1 |
 | F-22 | Session log | Timestamped, readable log of everything that happened: object changes (before → after, rebuilt from the event journal) and radio traffic (sent/received, type, channel, size, from whom). Shown in the session menu, exportable as text for debriefing. Stays on the device. Size-capped: when nearly full, a warning offers two choices: keep rolling (oldest entries overwritten) or save to a file and start fresh. Never rolls over silently. Clearing the log never touches the session itself (its event journal, points, notes) | Any change or packet appears in the log within 1 s; a full day of logging stays under 5 MB on the Galaxy S7 | V0.1 (changes), V0.2 (radio) |
 | F-23 | Coordinate formats | Choose how positions are shown: MGRS (default), decimal latitude/longitude, degrees-minutes-seconds. From any point, copy or share its position in any of these formats. MGRS stays the reference grid (D-10): the setting only changes the text shown. Counts as 1 of the 5 V0.1 settings | A point's position is copied or shared in any of the three formats in two button presses; the three formats designate the same place within 1 m | V0.1 |
 | F-06 | Group | Turn a session into a group, invite by QR code or link, assign leader and member roles | A new member joins in under 1 minute, without creating an account, and receives the shared history | V0.2 |
@@ -74,7 +74,7 @@ Each requirement has a number and a verifiable criterion: it is done when the cr
 | F-09 | SOS | Priority alert with position, sent on every channel at once | 1 long press on a button triggers the alert at every reachable member | V0.2 |
 | F-11 | Encryption | Every message encrypted with the group key | A relay or a third party on the network reads neither position nor text | V0.2 |
 | F-08 | Collaboration and chat | Live shared map (everyone's points, tracks, notes), text messages with read receipt | A point dropped by a member appears at the others'; two simultaneous edits do not overwrite each other | V0.3 |
-| F-10 | Transports | Sending through the first available channel: local Wi-Fi or OpenMANET mesh, mobile network, Meshtastic | Cutting a channel in use loses no message, which goes out through the next one | V0.3 |
+| F-10 | Transports | Sending through the first available channel: local Wi-Fi or OpenMANET mesh, mobile network, Meshtastic or MeshCore (D-28) | Cutting a channel in use loses no message, which goes out through the next one | V0.3 |
 | F-12 | PTT | Live voice on the OpenMANET mesh, voice messages over the internet | Speech heard by the group as long as the PTT button is held | V0.4 |
 | F-13 | Radio silence | A switch cuts every transmission of the app | Switch on: no packet sent by the app | V0.4 |
 | F-14 | Walkie-talkie | Text and positions through a walkie-talkie's audio, Rattlegram style | Message received between two phones each connected to a walkie-talkie | Later |
@@ -102,7 +102,7 @@ Every function produces the same short message, encrypted with the group key; th
 
 1. Local Wi-Fi, MANET mesh: positions, chat, live PTT.
 2. Mobile network, Nostr: positions, chat, voice messages.
-3. Meshtastic LoRa: positions, short text.
+3. Meshtastic or MeshCore LoRa (D-28): positions, short text.
 4. Walkie-talkie audio: text and positions, slow.
 
 Adding a channel touches nothing else. The group invitation (QR or link) carries the key and the channel settings.

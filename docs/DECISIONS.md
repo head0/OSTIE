@@ -137,3 +137,9 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Choice:** where text must be typed (search F-21, later point names F-03), OSTIE uses the phone's on-screen keyboard, by touch. When a case or sleeve with arrow keys exists, an on-screen keyboard will be driven with the arrows and a confirm button, like a keyboard on a game console with a gamepad.
 **Why:** typing coordinates or a name needs a keyboard; the phone's own keyboard costs nothing and everyone knows it. An arrow-driven keyboard only makes sense once the hardware with arrows exists.
 **Refines F-05:** for now, typing text is the one action that needs touch; everything else stays doable with buttons.
+
+### D-28 — MeshCore is a radio channel like Meshtastic · accepted · 15/11/2026
+**Choice:** MeshCore joins the LoRa channels, at the same rank as Meshtastic: one more transport behind the same interface (D-08), reached over Bluetooth through MeshCore's companion protocol. The compact radio message (D-15) belongs to OSTIE and depends on neither radio: it must fit in the smaller packet of the two, and each transport only wraps it. OSTIE does not write an ATAK plugin for MeshCore: the bridge to the TAK world stays the CoT import/export (D-15).
+**Why:** MeshCore is spreading next to Meshtastic and has no ATAK plugin; an OSTIE that speaks both, and exports CoT, is the building block between them. MeshCore is MIT-licensed, compatible with GPL-3.0 (D-01). Its binary datagrams carry no sender and no time: OSTIE messages are already signed and stamped (D-20).
+**To check on real hardware before anything is frozen:** the usable payload of a MeshCore packet (sources read on 15/11/2026 give 172 or 184 bytes), and the state of the companion protocol, whose documentation says it is still moving. A Kotlin Multiplatform library exists (MeshCoreKmp): to assess, licence included.
+**When:** with the other transports (V0.3). Nothing is coded before.

@@ -1,6 +1,6 @@
 # OSTIE
 
-*Open Source Tactical and Informational Equipment*
+*Open Source Tactical and Informational Exchange*
 
 An Android app so that a small group knows where everyone is, shares points of interest and communicates, **with no server, no account and even no network**. Made for people who are not operators: what ATAK does in 25 minutes, OSTIE should do with one button press.
 
