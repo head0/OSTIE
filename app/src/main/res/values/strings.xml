@@ -74,4 +74,8 @@
     <string name="change">Change</string>
     <string name="delete">Delete</string>
     <string name="point_deleted">Point deleted</string>
+    <string name="altitude">alt. %1$d m</string>
+    <string name="climb">Up %1$d m · down %2$d m</string>
+    <string name="sight_clear">In sight</string>
+    <string name="sight_blocked">Hidden at %s</string>
 </resources>

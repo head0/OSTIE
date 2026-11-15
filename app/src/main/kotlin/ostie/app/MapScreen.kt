@@ -34,6 +34,8 @@ import ostie.core.grid.CoordinateFormat
 data class MapPosition(
     val full: String,
     val short: String?,
+    /** Altitude of the ground there, in metres, when the region has a relief file (D-19). */
+    val altitude: Int? = null,
 )
 
 /**
@@ -67,6 +69,7 @@ fun MapScreen(
     onShowFormat: () -> Unit,
     onCloseFormats: () -> Unit,
     measure: MeasureInfo?,
+    terrain: TerrainInfo?,
     menuItems: List<String>?,
     menuSelected: Int,
     onOpenMenu: () -> Unit,
@@ -93,7 +96,7 @@ fun MapScreen(
                 // Touching the position opens its formats (F-23).
                 if (position != null) PositionReadout(position, Modifier.clickable(onClick = onOpenFormats))
                 if (nav != null) NavPanel(nav)
-                if (measure != null) MeasurePanel(measure)
+                if (measure != null) MeasurePanel(measure, terrain)
             }
             if (search != null) {
                 SearchPanel(
@@ -230,5 +233,8 @@ private fun PositionReadout(
     ) {
         BasicText(position.full, style = style)
         if (position.short != null) BasicText(position.short, style = style)
+        if (position.altitude != null) {
+            BasicText(stringResource(R.string.altitude, position.altitude), style = style)
+        }
     }
 }

@@ -67,6 +67,7 @@ import ostie.core.grid.RangeRings
 import ostie.core.grid.ShortRef
 import ostie.core.grid.UtmProjection
 import ostie.core.map.MapInfo
+import ostie.core.map.Terrain
 import ostie.core.module.BuiltinModules
 import ostie.core.search.Hit
 import ostie.core.search.Place
@@ -144,6 +145,7 @@ class MainActivity : ComponentActivity() {
                 onShowFormat = ::showFormat,
                 onCloseFormats = { formats = null },
                 measure = measure,
+                terrain = terrain,
                 menuItems = menu?.let { menuItems().map { item -> item.first } },
                 menuSelected = menu ?: 0,
                 onOpenMenu = ::openMenu,
@@ -200,7 +202,12 @@ class MainActivity : ComponentActivity() {
                 val template = assets.open("map/style.json").bufferedReader().use { it.readText() }
                 val world = maps.world()
                 val region = maps.region()
-                val style = if (world == null && region == null) null else MapStyle.compose(template, world, region)
+                val shade = maps.relief()
+                // The altitudes are read from the same file the hillshade is drawn from.
+                relief?.close()
+                relief = shade?.let { ReliefFile.open(it) }
+                val style =
+                    if (world == null && region == null) null else MapStyle.compose(template, world, region, shade)
                 style to region?.let(maps::info)
             }
         if (style == null) toast(getString(R.string.no_map_found))
@@ -572,6 +579,29 @@ class MainActivity : ComponentActivity() {
     private fun toggleMeasure() {
         measureFrom = if (measureFrom == null) crosshair() else null
         updateMeasure()
+        updateTerrain()
+    }
+
+    // --- Relief (D-19): altitude, elevation profile, line of sight ---
+
+    private var relief: ReliefFile? = null
+    private var terrain by mutableStateOf<TerrainInfo?>(null)
+
+    /**
+     * The ground along the measure: profile, height gain and loss, line of sight. Worked out when
+     * the map stops moving, not at every frame of a drag: it reads several tiles.
+     */
+    private fun updateTerrain() {
+        val from = measureFrom
+        val to = crosshair()
+        val elevations = if (from == null || to == null) null else relief?.profile(from, to, PROFILE_SAMPLES)
+        terrain =
+            if (from == null || to == null || elevations == null) {
+                null
+            } else {
+                val length = UtmProjection.distanceMeters(from, to)
+                TerrainInfo(elevations, Terrain.climb(elevations), Terrain.lineOfSight(elevations, length))
+            }
     }
 
     /** The line from the starting point to the crosshair, and range rings around the starting point. */
@@ -934,7 +964,10 @@ class MainActivity : ComponentActivity() {
                     GridDisplay.needsFullReference(corners + LatLon(p.latitude, p.longitude))
                 }.getOrDefault(true)
         // The first line follows the chosen format (F-23); the short reference stays the grid's (D-10).
-        return MapPosition(coordinateFormat.format(here), if (ambiguous) null else ShortRef.of(mgrs).format())
+        // shortcut: the altitude is read on the main thread, one cached tile at a time;
+        // move it off if panning stutters.
+        val altitude = relief?.elevation(here)?.roundToInt()
+        return MapPosition(coordinateFormat.format(here), if (ambiguous) null else ShortRef.of(mgrs).format(), altitude)
     }
 
     // --- Map ---
@@ -943,6 +976,7 @@ class MainActivity : ComponentActivity() {
         map = m
         m.addOnCameraMoveListener(::updatePosition)
         m.addOnCameraIdleListener(::updatePosition)
+        m.addOnCameraIdleListener(::updateTerrain)
         lifecycleScope.launch {
             loadStyle(moveToMap = true)
             // First launch, or no region map yet: offer one right away (D-23).
@@ -1077,6 +1111,7 @@ class MainActivity : ComponentActivity() {
         const val MAX_GLYPH = 8
         const val ME_SOURCE = "ostie-me"
         const val MEASURE_SOURCE = "ostie-measure"
+        const val PROFILE_SAMPLES = 120
         const val TRACKS_SOURCE = "ostie-tracks"
         const val TRACK_MIN_METERS = 10.0
         const val TRACK_CHUNK = 20
