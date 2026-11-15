@@ -11,7 +11,12 @@ object RangeRings {
         if (meters < 1) return 1.0
         val unit = 10.0.pow(floor(log10(meters)))
         val times = meters / unit
-        return unit * if (times >= 5) 5 else if (times >= 2) 2 else 1
+        return unit *
+            when {
+                times >= 5 -> 5
+                times >= 2 -> 2
+                else -> 1
+            }
     }
 
     /** The circle `meters` away from `center`, as a closed line (last point = first point). */
