@@ -1,6 +1,6 @@
 # OSTIE — specification V0
 
-*Open Source Tactical and Informational Equipment*
+*Open Source Tactical and Informational Exchange*
 
 Version of 2 November 2026. Living document: the reference is the shared working document; this copy is versioned with the code.
 
