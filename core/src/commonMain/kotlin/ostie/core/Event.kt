@@ -50,6 +50,12 @@ object Fields {
     const val NOTE = "note"
     const val LAT = "lat"
     const val LON = "lon"
+
+    /** A point's symbol: an id of [PointSymbols], or [PointSymbols.CUSTOM]. */
+    const val SYMBOL = "symbol"
+
+    /** What a custom symbol draws: an emoji or a few letters. */
+    const val GLYPH = "glyph"
 }
 
 /** Basic object kinds. */

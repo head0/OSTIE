@@ -38,9 +38,11 @@ import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
+import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory
+import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
@@ -51,7 +53,9 @@ import ostie.core.Fields
 import ostie.core.HybridClock
 import ostie.core.Kinds
 import ostie.core.LinePath
+import ostie.core.MapObject
 import ostie.core.ObjectId
+import ostie.core.PointSymbols
 import ostie.core.Session
 import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.GridDisplay
@@ -67,6 +71,7 @@ import ostie.core.search.Place
 import ostie.core.search.Search
 import java.io.File
 import java.io.IOException
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 /**
@@ -142,6 +147,12 @@ class MainActivity : ComponentActivity() {
                 onOpenMenu = ::openMenu,
                 onChooseMenu = ::chooseMenu,
                 onCloseMenu = { menu = null },
+                symbols = symbols,
+                onSelectSymbol = { symbols = symbols?.copy(selected = it) },
+                onGlyph = { if (it.length <= MAX_GLYPH) symbols = symbols?.copy(glyph = it) },
+                onChooseSymbol = ::chooseSymbol,
+                onDeletePoint = ::deletePoint,
+                onCloseSymbols = { symbols = null },
             )
         }
         installOpenedMap(intent)
@@ -223,6 +234,7 @@ class MainActivity : ComponentActivity() {
         search = null
         formats = null
         menu = null
+        symbols = null
         chooserJob?.cancel()
         chooser = ChooserState.Loading
         chooserJob =
@@ -315,6 +327,7 @@ class MainActivity : ComponentActivity() {
         closeChooser()
         formats = null
         menu = null
+        symbols = null
         // Opened again each time: the region map, and its names, may have changed since.
         names?.close()
         names = maps.names()?.let { NamesIndex.open(it) }
@@ -378,6 +391,7 @@ class MainActivity : ComponentActivity() {
         closeChooser()
         search = null
         menu = null
+        symbols = null
         formats = FormatsState(place, coordinateFormat.ordinal)
     }
 
@@ -668,6 +682,7 @@ class MainActivity : ComponentActivity() {
 
     private fun menuItems(): List<Pair<String, () -> Unit>> =
         listOf(
+            getString(R.string.point_symbol) to ::openSymbols,
             getString(if (measureFrom == null) R.string.measure else R.string.stop_measure) to ::toggleMeasure,
             getString(if (trackId == null) R.string.record_track else R.string.stop_track) to ::toggleTrack,
             getString(R.string.position_formats) to ::openFormats,
@@ -677,7 +692,98 @@ class MainActivity : ComponentActivity() {
         closeChooser()
         search = null
         formats = null
+        symbols = null
         menu = 0
+    }
+
+    // --- Points with a symbol (F-03, D-14) ---
+
+    private var symbols by mutableStateOf<SymbolsState?>(null)
+
+    // Volume + drops a point with the symbol used last, so a series of the same kind stays one press each.
+    private var lastSymbol = PointSymbols.POINT
+    private var lastGlyph = ""
+
+    /** Opens the symbols: for the point under the crosshair if there is one, else for a new point. */
+    private fun openSymbols() {
+        closeChooser()
+        search = null
+        formats = null
+        menu = null
+        val point = pointUnderCrosshair()
+        val symbol = if (point == null) lastSymbol else point.fields[Fields.SYMBOL] ?: PointSymbols.POINT
+        symbols =
+            SymbolsState(
+                selected = SYMBOL_CHOICES.indexOf(symbol).coerceAtLeast(0),
+                glyph = if (point == null) lastGlyph else point.fields[Fields.GLYPH].orEmpty(),
+                target = point?.id,
+                targetName = point?.name,
+            )
+    }
+
+    /** The point drawn under the crosshair, within a finger's width. */
+    private fun pointUnderCrosshair(): MapObject? {
+        val m = map ?: return null
+        val centre = m.projection.toScreenLocation(m.cameraPosition.target ?: return null)
+        val reach = POINT_REACH_DP * resources.displayMetrics.density
+        return session
+            .state()
+            .objects.values
+            .filter { it.kind == Kinds.POI }
+            .mapNotNull { o ->
+                val lat = o.lat ?: return@mapNotNull null
+                val lon = o.lon ?: return@mapNotNull null
+                val at = m.projection.toScreenLocation(LatLng(lat, lon))
+                o to hypot(at.x - centre.x, at.y - centre.y)
+            }.filter { it.second <= reach }
+            .minByOrNull { it.second }
+            ?.first
+    }
+
+    /** Drops a point with the selected symbol, or gives that symbol to the point under the crosshair. */
+    private fun chooseSymbol() {
+        val state = symbols ?: return
+        val symbol = SYMBOL_CHOICES[state.selected]
+        val glyph = if (symbol == PointSymbols.CUSTOM) state.glyph.trim() else ""
+        // A custom symbol with nothing typed yet: stay here.
+        if (symbol == PointSymbols.CUSTOM && glyph.isEmpty()) return
+        symbols = null
+        lastSymbol = symbol
+        lastGlyph = glyph
+        if (state.target == null) {
+            dropPointAtCenter()
+        } else {
+            val plain = symbol == PointSymbols.POINT
+            session.update(state.target, mapOf(Fields.SYMBOL to if (plain) "" else symbol, Fields.GLYPH to glyph))
+            refreshPoints()
+        }
+    }
+
+    private fun deletePoint() {
+        val target = symbols?.target ?: return
+        symbols = null
+        session.delete(target)
+        refreshPoints()
+        toast(getString(R.string.point_deleted))
+    }
+
+    private fun handleSymbolsKey(keyCode: Int): Boolean {
+        val state = symbols ?: return false
+
+        fun move(by: Int) {
+            symbols = state.copy(selected = (state.selected + by).coerceIn(0, SYMBOL_CHOICES.lastIndex))
+        }
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT, KeyEvent.KEYCODE_VOLUME_UP -> move(-1)
+            KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_VOLUME_DOWN -> move(1)
+            KeyEvent.KEYCODE_DPAD_UP -> move(-SYMBOL_COLUMNS)
+            KeyEvent.KEYCODE_DPAD_DOWN -> move(SYMBOL_COLUMNS)
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> chooseSymbol()
+            KeyEvent.KEYCODE_BUTTON_X -> deletePoint()
+            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> symbols = null
+            else -> return false
+        }
+        return true
     }
 
     private fun chooseMenu(index: Int) {
@@ -706,12 +812,14 @@ class MainActivity : ComponentActivity() {
      * otherwise use the arrows to move its own focus, and they would never select a line.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (chooser == null && formats == null && menu == null) return super.dispatchKeyEvent(event)
+        if (chooser == null && formats == null && menu == null && symbols == null) {
+            return super.dispatchKeyEvent(event)
+        }
         // Keys act when pressed; their release is swallowed so it does not click what Compose has focused.
         if (event.action != KeyEvent.ACTION_DOWN) return true
         val key = event.keyCode
         val handled = (chooser != null && handleChooserKey(key)) || handleFormatsKey(key) || handleMenuKey(key)
-        return handled || super.dispatchKeyEvent(event)
+        return handled || handleSymbolsKey(key) || super.dispatchKeyEvent(event)
     }
 
     override fun onKeyDown(
@@ -737,6 +845,7 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.POSITION_FORMATS -> openFormats()
             BuiltinModules.MEASURE -> toggleMeasure()
             BuiltinModules.TRACK -> toggleTrack()
+            BuiltinModules.POINT_SYMBOL -> openSymbols()
             BuiltinModules.MENU -> openMenu()
             else -> toast(getString(R.string.coming_action, actionId))
         }
@@ -755,13 +864,21 @@ class MainActivity : ComponentActivity() {
                 Fields.NAME to getString(R.string.point_name, count),
                 Fields.LAT to target.latitude.toString(),
                 Fields.LON to target.longitude.toString(),
-            ),
+            ) + symbolFields(),
         )
         refreshPoints()
         val where = positionAt(target, map?.projection?.visibleRegion?.latLngBounds)
         val text = listOfNotNull(where?.short, where?.full).joinToString(" · ")
         toast(getString(R.string.point_dropped, count, text))
     }
+
+    /** The symbol used last, as the fields of a new point; nothing for a plain point. */
+    private fun symbolFields(): Map<String, String> =
+        when (lastSymbol) {
+            PointSymbols.POINT -> emptyMap()
+            PointSymbols.CUSTOM -> mapOf(Fields.SYMBOL to lastSymbol, Fields.GLYPH to lastGlyph)
+            else -> mapOf(Fields.SYMBOL to lastSymbol)
+        }
 
     // --- Position under the crosshair (F-03, F-15) ---
 
@@ -813,18 +930,21 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun addPointsLayer(style: Style) {
-        style.addSource(GeoJsonSource(POINTS_SOURCE, points()))
+        val density = resources.displayMetrics.density
+        for (symbol in PointSymbols.all) style.addImage(symbol.id, SymbolIcons.bitmap(symbol.id, null, density))
+        style.addSource(GeoJsonSource(POINTS_SOURCE, points(style)))
         style.addLayer(
-            CircleLayer(POINTS_LAYER, POINTS_SOURCE).withProperties(
-                PropertyFactory.circleRadius(7f),
-                PropertyFactory.circleColor("#E5484D"),
-                PropertyFactory.circleStrokeWidth(2f),
-                PropertyFactory.circleStrokeColor("#FFFFFF"),
+            SymbolLayer(POINTS_LAYER, POINTS_SOURCE).withProperties(
+                PropertyFactory.iconImage(Expression.get(ICON)),
+                // Points are the user's own marks: never hidden to make room for another.
+                PropertyFactory.iconAllowOverlap(true),
+                PropertyFactory.iconIgnorePlacement(true),
             ),
         )
     }
 
-    private fun points(): FeatureCollection =
+    /** The points with the name of their image; the image of a custom symbol is drawn when first met. */
+    private fun points(style: Style?): FeatureCollection =
         FeatureCollection.fromFeatures(
             session
                 .state()
@@ -833,7 +953,13 @@ class MainActivity : ComponentActivity() {
                 .mapNotNull { o ->
                     val lat = o.lat ?: return@mapNotNull null
                     val lon = o.lon ?: return@mapNotNull null
-                    Feature.fromGeometry(Point.fromLngLat(lon, lat))
+                    val glyph = o.fields[Fields.GLYPH]
+                    val icon = SymbolIcons.imageName(o.fields[Fields.SYMBOL], glyph)
+                    if (style != null && style.getImage(icon) == null) {
+                        val bitmap = SymbolIcons.bitmap(PointSymbols.CUSTOM, glyph, resources.displayMetrics.density)
+                        style.addImage(icon, bitmap)
+                    }
+                    Feature.fromGeometry(Point.fromLngLat(lon, lat)).also { it.addStringProperty(ICON, icon) }
                 },
         )
 
@@ -868,7 +994,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refreshPoints() {
-        map?.style?.getSourceAs<GeoJsonSource>(POINTS_SOURCE)?.setGeoJson(points())
+        map?.style?.let { it.getSourceAs<GeoJsonSource>(POINTS_SOURCE)?.setGeoJson(points(it)) }
     }
 
     // --- Session (F-16): full local backup, until the storage question is settled ---
@@ -925,6 +1051,9 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val POINTS_SOURCE = "ostie-points"
         const val POINTS_LAYER = "ostie-points-layer"
+        const val ICON = "icon"
+        const val POINT_REACH_DP = 24
+        const val MAX_GLYPH = 8
         const val ME_SOURCE = "ostie-me"
         const val MEASURE_SOURCE = "ostie-measure"
         const val TRACKS_SOURCE = "ostie-tracks"

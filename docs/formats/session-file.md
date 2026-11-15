@@ -29,6 +29,8 @@ UTF-8 text, one JSON object per line ([JSON Lines](https://jsonlines.org/)). Bla
 
 Common field names: `kind` (`poi`, `note`, `track`, `measure`), `visibility` (`private` or `shared`), `name`, `note`, `lat`, `lon` (WGS84 decimal degrees, written as text).
 
+A point may carry a `symbol`: `danger`, `rally`, `resource`, `vehicle`, `person`, `water`, `medical`, `observation`, a NATO ground unit `nato.<friend|hostile|neutral|unknown>.<unit|infantry|armour|medical>`, or `custom` with a `glyph` field holding what to draw (an emoji or a few letters). No `symbol`, or one the reader does not know, is a plain point.
+
 A line (a track) keeps its points in fields named `path.0`, `path.1`, `path.2`…, read in the order of their number. Each holds `lat,lon` pairs separated by spaces (`49.6116,6.1319 49.6117,6.132`). A line grows by adding a new `path.<n>` in an `object.update`, never by rewriting one.
 
 ## Rules

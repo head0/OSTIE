@@ -82,7 +82,7 @@ fun FormatsPanel(
 }
 
 @Composable
-private fun PanelButton(
+internal fun PanelButton(
     label: String,
     primary: Boolean,
     onClick: () -> Unit,
