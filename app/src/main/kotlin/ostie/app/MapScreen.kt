@@ -28,6 +28,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.maps.MapView
+import ostie.core.grid.CoordinateFormat
 
 /** Position under the crosshair: full MGRS, and the short reference when it is unambiguous (F-15). */
 data class MapPosition(
@@ -58,6 +59,13 @@ fun MapScreen(
     nav: NavInfo?,
     onRecenter: () -> Unit,
     onToggleNav: () -> Unit,
+    formats: FormatsState?,
+    shownFormat: CoordinateFormat,
+    onOpenFormats: () -> Unit,
+    onSelectFormat: (Int) -> Unit,
+    onCopyPosition: () -> Unit,
+    onShowFormat: () -> Unit,
+    onCloseFormats: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
@@ -70,7 +78,8 @@ fun MapScreen(
                 Modifier.align(Alignment.TopStart).padding(8.dp),
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (position != null) PositionReadout(position, Modifier)
+                // Touching the position opens its formats (F-23).
+                if (position != null) PositionReadout(position, Modifier.clickable(onClick = onOpenFormats))
                 if (nav != null) NavPanel(nav)
             }
             if (search != null) {
@@ -81,6 +90,19 @@ fun MapScreen(
                     onGoToHit,
                     onCloseSearch,
                     Modifier.align(Alignment.TopCenter).widthIn(max = CHOOSER_MAX_WIDTH).padding(8.dp),
+                )
+            } else if (formats != null) {
+                FormatsPanel(
+                    formats,
+                    shownFormat,
+                    onSelectFormat,
+                    onCopyPosition,
+                    onShowFormat,
+                    onCloseFormats,
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .widthIn(max = CHOOSER_MAX_WIDTH)
+                        .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
                 )
             } else if (chooser == null) {
                 // Each touch button shows the gamepad button that does the same (F-05).

@@ -70,6 +70,7 @@ object Search {
 
     private val TOKEN = Regex("""-?\d+(?:\.\d+)?|[NSEWO]""")
     private val DECIMAL_COMMA = Regex("""(\d),(\d)""")
+    private val ALL_COMMAS = Regex("""(-?\d+),(\d+),(-?\d+),(\d+)""")
     private const val PUNCTUATION = " \t,;:°º'’′\"″"
 
     /**
@@ -79,6 +80,8 @@ object Search {
      */
     fun readLatLon(text: String): LatLon? {
         val t = text.trim().uppercase()
+        // "49,6116,6,1319": decimal commas and a comma between the two, no space to tell them apart.
+        ALL_COMMAS.matchEntire(t)?.destructured?.let { (a, b, c, d) -> parse("$a.$b $c.$d")?.let { return it } }
         // "49,6116 6,1319": French decimal commas, when no dot says otherwise.
         if ('.' !in t && DECIMAL_COMMA.containsMatchIn(t)) {
             parse(DECIMAL_COMMA.replace(t, "$1.$2"))?.let { return it }

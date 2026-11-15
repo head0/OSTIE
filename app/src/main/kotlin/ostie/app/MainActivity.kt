@@ -2,6 +2,8 @@ package ostie.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.GeomagneticField
@@ -47,6 +49,7 @@ import ostie.core.Fields
 import ostie.core.HybridClock
 import ostie.core.Kinds
 import ostie.core.Session
+import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.GridDisplay
 import ostie.core.grid.LatLon
 import ostie.core.grid.Mgrs
@@ -78,6 +81,8 @@ class MainActivity : ComponentActivity() {
     private var chooser by mutableStateOf<ChooserState?>(null)
     private var chooserJob: Job? = null
     private var search by mutableStateOf<SearchState?>(null)
+    private var formats by mutableStateOf<FormatsState?>(null)
+    private var coordinateFormat by mutableStateOf(CoordinateFormat.MGRS)
     private var myLocation by mutableStateOf<LatLon?>(null)
     private var navTarget by mutableStateOf<LatLon?>(null)
 
@@ -92,6 +97,9 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
         session = loadOrCreateSession()
+        coordinateFormat =
+            CoordinateFormat.entries.firstOrNull { it.name == prefs.getString(FORMAT_KEY, null) }
+                ?: CoordinateFormat.MGRS
 
         mapView = MapView(this)
         mapView.onCreate(savedInstanceState)
@@ -116,6 +124,13 @@ class MainActivity : ComponentActivity() {
                 nav = navInfo(),
                 onRecenter = ::recenter,
                 onToggleNav = ::toggleNavigation,
+                formats = formats,
+                shownFormat = coordinateFormat,
+                onOpenFormats = ::openFormats,
+                onSelectFormat = ::selectFormat,
+                onCopyPosition = ::copyPosition,
+                onShowFormat = ::showFormat,
+                onCloseFormats = { formats = null },
             )
         }
         installOpenedMap(intent)
@@ -193,6 +208,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openChooser() {
         search = null
+        formats = null
         chooserJob?.cancel()
         chooser = ChooserState.Loading
         chooserJob =
@@ -283,6 +299,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openSearch() {
         closeChooser()
+        formats = null
         search = SearchState(hits = find(""))
     }
 
@@ -324,6 +341,52 @@ class MainActivity : ComponentActivity() {
         val m = map ?: return
         val zoom = maxOf(m.cameraPosition.zoom, GO_TO_MIN_ZOOM)
         m.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(place.lat, place.lon), zoom))
+    }
+
+    // --- Coordinate formats (F-23) ---
+
+    private val prefs by lazy { getSharedPreferences("ostie", MODE_PRIVATE) }
+
+    private fun openFormats() {
+        val place = crosshair() ?: return
+        closeChooser()
+        search = null
+        formats = FormatsState(place, coordinateFormat.ordinal)
+    }
+
+    private fun selectFormat(index: Int) {
+        formats = formats?.copy(selected = index.coerceIn(0, CoordinateFormat.entries.lastIndex))
+    }
+
+    /** Copies the position in the selected format, ready to paste in a message. */
+    private fun copyPosition() {
+        val state = formats ?: return
+        val text = CoordinateFormat.entries[state.selected].format(state.place)
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OSTIE", text))
+        toast(getString(R.string.copied))
+        formats = null
+    }
+
+    /** Makes the selected format the one the app shows, and remembers it. */
+    private fun showFormat() {
+        val state = formats ?: return
+        coordinateFormat = CoordinateFormat.entries[state.selected]
+        prefs.edit().putString(FORMAT_KEY, coordinateFormat.name).apply()
+        formats = null
+        updatePosition()
+    }
+
+    private fun handleFormatsKey(keyCode: Int): Boolean {
+        val state = formats ?: return false
+        when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_VOLUME_UP -> selectFormat(state.selected - 1)
+            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN -> selectFormat(state.selected + 1)
+            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> copyPosition()
+            KeyEvent.KEYCODE_BUTTON_X -> showFormat()
+            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> formats = null
+            else -> return false
+        }
+        return true
     }
 
     // --- My position (F-02) and navigation to a point (F-04) ---
@@ -431,11 +494,22 @@ class MainActivity : ComponentActivity() {
 
     // --- Physical buttons (F-05) ---
 
+    /**
+     * The chooser and the position panel take their keys before the views do: Compose would
+     * otherwise use the arrows to move its own focus, and they would never select a line.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (chooser == null && formats == null) return super.dispatchKeyEvent(event)
+        // Keys act when pressed; their release is swallowed so it does not click what Compose has focused.
+        if (event.action != KeyEvent.ACTION_DOWN) return true
+        val key = event.keyCode
+        return (chooser != null && handleChooserKey(key)) || handleFormatsKey(key) || super.dispatchKeyEvent(event)
+    }
+
     override fun onKeyDown(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (chooser != null && handleChooserKey(keyCode)) return true
         // The search panel handles its own keys; a button it let through must not act on the map behind.
         if (search != null) return KeyMapping.buttonFor(keyCode) != null || super.onKeyDown(keyCode, event)
         val button = KeyMapping.buttonFor(keyCode) ?: return super.onKeyDown(keyCode, event)
@@ -452,6 +526,7 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.NAVIGATE -> toggleNavigation()
             BuiltinModules.CHOOSE_MAP -> openChooser()
             BuiltinModules.SEARCH -> openSearch()
+            BuiltinModules.POSITION_FORMATS -> openFormats()
             else -> toast(getString(R.string.coming_action, actionId))
         }
     }
@@ -494,7 +569,8 @@ class MainActivity : ComponentActivity() {
         visible: LatLngBounds?,
     ): MapPosition? {
         val p = target.wrap()
-        val mgrs = runCatching { Mgrs.from(LatLon(p.latitude, p.longitude)) }.getOrNull() ?: return null
+        val here = runCatching { LatLon(p.latitude, p.longitude) }.getOrNull() ?: return null
+        val mgrs = runCatching { Mgrs.from(here) }.getOrNull() ?: return null
         val ambiguous =
             visible == null ||
                 runCatching {
@@ -507,7 +583,8 @@ class MainActivity : ComponentActivity() {
                         )
                     GridDisplay.needsFullReference(corners + LatLon(p.latitude, p.longitude))
                 }.getOrDefault(true)
-        return MapPosition(mgrs.format(), if (ambiguous) null else ShortRef.of(mgrs).format())
+        // The first line follows the chosen format (F-23); the short reference stays the grid's (D-10).
+        return MapPosition(coordinateFormat.format(here), if (ambiguous) null else ShortRef.of(mgrs).format())
     }
 
     // --- Map ---
@@ -639,6 +716,7 @@ class MainActivity : ComponentActivity() {
         const val TARGET_SOURCE = "ostie-target"
         const val FRAME_PADDING_PX = 32
         const val MAX_HITS = 20
+        const val FORMAT_KEY = "coordinate-format"
 
         // Going to a result from a wide view zooms in to about 1 km squares; a closer view is kept.
         const val GO_TO_MIN_ZOOM = 13.0
