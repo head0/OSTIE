@@ -1,11 +1,23 @@
 package ostie.app
 
+import android.Manifest
+import android.annotation.SuppressLint
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.hardware.GeomagneticField
+import android.hardware.Sensor
+import android.hardware.SensorEvent
+import android.hardware.SensorEventListener
+import android.hardware.SensorManager
+import android.location.LocationListener
+import android.location.LocationManager
 import android.os.Bundle
 import android.view.KeyEvent
+import android.view.Surface
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -39,6 +51,7 @@ import ostie.core.grid.GridDisplay
 import ostie.core.grid.LatLon
 import ostie.core.grid.Mgrs
 import ostie.core.grid.ShortRef
+import ostie.core.grid.UtmProjection
 import ostie.core.map.MapInfo
 import ostie.core.module.BuiltinModules
 import ostie.core.search.Hit
@@ -46,6 +59,7 @@ import ostie.core.search.Place
 import ostie.core.search.Search
 import java.io.File
 import java.io.IOException
+import kotlin.math.roundToInt
 
 /**
  * The only screen of V0.1 so far: the map, the current session, and the physical buttons
@@ -64,6 +78,11 @@ class MainActivity : ComponentActivity() {
     private var chooser by mutableStateOf<ChooserState?>(null)
     private var chooserJob: Job? = null
     private var search by mutableStateOf<SearchState?>(null)
+    private var myLocation by mutableStateOf<LatLon?>(null)
+    private var navTarget by mutableStateOf<LatLon?>(null)
+
+    /** Where the top of the screen points, in degrees from magnetic north; `null` without a compass. */
+    private var heading by mutableStateOf<Int?>(null)
 
     private val sessions by lazy { SessionStore(File(filesDir, "sessions").apply { mkdirs() }, me, clock) }
     private val maps by lazy { MapFiles(this) }
@@ -94,6 +113,9 @@ class MainActivity : ComponentActivity() {
                 onSelectHit = ::selectHit,
                 onGoToHit = ::goToHit,
                 onCloseSearch = { search = null },
+                nav = navInfo(),
+                onRecenter = ::recenter,
+                onToggleNav = ::toggleNavigation,
             )
         }
         installOpenedMap(intent)
@@ -141,7 +163,11 @@ class MainActivity : ComponentActivity() {
                 style to region?.let(maps::info)
             }
         if (style == null) toast(getString(R.string.no_map_found))
-        m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE), ::addPointsLayer)
+        m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE)) {
+            addPointsLayer(it)
+            addDot(it, TARGET_SOURCE, "#F5A623", navTarget)
+            addDot(it, ME_SOURCE, "#1E6FD9", myLocation)
+        }
         if (moveToMap) moveTo(regionInfo)
     }
 
@@ -264,10 +290,15 @@ class MainActivity : ComponentActivity() {
         search = SearchState(query, find(query))
     }
 
+    /** The place under the crosshair. */
+    private fun crosshair(): LatLon? {
+        val target = map?.cameraPosition?.target?.wrap() ?: return null
+        return runCatching { LatLon(target.latitude, target.longitude) }.getOrNull()
+    }
+
     /** Coordinates read from `query`, then the user's own points, measured from the centre of the view. */
     private fun find(query: String): List<Hit> {
-        val target = map?.cameraPosition?.target?.wrap() ?: return emptyList()
-        val near = runCatching { LatLon(target.latitude, target.longitude) }.getOrNull() ?: return emptyList()
+        val near = crosshair() ?: return emptyList()
         val places =
             session
                 .state()
@@ -285,10 +316,117 @@ class MainActivity : ComponentActivity() {
     /** Centres the map on the result, under the crosshair, and closes the search. */
     private fun goToHit(index: Int) {
         val hit = search?.hits?.getOrNull(index) ?: return
-        val m = map ?: return
         search = null
+        goTo(hit.position)
+    }
+
+    private fun goTo(place: LatLon) {
+        val m = map ?: return
         val zoom = maxOf(m.cameraPosition.zoom, GO_TO_MIN_ZOOM)
-        m.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(hit.position.lat, hit.position.lon), zoom))
+        m.animateCamera(CameraUpdateFactory.newLatLngZoom(LatLng(place.lat, place.lon), zoom))
+    }
+
+    // --- My position (F-02) and navigation to a point (F-04) ---
+
+    private val locationManager by lazy { getSystemService(LocationManager::class.java) }
+    private val sensorManager by lazy { getSystemService(SensorManager::class.java) }
+    private val askLocation =
+        registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+            if (granted) startLocation()
+        }
+    private val onLocation =
+        LocationListener { fix ->
+            myLocation = runCatching { LatLon(fix.latitude, fix.longitude) }.getOrNull()
+            moveDot(ME_SOURCE, myLocation)
+        }
+
+    private val compass =
+        object : SensorEventListener {
+            private val matrix = FloatArray(9)
+            private val onScreen = FloatArray(9)
+            private val angles = FloatArray(3)
+
+            // shortcut: right when the phone is held roughly flat, like a hand compass; upgrade if it
+            // must also work held upright.
+            override fun onSensorChanged(event: SensorEvent) {
+                SensorManager.getRotationMatrixFromVector(matrix, event.values)
+                // The sensor knows the phone, not the screen: turn its axes with the display (landscape).
+                val (x, y) =
+                    when (display?.rotation) {
+                        Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
+                        Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
+                        Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
+                        else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
+                    }
+                SensorManager.remapCoordinateSystem(matrix, x, y, onScreen)
+                SensorManager.getOrientation(onScreen, angles)
+                val degrees = Math.toDegrees(angles[0].toDouble()).roundToInt()
+                if (degrees != heading) heading = degrees
+            }
+
+            override fun onAccuracyChanged(
+                sensor: Sensor?,
+                accuracy: Int,
+            ) = Unit
+        }
+
+    private fun hasLocationPermission() =
+        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+
+    /** GPS only: nothing is asked from the network (offline, and nothing leaves the phone). */
+    @SuppressLint("MissingPermission")
+    private fun startLocation() {
+        if (!hasLocationPermission()) return
+        // A device without GPS has no such provider: the app then simply has no position.
+        runCatching { locationManager.requestLocationUpdates(LocationManager.GPS_PROVIDER, 1000L, 0f, onLocation) }
+    }
+
+    /** The compass only runs while navigating. */
+    private fun updateCompass() {
+        sensorManager.unregisterListener(compass)
+        if (navTarget == null) {
+            heading = null
+            return
+        }
+        sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)?.let {
+            sensorManager.registerListener(compass, it, SensorManager.SENSOR_DELAY_UI)
+        }
+    }
+
+    private fun recenter() {
+        if (!hasLocationPermission()) {
+            askLocation.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+            return
+        }
+        val me = myLocation
+        if (me == null) toast(getString(R.string.waiting_gps)) else goTo(me)
+    }
+
+    /** Starts navigating to the place under the crosshair, or stops. */
+    private fun toggleNavigation() {
+        navTarget = if (navTarget == null) crosshair() else null
+        moveDot(TARGET_SOURCE, navTarget)
+        updateCompass()
+        if (navTarget != null && !hasLocationPermission()) {
+            askLocation.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+        }
+    }
+
+    /**
+     * Distance, magnetic bearing (true bearing minus the declination of the World Magnetic Model,
+     * computed offline) and the arrow's angle on screen.
+     */
+    private fun navInfo(): NavInfo? {
+        val target = navTarget ?: return null
+        val me = myLocation ?: return NavInfo()
+        val declination =
+            GeomagneticField(me.lat.toFloat(), me.lon.toFloat(), 0f, System.currentTimeMillis()).declination
+        val magnetic = (UtmProjection.bearingDegrees(me, target) - declination + 360) % 360
+        return NavInfo(
+            UtmProjection.distanceMeters(me, target),
+            magnetic.roundToInt() % 360,
+            heading?.let { (magnetic - it).toFloat() },
+        )
     }
 
     // --- Physical buttons (F-05) ---
@@ -310,7 +448,8 @@ class MainActivity : ComponentActivity() {
         when (actionId) {
             BuiltinModules.DROP_POINT -> dropPointAtCenter()
             BuiltinModules.NEXT_MODE -> toast(getString(R.string.coming_display_modes))
-            BuiltinModules.RECENTER -> toast(getString(R.string.coming_gps))
+            BuiltinModules.RECENTER -> recenter()
+            BuiltinModules.NAVIGATE -> toggleNavigation()
             BuiltinModules.CHOOSE_MAP -> openChooser()
             BuiltinModules.SEARCH -> openSearch()
             else -> toast(getString(R.string.coming_action, actionId))
@@ -409,6 +548,36 @@ class MainActivity : ComponentActivity() {
                 },
         )
 
+    /** A round mark on the map: my position, the navigation target. Hidden while `at` is `null`. */
+    private fun addDot(
+        style: Style,
+        id: String,
+        color: String,
+        at: LatLon?,
+    ) {
+        style.addSource(GeoJsonSource(id, dot(at)))
+        style.addLayer(
+            CircleLayer("$id-layer", id).withProperties(
+                PropertyFactory.circleRadius(7f),
+                PropertyFactory.circleColor(color),
+                PropertyFactory.circleStrokeWidth(2f),
+                PropertyFactory.circleStrokeColor("#FFFFFF"),
+            ),
+        )
+    }
+
+    private fun dot(at: LatLon?): FeatureCollection =
+        FeatureCollection.fromFeatures(
+            listOfNotNull(at?.let { Feature.fromGeometry(Point.fromLngLat(it.lon, it.lat)) }),
+        )
+
+    private fun moveDot(
+        id: String,
+        at: LatLon?,
+    ) {
+        map?.style?.getSourceAs<GeoJsonSource>(id)?.setGeoJson(dot(at))
+    }
+
     private fun refreshPoints() {
         map?.style?.getSourceAs<GeoJsonSource>(POINTS_SOURCE)?.setGeoJson(points())
     }
@@ -440,7 +609,15 @@ class MainActivity : ComponentActivity() {
 
     private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
 
+    override fun onResume() {
+        super.onResume()
+        startLocation()
+        updateCompass()
+    }
+
     override fun onPause() {
+        locationManager.removeUpdates(onLocation)
+        sensorManager.unregisterListener(compass)
         saveSession()
         super.onPause()
     }
@@ -458,6 +635,8 @@ class MainActivity : ComponentActivity() {
     private companion object {
         const val POINTS_SOURCE = "ostie-points"
         const val POINTS_LAYER = "ostie-points-layer"
+        const val ME_SOURCE = "ostie-me"
+        const val TARGET_SOURCE = "ostie-target"
         const val FRAME_PADDING_PX = 32
         const val MAX_HITS = 20
 

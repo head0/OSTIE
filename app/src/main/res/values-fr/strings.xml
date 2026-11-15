@@ -7,7 +7,6 @@
     <string name="point_name">Point %1$d</string>
     <string name="point_dropped">Point %1$d · %2$s</string>
     <string name="coming_display_modes">Modes plan / relief / satellite : à venir</string>
-    <string name="coming_gps">Position GPS : à venir</string>
     <string name="coming_action">Action « %1$s » : à venir</string>
     <string name="no_map_found">Pas encore de carte : ouvre un fichier carte avec OSTIE</string>
     <string name="map_copying">Copie de la carte…</string>
@@ -31,4 +30,9 @@
     <string name="search_button">Chercher</string>
     <string name="search_hint">MGRS, 47 12-7, lat lon, ou le nom d\'un point</string>
     <string name="search_nothing">Rien trouvé</string>
+    <string name="my_position">Ma position</string>
+    <string name="go_there">Y aller</string>
+    <string name="stop">Arrêter</string>
+    <string name="waiting_gps">En attente du GPS…</string>
+    <string name="magnetic_bearing">%1$d° mag</string>
 </resources>

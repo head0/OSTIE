@@ -26,6 +26,7 @@ object BuiltinModules {
                 Action(RECENTER, "Back to my position", Button.A),
                 Action(CHOOSE_MAP, "Choose a map", Button.Y),
                 Action(SEARCH, "Search and go to", Button.X),
+                Action(NAVIGATE, "Navigate to the crosshair, or stop", Button.B),
             )
     }
 
@@ -56,6 +57,7 @@ object BuiltinModules {
     const val RECENTER = "navigation.recenter"
     const val CHOOSE_MAP = "navigation.choose-map"
     const val SEARCH = "navigation.search"
+    const val NAVIGATE = "navigation.navigate"
     const val SOS_TRIGGER = "sos.trigger"
     const val PTT_TALK = "ptt.talk"
 
