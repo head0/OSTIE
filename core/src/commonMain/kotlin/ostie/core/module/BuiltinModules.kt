@@ -27,6 +27,7 @@ object BuiltinModules {
                 Action(CHOOSE_MAP, "Choose a map", Button.Y),
                 Action(SEARCH, "Search and go to", Button.X),
                 Action(NAVIGATE, "Navigate to the crosshair, or stop", Button.B),
+                Action(POSITION_FORMATS, "Position: formats and copy", Button.FN),
             )
     }
 
@@ -58,6 +59,7 @@ object BuiltinModules {
     const val CHOOSE_MAP = "navigation.choose-map"
     const val SEARCH = "navigation.search"
     const val NAVIGATE = "navigation.navigate"
+    const val POSITION_FORMATS = "navigation.position-formats"
     const val SOS_TRIGGER = "sos.trigger"
     const val PTT_TALK = "ptt.talk"
 

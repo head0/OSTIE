@@ -36,4 +36,7 @@
     <string name="stop">Stop</string>
     <string name="waiting_gps">Waiting for GPS…</string>
     <string name="magnetic_bearing">%1$d° mag</string>
+    <string name="copy">Copy</string>
+    <string name="show">Show</string>
+    <string name="copied">Copied</string>
 </resources>
