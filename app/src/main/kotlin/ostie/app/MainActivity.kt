@@ -494,12 +494,22 @@ class MainActivity : ComponentActivity() {
 
     // --- Physical buttons (F-05) ---
 
+    /**
+     * The chooser and the position panel take their keys before the views do: Compose would
+     * otherwise use the arrows to move its own focus, and they would never select a line.
+     */
+    override fun dispatchKeyEvent(event: KeyEvent): Boolean {
+        if (chooser == null && formats == null) return super.dispatchKeyEvent(event)
+        // Keys act when pressed; their release is swallowed so it does not click what Compose has focused.
+        if (event.action != KeyEvent.ACTION_DOWN) return true
+        val key = event.keyCode
+        return (chooser != null && handleChooserKey(key)) || handleFormatsKey(key) || super.dispatchKeyEvent(event)
+    }
+
     override fun onKeyDown(
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (chooser != null && handleChooserKey(keyCode)) return true
-        if (handleFormatsKey(keyCode)) return true
         // The search panel handles its own keys; a button it let through must not act on the map behind.
         if (search != null) return KeyMapping.buttonFor(keyCode) != null || super.onKeyDown(keyCode, event)
         val button = KeyMapping.buttonFor(keyCode) ?: return super.onKeyDown(keyCode, event)
