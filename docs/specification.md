@@ -31,7 +31,7 @@ OSTIE is an open source Android app that lets a small group (sized for 4 to 5 pe
 - **No ATAK clone**: no full compatibility with the TAK ecosystem, no trade-specific functions (ballistics, medevac, fire support).
 - **No public plugin API** before V1: functions are internal modules, registered in a registry that can evolve freely.
 - **No large group**: designed for a handful of people, not to coordinate a hundred.
-- **No built-in radio**: the app uses existing radios (OpenMANET node, Meshtastic, walkie-talkie), it does not build any.
+- **No built-in radio**: the app uses existing radios (OpenMANET node, Meshtastic, MeshCore, walkie-talkie), it does not build any.
 - **No control of the phone**: it does not turn off the system's 4G or Wi-Fi, only its own transmissions.
 - **No choice of frequency on the user's behalf**: the radio and band used are the user's responsibility.
 
@@ -74,7 +74,7 @@ Each requirement has a number and a verifiable criterion: it is done when the cr
 | F-09 | SOS | Priority alert with position, sent on every channel at once | 1 long press on a button triggers the alert at every reachable member | V0.2 |
 | F-11 | Encryption | Every message encrypted with the group key | A relay or a third party on the network reads neither position nor text | V0.2 |
 | F-08 | Collaboration and chat | Live shared map (everyone's points, tracks, notes), text messages with read receipt | A point dropped by a member appears at the others'; two simultaneous edits do not overwrite each other | V0.3 |
-| F-10 | Transports | Sending through the first available channel: local Wi-Fi or OpenMANET mesh, mobile network, Meshtastic | Cutting a channel in use loses no message, which goes out through the next one | V0.3 |
+| F-10 | Transports | Sending through the first available channel: local Wi-Fi or OpenMANET mesh, mobile network, Meshtastic or MeshCore (D-28) | Cutting a channel in use loses no message, which goes out through the next one | V0.3 |
 | F-12 | PTT | Live voice on the OpenMANET mesh, voice messages over the internet | Speech heard by the group as long as the PTT button is held | V0.4 |
 | F-13 | Radio silence | A switch cuts every transmission of the app | Switch on: no packet sent by the app | V0.4 |
 | F-14 | Walkie-talkie | Text and positions through a walkie-talkie's audio, Rattlegram style | Message received between two phones each connected to a walkie-talkie | Later |
@@ -102,7 +102,7 @@ Every function produces the same short message, encrypted with the group key; th
 
 1. Local Wi-Fi, MANET mesh: positions, chat, live PTT.
 2. Mobile network, Nostr: positions, chat, voice messages.
-3. Meshtastic LoRa: positions, short text.
+3. Meshtastic or MeshCore LoRa (D-28): positions, short text.
 4. Walkie-talkie audio: text and positions, slow.
 
 Adding a channel touches nothing else. The group invitation (QR or link) carries the key and the channel settings.
