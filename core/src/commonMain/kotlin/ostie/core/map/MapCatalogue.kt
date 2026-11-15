@@ -3,6 +3,15 @@ package ostie.core.map
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
+/** A file that goes with a map: where to get it, and how to check it. */
+@Serializable
+data class CatalogueFile(
+    val file: String,
+    val url: String,
+    val bytes: Long,
+    val sha256: String,
+)
+
 /** One downloadable map of the catalogue. Format: `docs/formats/map-catalogue.md`. */
 @Serializable
 data class CatalogueEntry(
@@ -14,6 +23,8 @@ data class CatalogueEntry(
     val sha256: String,
     val bbox: List<Double>,
     val maxzoom: Int,
+    /** Places, streets and house numbers of the region, for the search (F-21). Absent in older catalogues. */
+    val names: CatalogueFile? = null,
 )
 
 /** The list of ready-made maps the app offers (D-23). */

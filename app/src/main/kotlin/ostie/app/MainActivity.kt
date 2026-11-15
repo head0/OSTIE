@@ -300,6 +300,9 @@ class MainActivity : ComponentActivity() {
     private fun openSearch() {
         closeChooser()
         formats = null
+        // Opened again each time: the region map, and its names, may have changed since.
+        names?.close()
+        names = maps.names()?.let { NamesIndex.open(it) }
         search = SearchState(hits = find(""))
     }
 
@@ -313,7 +316,12 @@ class MainActivity : ComponentActivity() {
         return runCatching { LatLon(target.latitude, target.longitude) }.getOrNull()
     }
 
-    /** Coordinates read from `query`, then the user's own points, measured from the centre of the view. */
+    private var names: NamesIndex? = null
+
+    /**
+     * Coordinates read from `query`, the user's own points, then the places, streets and addresses
+     * of the region map, measured from the centre of the view.
+     */
     private fun find(query: String): List<Hit> {
         val near = crosshair() ?: return emptyList()
         val places =
@@ -322,7 +330,10 @@ class MainActivity : ComponentActivity() {
                 .objects.values
                 .filter { it.kind == Kinds.POI }
                 .mapNotNull { o -> runCatching { Place(o.name!!, LatLon(o.lat!!, o.lon!!)) }.getOrNull() }
-        return Search.find(query, near, places).take(MAX_HITS)
+        // shortcut: the names file is read on the main thread, a few milliseconds per key typed;
+        // move it off if typing ever stutters on a slow phone.
+        val named = names?.find(query, near, MAX_HITS).orEmpty()
+        return (Search.find(query, near, places) + named).take(MAX_HITS)
     }
 
     private fun selectHit(index: Int) {

@@ -24,6 +24,16 @@ class MapCatalogueTest {
     }
 
     @Test
+    fun F21_readsTheNamesFileOfARegion() {
+        val names = CatalogueFile("a.names", "https://example.org/a.names", 4_000_000L, "cd34")
+        val json =
+            ""","names":{"file":"a.names","url":"https://example.org/a.names","bytes":4000000,"sha256":"cd34"}}"""
+        val c = MapCatalogue.parse(catalogue("a", "b").replaceFirst(""""maxzoom":15}""", """"maxzoom":15""" + json))
+        assertEquals(names, c.regions[0].names)
+        assertEquals(null, c.regions[1].names)
+    }
+
+    @Test
     fun F01_offersLuxembourgFirstWhenAvailable() {
         assertEquals(1, MapCatalogue.parse(catalogue("provence", "luxembourg")).defaultIndex())
         assertEquals(0, MapCatalogue.parse(catalogue("provence", "normandie")).defaultIndex())
