@@ -2,6 +2,7 @@ package ostie.core.grid
 
 import kotlin.math.PI
 import kotlin.math.abs
+import kotlin.math.asin
 import kotlin.math.asinh
 import kotlin.math.atan
 import kotlin.math.atan2
@@ -171,13 +172,26 @@ object UtmProjection {
         a: LatLon,
         b: LatLon,
     ): Double {
-        val r = 6_371_008.8
         val dLat = (b.lat - a.lat).toRadians()
         val dLon = (b.lon - a.lon).toRadians()
         val h =
             sin(dLat / 2) * sin(dLat / 2) +
                 cos(a.lat.toRadians()) * cos(b.lat.toRadians()) * sin(dLon / 2) * sin(dLon / 2)
-        return 2 * r * atan2(sqrt(h), sqrt(1 - h))
+        return 2 * EARTH_RADIUS_M * atan2(sqrt(h), sqrt(1 - h))
+    }
+
+    /** The point reached from `from` after `meters` in a straight line on the true bearing `degrees`. */
+    fun destination(
+        from: LatLon,
+        degrees: Double,
+        meters: Double,
+    ): LatLon {
+        val d = meters / EARTH_RADIUS_M
+        val bearing = degrees.toRadians()
+        val latA = from.lat.toRadians()
+        val latB = asin(sin(latA) * cos(d) + cos(latA) * sin(d) * cos(bearing))
+        val dLon = atan2(sin(bearing) * sin(d) * cos(latA), cos(d) - sin(latA) * sin(latB))
+        return LatLon(latB.toDegrees(), (from.lon + dLon.toDegrees() + 540) % 360 - 180)
     }
 
     /** Bearing to follow at `a` to reach `b` in a straight line, in degrees clockwise from true north (0 to 360). */
@@ -193,6 +207,9 @@ object UtmProjection {
         return (atan2(y, x).toDegrees() + 360) % 360
     }
 }
+
+/** Mean radius of the Earth, the sphere distances and bearings are computed on. */
+private const val EARTH_RADIUS_M = 6_371_008.8
 
 private fun Double.toRadians(): Double = this * PI / 180
 
