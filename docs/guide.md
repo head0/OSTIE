@@ -1,0 +1,119 @@
+# OSTIE for beginners
+
+*[Version française](guide.fr.md). As of 2026-11-15: this guide describes what the app does today, not what is planned. Button names are the English ones; the app shows French names on a phone set to French.*
+
+OSTIE is a map that works without a network. You download a region once; after that you can find your way, drop points, measure and record your track in airplane mode. Nothing leaves the phone.
+
+## 1. Getting started
+
+1. Install the app (the `.apk` file) and open it.
+2. At first launch it offers regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
+3. That is all. The map stays on the phone and never expires.
+
+To change region later: **Y · Maps**. One region at a time for now: the new one replaces the old one.
+
+## 2. The screen
+
+| Where | What |
+| --- | --- |
+| Centre | The **crosshair** (a small cross). Everything happens "where the crosshair is": you move the map under it, not the other way round. |
+| Top left | The **position of the crosshair**, in MGRS. The second line ("92 99-6") is the short form, easy to say aloud. |
+| Bottom right | The **buttons**. The letter before each one is the gamepad button that does the same. |
+| Bottom left | The map credit (OpenStreetMap). |
+
+Move the map with one finger and zoom with two, as everywhere.
+
+## 3. The basics
+
+| I want to… | I do |
+| --- | --- |
+| See where I am | **A · My position**. The first time, accept the location request. A blue dot appears; outdoors, allow up to 30 seconds. |
+| Drop a point | Put the crosshair on the place, then press **Volume +**. |
+| Find a place | **X · Search**, then type a name, an address or coordinates. Touch a result: the map goes there. |
+| Go somewhere | Put the crosshair on the destination, then **B · Go there**. An arrow, a bearing and a distance appear. **B** again to stop. |
+| Everything else | **START · Menu**. |
+
+## 4. Searching
+
+In the search you can type:
+
+- **a place**: `marseille`, `gap`;
+- **an address**: `31 route de peppange bettembourg`. If the house number is not known, the app offers the street;
+- **coordinates**, in the form you have: `32U KV 92814 99399`, `92 99-6`, `49.6116, 6.1319`, `49°36'42"N 6°07'55"E`. Dot or comma both work;
+- **the name of one of your points**: `Point 3`.
+
+The **123** button switches to a digit pad with large keys; **ABC** brings the full keyboard back.
+
+Each result shows its distance. If it is huge, you probably made a typing mistake.
+
+Places and addresses come from a file downloaded with the region. If the search finds no name at all, download your region again (**Y · Maps**).
+
+## 5. Points and their symbols
+
+**Volume +** drops a plain point, in one press.
+
+For a point with a symbol: **START · Menu** → **Point with a symbol…**, choose, then **A · Drop**.
+
+| Symbols | For |
+| --- | --- |
+| Everyday | Danger, rally point, resource, vehicle, person, water, medical, observation. |
+| NATO | Shape and colour say **who**: blue rectangle = friend, red diamond = hostile, green square = neutral, yellow quatrefoil = unknown. The drawing inside says **what**: empty = unit, X = infantry, oval = armour, upright cross = medical. |
+| Custom | The pencil, last: type an emoji or 1 to 3 letters ("CP", "⛺"). |
+
+Good to know:
+
+- **Volume +** reuses the symbol chosen last. Handy for dropping ten points of the same kind in a row.
+- **Change or delete a point**: put the crosshair on it and open the same menu. The panel shows the point's name, with **A · Change** and **X · Delete**.
+
+## 6. Measuring
+
+**START · Menu** → **Measure**. The start is under the crosshair. Then move the map: a line follows, with the distance and the bearing. Rings around the start give the scale; the panel says how far apart they are ("Rings every 500 m").
+
+To finish: **START · Menu** → **End measure**.
+
+## 7. Recording my track
+
+**START · Menu** → **Record my track**. Your way is drawn in blue and stays in the app after it is closed. To stop: same menu → **Stop the track**.
+
+**Careful: the track is recorded only while OSTIE is on screen.** With the phone locked or in a pocket, nothing is recorded for now.
+
+## 8. Giving my position to someone
+
+Touch the position at the top left (or **START · Menu** → **Position formats**). You see the same position written three ways:
+
+- **MGRS**: for someone with a military map or OSTIE;
+- **latitude, longitude**: for emergency services, Google Maps and nearly everything else;
+- **degrees, minutes, seconds**: for a hiking or marine GPS.
+
+**A · Copy** puts it in the clipboard, ready to paste in a message. **X · Show** changes the format shown at the top left.
+
+## 9. The bearing and the arrow
+
+The bearing shown is **magnetic**: the figure a hand compass shows. For the arrow to be right, hold the phone **flat**, like a compass.
+
+OSTIE does not compute routes: the arrow shows the straight line, the way is yours to choose.
+
+## 10. With a gamepad
+
+Everything can be done without touching the screen, except typing text.
+
+| Button | Action |
+| --- | --- |
+| Volume + | Drop a point |
+| A | My position; in a panel: confirm |
+| B | Go there / Stop; in a panel: close |
+| X | Search |
+| Y | Maps |
+| START | Menu |
+| SELECT | Position formats |
+| Arrows | Move in a panel |
+
+## 11. It does not work
+
+| Problem | What to do |
+| --- | --- |
+| No blue dot | You may be indoors: go out, wait 30 seconds. Check that the phone's location is switched on. |
+| The map is blurry when I zoom in | You are outside the downloaded region: only the world map is left, with little detail. |
+| "No connection" in Maps | Downloading a region needs a network, once. Everything else works without. |
+| The search does not find my address | Not every house number is in the data, especially in France. Search for the street alone. |
+| The arrow jumps around | Keep the phone away from metal and magnets (magnetic case, car) and hold it flat. |
