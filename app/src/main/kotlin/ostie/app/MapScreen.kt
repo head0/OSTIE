@@ -66,6 +66,8 @@ fun MapScreen(
     onCopyPosition: () -> Unit,
     onShowFormat: () -> Unit,
     onCloseFormats: () -> Unit,
+    measure: MeasureInfo?,
+    onToggleMeasure: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
@@ -81,6 +83,7 @@ fun MapScreen(
                 // Touching the position opens its formats (F-23).
                 if (position != null) PositionReadout(position, Modifier.clickable(onClick = onOpenFormats))
                 if (nav != null) NavPanel(nav)
+                if (measure != null) MeasurePanel(measure)
             }
             if (search != null) {
                 SearchPanel(
@@ -115,6 +118,9 @@ fun MapScreen(
                     // Navigation goes to what is under the crosshair (F-04): a search result, a point, any place.
                     val navLabel = if (nav == null) R.string.go_there else R.string.stop
                     MapButton("B · " + stringResource(navLabel), onToggleNav)
+                    // Measures from the crosshair, then to wherever the crosshair is moved (F-19).
+                    val measureLabel = if (measure == null) R.string.measure else R.string.stop_measure
+                    MapButton("START · " + stringResource(measureLabel), onToggleMeasure)
                     // The magnifier of F-21.
                     MapButton("X · \uD83D\uDD0E " + stringResource(R.string.search_button), onOpenSearch)
                     MapButton("Y · " + stringResource(R.string.maps_button), onOpenChooser)

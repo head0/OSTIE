@@ -39,10 +39,12 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
 import ostie.core.AuthorId
 import ostie.core.Fields
@@ -53,6 +55,7 @@ import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.GridDisplay
 import ostie.core.grid.LatLon
 import ostie.core.grid.Mgrs
+import ostie.core.grid.RangeRings
 import ostie.core.grid.ShortRef
 import ostie.core.grid.UtmProjection
 import ostie.core.map.MapInfo
@@ -131,6 +134,8 @@ class MainActivity : ComponentActivity() {
                 onCopyPosition = ::copyPosition,
                 onShowFormat = ::showFormat,
                 onCloseFormats = { formats = null },
+                measure = measure,
+                onToggleMeasure = ::toggleMeasure,
             )
         }
         installOpenedMap(intent)
@@ -180,6 +185,7 @@ class MainActivity : ComponentActivity() {
         if (style == null) toast(getString(R.string.no_map_found))
         m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE)) {
             addPointsLayer(it)
+            addMeasureLayer(it)
             addDot(it, TARGET_SOURCE, "#F5A623", navTarget)
             addDot(it, ME_SOURCE, "#1E6FD9", myLocation)
         }
@@ -493,14 +499,73 @@ class MainActivity : ComponentActivity() {
     private fun navInfo(): NavInfo? {
         val target = navTarget ?: return null
         val me = myLocation ?: return NavInfo()
-        val declination =
-            GeomagneticField(me.lat.toFloat(), me.lon.toFloat(), 0f, System.currentTimeMillis()).declination
-        val magnetic = (UtmProjection.bearingDegrees(me, target) - declination + 360) % 360
+        val magnetic = magneticBearing(me, target)
         return NavInfo(
             UtmProjection.distanceMeters(me, target),
             magnetic.roundToInt() % 360,
             heading?.let { (magnetic - it).toFloat() },
         )
+    }
+
+    /** True bearing minus the declination of the World Magnetic Model at `from`, computed offline. */
+    private fun magneticBearing(
+        from: LatLon,
+        to: LatLon,
+    ): Double {
+        val declination =
+            GeomagneticField(from.lat.toFloat(), from.lon.toFloat(), 0f, System.currentTimeMillis()).declination
+        return (UtmProjection.bearingDegrees(from, to) - declination + 360) % 360
+    }
+
+    // --- Measure (F-19) ---
+
+    // shortcut: a measure lives on the screen only; save it in the session (Kinds.MEASURE) when
+    // measures must be kept or shared.
+    private var measureFrom: LatLon? = null
+    private var measure by mutableStateOf<MeasureInfo?>(null)
+
+    /** Starts measuring from the place under the crosshair, or stops. */
+    private fun toggleMeasure() {
+        measureFrom = if (measureFrom == null) crosshair() else null
+        updateMeasure()
+    }
+
+    /** The line from the starting point to the crosshair, and range rings around the starting point. */
+    private fun updateMeasure() {
+        val from = measureFrom
+        val to = crosshair()
+        val visible = map?.projection?.visibleRegion?.latLngBounds
+        val lines =
+            if (from == null || to == null || visible == null) {
+                measure = null
+                emptyList()
+            } else {
+                // Round distances, close enough that two rings at least fit on the screen.
+                val step = RangeRings.step((visible.latitudeNorth - visible.latitudeSouth) * METERS_PER_DEGREE / 4)
+                measure =
+                    MeasureInfo(
+                        UtmProjection.distanceMeters(from, to),
+                        magneticBearing(from, to).roundToInt() % 360,
+                        step,
+                    )
+                (1..RINGS).map { RangeRings.ring(from, it * step) } + listOf(listOf(from, to))
+            }
+        val features =
+            lines.map { line ->
+                Feature.fromGeometry(LineString.fromLngLats(line.map { Point.fromLngLat(it.lon, it.lat) }))
+            }
+        map?.style?.getSourceAs<GeoJsonSource>(MEASURE_SOURCE)?.setGeoJson(FeatureCollection.fromFeatures(features))
+    }
+
+    private fun addMeasureLayer(style: Style) {
+        style.addSource(GeoJsonSource(MEASURE_SOURCE))
+        style.addLayer(
+            LineLayer("$MEASURE_SOURCE-layer", MEASURE_SOURCE).withProperties(
+                PropertyFactory.lineColor("#A3154F"),
+                PropertyFactory.lineWidth(2.5f),
+            ),
+        )
+        updateMeasure()
     }
 
     // --- Physical buttons (F-05) ---
@@ -538,6 +603,7 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.CHOOSE_MAP -> openChooser()
             BuiltinModules.SEARCH -> openSearch()
             BuiltinModules.POSITION_FORMATS -> openFormats()
+            BuiltinModules.MEASURE -> toggleMeasure()
             else -> toast(getString(R.string.coming_action, actionId))
         }
     }
@@ -569,6 +635,7 @@ class MainActivity : ComponentActivity() {
         val m = map ?: return
         val target = m.cameraPosition.target ?: return
         position = positionAt(target, m.projection.visibleRegion.latLngBounds)
+        updateMeasure()
     }
 
     /**
@@ -724,6 +791,9 @@ class MainActivity : ComponentActivity() {
         const val POINTS_SOURCE = "ostie-points"
         const val POINTS_LAYER = "ostie-points-layer"
         const val ME_SOURCE = "ostie-me"
+        const val MEASURE_SOURCE = "ostie-measure"
+        const val RINGS = 4
+        const val METERS_PER_DEGREE = 111_320.0
         const val TARGET_SOURCE = "ostie-target"
         const val FRAME_PADDING_PX = 32
         const val MAX_HITS = 20

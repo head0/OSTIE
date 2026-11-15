@@ -38,4 +38,7 @@
     <string name="copy">Copier</string>
     <string name="show">Afficher</string>
     <string name="copied">Copié</string>
+    <string name="measure">Mesurer</string>
+    <string name="stop_measure">Fin de mesure</string>
+    <string name="rings_every">Cercles tous les %s</string>
 </resources>

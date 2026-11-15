@@ -39,4 +39,7 @@
     <string name="copy">Copy</string>
     <string name="show">Show</string>
     <string name="copied">Copied</string>
+    <string name="measure">Measure</string>
+    <string name="stop_measure">End measure</string>
+    <string name="rings_every">Rings every %s</string>
 </resources>
