@@ -6,7 +6,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -56,16 +55,23 @@ fun MapScreen(
     onSelectHit: (Int) -> Unit,
     onGoToHit: (Int) -> Unit,
     onCloseSearch: () -> Unit,
+    nav: NavInfo?,
+    onRecenter: () -> Unit,
+    onToggleNav: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         Crosshair(Modifier.align(Alignment.Center))
         // Everything on top of the map keeps clear of the system bars and the camera cut-out, in
-        // any orientation. Layout: position top-left, MapLibre's compass top-right, OpenStreetMap
-        // credit bottom-left (must stay visible, ODbL), search and maps buttons bottom-right.
+        // any orientation. Layout: position then navigation top-left, MapLibre's compass top-right,
+        // OpenStreetMap credit bottom-left (must stay visible, ODbL), buttons bottom-right.
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
-            if (position != null) {
-                PositionReadout(position, Modifier.align(Alignment.TopStart).padding(8.dp))
+            Column(
+                Modifier.align(Alignment.TopStart).padding(8.dp),
+                verticalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                if (position != null) PositionReadout(position, Modifier)
+                if (nav != null) NavPanel(nav)
             }
             if (search != null) {
                 SearchPanel(
@@ -77,11 +83,17 @@ fun MapScreen(
                     Modifier.align(Alignment.TopCenter).widthIn(max = CHOOSER_MAX_WIDTH).padding(8.dp),
                 )
             } else if (chooser == null) {
-                Row(
+                // Each touch button shows the gamepad button that does the same (F-05).
+                Column(
                     Modifier.align(Alignment.BottomEnd).padding(12.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    horizontalAlignment = Alignment.End,
                 ) {
-                    // The magnifier of F-21; X does the same on a gamepad (F-05).
+                    MapButton("A · " + stringResource(R.string.my_position), onRecenter)
+                    // Navigation goes to what is under the crosshair (F-04): a search result, a point, any place.
+                    val navLabel = if (nav == null) R.string.go_there else R.string.stop
+                    MapButton("B · " + stringResource(navLabel), onToggleNav)
+                    // The magnifier of F-21.
                     MapButton("X · \uD83D\uDD0E " + stringResource(R.string.search_button), onOpenSearch)
                     MapButton("Y · " + stringResource(R.string.maps_button), onOpenChooser)
                 }

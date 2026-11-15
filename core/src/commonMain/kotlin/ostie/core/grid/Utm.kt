@@ -179,6 +179,19 @@ object UtmProjection {
                 cos(a.lat.toRadians()) * cos(b.lat.toRadians()) * sin(dLon / 2) * sin(dLon / 2)
         return 2 * r * atan2(sqrt(h), sqrt(1 - h))
     }
+
+    /** Bearing to follow at `a` to reach `b` in a straight line, in degrees clockwise from true north (0 to 360). */
+    fun bearingDegrees(
+        a: LatLon,
+        b: LatLon,
+    ): Double {
+        val dLon = (b.lon - a.lon).toRadians()
+        val latA = a.lat.toRadians()
+        val latB = b.lat.toRadians()
+        val y = sin(dLon) * cos(latB)
+        val x = cos(latA) * sin(latB) - sin(latA) * cos(latB) * cos(dLon)
+        return (atan2(y, x).toDegrees() + 360) % 360
+    }
 }
 
 private fun Double.toRadians(): Double = this * PI / 180

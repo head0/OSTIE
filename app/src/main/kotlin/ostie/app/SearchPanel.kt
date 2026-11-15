@@ -129,7 +129,7 @@ fun SearchPanel(
                         style = if (selected) text.copy(fontWeight = FontWeight.Bold) else text,
                         modifier = Modifier.weight(1f),
                     )
-                    BasicText(distance(hit.distanceMeters), style = muted, softWrap = false)
+                    BasicText(formatDistance(hit.distanceMeters), style = muted, softWrap = false)
                 }
             }
         }
@@ -155,8 +155,8 @@ private fun handleKey(
     return true
 }
 
-/** "350 m", "4.2 km", "128 km": how far the result is from the centre of the view. */
-private fun distance(meters: Double): String =
+/** "350 m", "4.2 km", "128 km". */
+internal fun formatDistance(meters: Double): String =
     when {
         meters < 1000 -> "${meters.roundToInt()} m"
         meters < 10_000 -> "${(meters / 100).roundToInt() / 10.0} km"
