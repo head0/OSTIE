@@ -42,4 +42,11 @@
     <string name="measure">Measure</string>
     <string name="stop_measure">End measure</string>
     <string name="rings_every">Rings every %s</string>
+    <string name="menu_button">Menu</string>
+    <string name="record_track">Record my track</string>
+    <string name="stop_track">Stop the track</string>
+    <string name="track_name">Track %1$d</string>
+    <string name="track_started">Track started</string>
+    <string name="track_stopped">Track saved</string>
+    <string name="position_formats">Position formats</string>
 </resources>
