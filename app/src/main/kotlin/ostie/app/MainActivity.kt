@@ -16,6 +16,8 @@ import android.location.LocationManager
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.Surface
+import android.view.View
+import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
@@ -155,6 +157,8 @@ class MainActivity : ComponentActivity() {
                 onCloseSymbols = { symbols = null },
             )
         }
+        // After setContent, which replaces whatever the window held.
+        addContentView(keyCatcher, ViewGroup.LayoutParams(1, 1))
         installOpenedMap(intent)
     }
 
@@ -230,7 +234,21 @@ class MainActivity : ComponentActivity() {
 
     // --- Map chooser (D-23) ---
 
+    /**
+     * An invisible view that holds the focus while a panel is open. After a touch, Android uses
+     * the first arrow key to find a view to focus and swallows it; with the focus already held,
+     * that first press reaches the panel.
+     */
+    private val keyCatcher by lazy {
+        View(this).apply {
+            isFocusable = true
+            isFocusableInTouchMode = true
+            defaultFocusHighlightEnabled = false
+        }
+    }
+
     private fun openChooser() {
+        keyCatcher.requestFocus()
         search = null
         formats = null
         menu = null
@@ -388,6 +406,7 @@ class MainActivity : ComponentActivity() {
 
     private fun openFormats() {
         val place = crosshair() ?: return
+        keyCatcher.requestFocus()
         closeChooser()
         search = null
         menu = null
@@ -689,6 +708,7 @@ class MainActivity : ComponentActivity() {
         )
 
     private fun openMenu() {
+        keyCatcher.requestFocus()
         closeChooser()
         search = null
         formats = null
@@ -706,6 +726,7 @@ class MainActivity : ComponentActivity() {
 
     /** Opens the symbols: for the point under the crosshair if there is one, else for a new point. */
     private fun openSymbols() {
+        keyCatcher.requestFocus()
         closeChooser()
         search = null
         formats = null
