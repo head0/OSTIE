@@ -1,0 +1,119 @@
+# OSTIE pour les nuls
+
+*Version française du [guide en anglais](guide.md). État du 15/11/2026 : ce guide décrit ce que l'appli fait aujourd'hui, pas ce qui est prévu.*
+
+OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fois ; ensuite tu peux te repérer, poser des points, mesurer et enregistrer ton trajet en mode avion. Rien ne sort du téléphone.
+
+## 1. Démarrer
+
+1. Installe l'appli (le fichier `.apk`) et ouvre-la.
+2. Au premier lancement, elle te propose des régions. Choisis-en une et télécharge-la, en Wi-Fi de préférence : une région pèse entre 70 et 400 Mo.
+3. C'est tout. La carte reste sur le téléphone et n'expire jamais.
+
+Pour changer de région plus tard : bouton **Y · Cartes**. Une seule région à la fois pour l'instant : la nouvelle remplace l'ancienne.
+
+## 2. L'écran
+
+| Où | Quoi |
+| --- | --- |
+| Au centre | Le **réticule** (une petite croix). Tout se fait « là où est le réticule » : tu déplaces la carte dessous, pas l'inverse. |
+| En haut à gauche | La **position du réticule**, en MGRS. La deuxième ligne (« 92 99-6 ») est la version courte, facile à dire à la voix. |
+| En bas à droite | Les **boutons**. La lettre devant chaque bouton est celle de la manette qui fait la même chose. |
+| En bas à gauche | Le crédit de la carte (OpenStreetMap). |
+
+Tu déplaces la carte avec un doigt et tu zoomes avec deux, comme partout.
+
+## 3. Les gestes de base
+
+| Je veux… | Je fais |
+| --- | --- |
+| Voir où je suis | **A · Ma position**. La première fois, accepte la demande de localisation. Un point bleu apparaît ; dehors, compte jusqu'à 30 secondes. |
+| Poser un point | Mets le réticule à l'endroit voulu, puis appuie sur **Volume +**. |
+| Trouver un endroit | **X · Chercher**, puis tape un nom, une adresse ou des coordonnées. Touche un résultat : la carte s'y rend. |
+| Aller quelque part | Mets le réticule sur la destination, puis **B · Y aller**. Une flèche, un cap et une distance s'affichent. **B** à nouveau pour arrêter. |
+| Tout le reste | **START · Menu**. |
+
+## 4. Chercher
+
+Dans la recherche, tu peux taper :
+
+- **un lieu** : `marseille`, `gap` ;
+- **une adresse** : `31 route de peppange bettembourg`. Si le numéro n'est pas connu, l'appli propose la rue ;
+- **des coordonnées**, dans le format que tu veux : `32U KV 92814 99399`, `92 99-6`, `49.6116, 6.1319`, `49°36'42"N 6°07'55"E`. Point ou virgule, les deux marchent ;
+- **le nom d'un de tes points** : `Point 3`.
+
+Le bouton **123** passe sur un clavier de chiffres à grosses touches, **ABC** revient au clavier complet.
+
+Chaque résultat affiche sa distance. Si elle est énorme, tu as sans doute fait une faute de frappe.
+
+Les lieux et adresses viennent d'un fichier téléchargé avec la région. Si la recherche ne trouve aucun nom, retélécharge ta région (**Y · Cartes**).
+
+## 5. Les points et leurs symboles
+
+**Volume +** pose un point simple, d'un seul appui.
+
+Pour un point avec un symbole : **START · Menu** → **Point avec un symbole…**, choisis, puis **A · Poser**.
+
+| Symboles | Pour quoi |
+| --- | --- |
+| Du quotidien | Danger, point de ralliement, ressource, véhicule, personne, eau, soins, observation. |
+| OTAN | La forme et la couleur disent **qui** : rectangle bleu = ami, losange rouge = hostile, carré vert = neutre, trèfle jaune = inconnu. Le dessin dedans dit **quoi** : vide = unité, croix en X = infanterie, ovale = blindé, croix droite = santé. |
+| Perso | Le crayon, en dernier : tape un émoji ou 1 à 3 lettres (« PC », « ⛺ »). |
+
+Bon à savoir :
+
+- **Volume +** réutilise le dernier symbole choisi. Pratique pour poser dix points du même type à la suite.
+- **Changer ou supprimer un point** : mets le réticule dessus, ouvre le même menu. Le panneau affiche le nom du point, avec **A · Changer** et **X · Supprimer**.
+
+## 6. Mesurer
+
+**START · Menu** → **Mesurer**. Le départ est sous le réticule. Déplace ensuite la carte : une ligne suit, avec la distance et le cap. Des cercles autour du départ donnent l'échelle ; le panneau dit leur écart (« Cercles tous les 500 m »).
+
+Pour finir : **START · Menu** → **Fin de mesure**.
+
+## 7. Enregistrer ma trace
+
+**START · Menu** → **Enregistrer ma trace**. Ton trajet se dessine en bleu et reste dans l'appli après fermeture. Pour arrêter : même menu → **Arrêter la trace**.
+
+**Attention : la trace ne s'enregistre que quand OSTIE est à l'écran.** Téléphone verrouillé ou dans la poche, rien n'est enregistré pour l'instant.
+
+## 8. Donner ma position à quelqu'un
+
+Touche la position en haut à gauche (ou **START · Menu** → **Formats de position**). Tu vois la même position écrite de trois façons :
+
+- **MGRS** : pour quelqu'un qui a une carte militaire ou OSTIE ;
+- **latitude, longitude** : pour les secours, Google Maps et à peu près tout le reste ;
+- **degrés, minutes, secondes** : pour un GPS de randonnée ou marin.
+
+**A · Copier** la met dans le presse-papiers, prête à coller dans un message. **X · Afficher** change le format affiché en haut à gauche.
+
+## 9. Le cap et la flèche
+
+Le cap affiché est **magnétique** : c'est le chiffre que montre une boussole à main. Pour que la flèche soit juste, tiens le téléphone **à plat**, comme une boussole.
+
+OSTIE ne calcule pas d'itinéraire : la flèche montre la ligne droite, à toi de choisir le chemin.
+
+## 10. Avec une manette
+
+Tout se fait sans toucher l'écran, sauf taper du texte.
+
+| Bouton | Action |
+| --- | --- |
+| Volume + | Poser un point |
+| A | Ma position ; dans un panneau : valider |
+| B | Y aller / Arrêter ; dans un panneau : fermer |
+| X | Chercher |
+| Y | Cartes |
+| START | Menu |
+| SELECT | Formats de position |
+| Flèches | Se déplacer dans un panneau |
+
+## 11. Ça ne marche pas
+
+| Problème | Quoi faire |
+| --- | --- |
+| Pas de point bleu | Tu es peut-être à l'intérieur : sors, attends 30 secondes. Vérifie que la localisation du téléphone est activée. |
+| La carte est floue quand je zoome | Tu es en dehors de la région téléchargée : il ne reste que la carte du monde, peu détaillée. |
+| « Pas de connexion » dans Cartes | Le téléchargement d'une région a besoin de réseau, une seule fois. Tout le reste marche sans. |
+| La recherche ne trouve pas mon adresse | Tous les numéros de maison ne sont pas dans les données, surtout en France. Cherche la rue seule. |
+| La flèche part dans tous les sens | Éloigne le téléphone du métal et des aimants (coque aimantée, voiture) et tiens-le à plat. |

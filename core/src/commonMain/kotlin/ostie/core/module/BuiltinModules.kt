@@ -15,6 +15,7 @@ object BuiltinModules {
             listOf(
                 Action(DROP_POINT, "Drop a point here", Button.VOLUME_UP),
                 Action(TRACK, "Record my track, or stop"),
+                Action(POINT_SYMBOL, "Drop a point with a symbol, or change the point under the crosshair"),
             )
     }
 
@@ -67,6 +68,7 @@ object BuiltinModules {
     const val MEASURE = "navigation.measure"
     const val MENU = "navigation.menu"
     const val TRACK = "notebook.track"
+    const val POINT_SYMBOL = "notebook.point-symbol"
     const val SOS_TRIGGER = "sos.trigger"
     const val PTT_TALK = "ptt.talk"
 

@@ -72,6 +72,12 @@ fun MapScreen(
     onOpenMenu: () -> Unit,
     onChooseMenu: (Int) -> Unit,
     onCloseMenu: () -> Unit,
+    symbols: SymbolsState?,
+    onSelectSymbol: (Int) -> Unit,
+    onGlyph: (String) -> Unit,
+    onChooseSymbol: () -> Unit,
+    onDeletePoint: () -> Unit,
+    onCloseSymbols: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
@@ -106,6 +112,19 @@ fun MapScreen(
                     onCopyPosition,
                     onShowFormat,
                     onCloseFormats,
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .widthIn(max = CHOOSER_MAX_WIDTH)
+                        .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
+                )
+            } else if (symbols != null) {
+                SymbolPanel(
+                    symbols,
+                    onSelectSymbol,
+                    onGlyph,
+                    onChooseSymbol,
+                    onDeletePoint,
+                    onCloseSymbols,
                     Modifier
                         .align(Alignment.BottomCenter)
                         .widthIn(max = CHOOSER_MAX_WIDTH)
