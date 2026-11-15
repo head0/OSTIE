@@ -17,7 +17,7 @@ To change region later: **Y · Maps**. One region at a time for now: the new one
 | Where | What |
 | --- | --- |
 | Centre | The **crosshair** (a small cross). Everything happens "where the crosshair is": you move the map under it, not the other way round. |
-| Top left | The **position of the crosshair**, in MGRS. The second line ("92 99-6") is the short form, easy to say aloud. |
+| Top left | The **position of the crosshair**, in MGRS. The second line ("92 99-6") is the short form, easy to say aloud. Under it, the **altitude** of the ground there ("alt. 524 m"). |
 | Bottom right | The **buttons**. The letter before each one is the gamepad button that does the same. |
 | Bottom left | The map credit (OpenStreetMap). |
 
@@ -69,6 +69,12 @@ Good to know:
 
 **START · Menu** → **Measure**. The start is under the crosshair. Then move the map: a line follows, with the distance and the bearing. Rings around the start give the scale; the panel says how far apart they are ("Rings every 500 m").
 
+When the map stops moving, the panel adds what the ground does along that straight line:
+
+- the **profile**: the ground seen from the side, start on the left;
+- **Up / down**: what there is to climb and descend going straight;
+- **In sight** or **Hidden at 1.2 km**: can someone standing at the start see someone standing at the end, and if not, how far away the ground cuts the view. Trees and buildings are not counted.
+
 To finish: **START · Menu** → **End measure**.
 
 ## 7. Recording my track
@@ -116,4 +122,5 @@ Everything can be done without touching the screen, except typing text.
 | The map is blurry when I zoom in | You are outside the downloaded region: only the world map is left, with little detail. |
 | "No connection" in Maps | Downloading a region needs a network, once. Everything else works without. |
 | The search does not find my address | Not every house number is in the data, especially in France. Search for the street alone. |
+| No altitude and no shaded relief | The relief is a file downloaded with the region. Download your region again (**Y · Maps**). |
 | The arrow jumps around | Keep the phone away from metal and magnets (magnetic case, car) and hold it flat. |

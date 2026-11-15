@@ -17,7 +17,7 @@ Pour changer de région plus tard : bouton **Y · Cartes**. Une seule région à
 | Où | Quoi |
 | --- | --- |
 | Au centre | Le **réticule** (une petite croix). Tout se fait « là où est le réticule » : tu déplaces la carte dessous, pas l'inverse. |
-| En haut à gauche | La **position du réticule**, en MGRS. La deuxième ligne (« 92 99-6 ») est la version courte, facile à dire à la voix. |
+| En haut à gauche | La **position du réticule**, en MGRS. La deuxième ligne (« 92 99-6 ») est la version courte, facile à dire à la voix. En dessous, l'**altitude** du sol à cet endroit (« alt. 524 m »). |
 | En bas à droite | Les **boutons**. La lettre devant chaque bouton est celle de la manette qui fait la même chose. |
 | En bas à gauche | Le crédit de la carte (OpenStreetMap). |
 
@@ -69,6 +69,12 @@ Bon à savoir :
 
 **START · Menu** → **Mesurer**. Le départ est sous le réticule. Déplace ensuite la carte : une ligne suit, avec la distance et le cap. Des cercles autour du départ donnent l'échelle ; le panneau dit leur écart (« Cercles tous les 500 m »).
 
+Quand la carte s'arrête de bouger, le panneau ajoute ce que fait le terrain sur cette ligne droite :
+
+- le **profil** : le sol vu en coupe, départ à gauche ;
+- **D+ / D−** : ce qu'il faut monter et descendre en allant tout droit ;
+- **En vue** ou **Masqué à 1.2 km** : est-ce que quelqu'un debout au départ voit quelqu'un debout à l'arrivée, et sinon à quelle distance le terrain coupe la vue. Les arbres et les bâtiments ne sont pas comptés.
+
 Pour finir : **START · Menu** → **Fin de mesure**.
 
 ## 7. Enregistrer ma trace
@@ -116,4 +122,5 @@ Tout se fait sans toucher l'écran, sauf taper du texte.
 | La carte est floue quand je zoome | Tu es en dehors de la région téléchargée : il ne reste que la carte du monde, peu détaillée. |
 | « Pas de connexion » dans Cartes | Le téléchargement d'une région a besoin de réseau, une seule fois. Tout le reste marche sans. |
 | La recherche ne trouve pas mon adresse | Tous les numéros de maison ne sont pas dans les données, surtout en France. Cherche la rue seule. |
+| Pas d'altitude ni d'ombrage du relief | Le relief est un fichier téléchargé avec la région. Retélécharge ta région (**Y · Cartes**). |
 | La flèche part dans tous les sens | Éloigne le téléphone du métal et des aimants (coque aimantée, voiture) et tiens-le à plat. |
