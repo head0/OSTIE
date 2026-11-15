@@ -20,6 +20,7 @@
    - **14/11/2026:** coded in pull request #7 (`search`, stacked on #6 `session-save`), CI green, tried by Claude in the emulator (coordinates, short reference, own points, portrait and landscape, X button and arrows). **Waiting for Hugo's test and merge**; merge #6 first.
 5. Search, part 2 (F-21): a place-names file per region published by `OSTIE-Maps`, searched offline in the app.
 6. Navigation to a point (F-04): arrow turning with the phone, magnetic bearing in degrees (`GeomagneticField`, offline), straight-line distance. No route (D-16).
+   - **15/11/2026:** coded in pull request #8 (`navigation`, stacked on #7), together with my GPS position and A = centre on me (part of F-02). CI green, tried by Claude in the emulator with a simulated GPS: blue dot, orange target, magnetic bearing and distance follow the position, B stops, portrait and landscape. **Not checked: the arrow against a real compass** (needs a real phone held flat; spec asks within 2°). **Waiting for Hugo's test and merge**, after #6 and #7.
 7. V0.1 feature by feature, in the order of the spec.
 
 ## Testing in the emulator
