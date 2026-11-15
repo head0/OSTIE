@@ -19,7 +19,11 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -35,6 +39,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ostie.core.search.Hit
@@ -63,6 +68,9 @@ fun SearchPanel(
 ) {
     val text = TextStyle(color = Color(0xFF222222), fontSize = 16.sp)
     val muted = text.copy(color = Color(0xFF666666), fontSize = 13.sp)
+    val button = TextStyle(color = Color(0xFF2B6CB0), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    // Coordinates are mostly digits: the digit pad has bigger keys, one touch brings the letters back.
+    var digits by rememberSaveable { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
     val list = rememberLazyListState()
     LaunchedEffect(Unit) { focus.requestFocus() }
@@ -93,13 +101,27 @@ fun SearchPanel(
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                     textStyle = text,
                     singleLine = true,
-                    keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+                    keyboardOptions =
+                        KeyboardOptions(
+                            autoCorrectEnabled = false,
+                            keyboardType = if (digits) KeyboardType.Number else KeyboardType.Text,
+                            imeAction = ImeAction.Search,
+                        ),
                     keyboardActions = KeyboardActions(onSearch = { onGo(state.selected) }),
                 )
             }
             BasicText(
+                if (digits) "ABC" else "123",
+                style = button,
+                modifier =
+                    Modifier
+                        .background(Color(0xFFE8EEF5), RoundedCornerShape(8.dp))
+                        .clickable { digits = !digits }
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+            )
+            BasicText(
                 "B · " + stringResource(R.string.close),
-                style = TextStyle(color = Color(0xFF2B6CB0), fontSize = 16.sp, fontWeight = FontWeight.Bold),
+                style = button,
                 modifier =
                     Modifier
                         .background(Color(0xFFE8EEF5), RoundedCornerShape(8.dp))
