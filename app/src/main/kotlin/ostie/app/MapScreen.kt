@@ -3,8 +3,10 @@ package ostie.app
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -48,19 +50,41 @@ fun MapScreen(
     onSelectMap: (Int) -> Unit,
     onConfirmMap: () -> Unit,
     onCloseChooser: () -> Unit,
+    search: SearchState?,
+    onOpenSearch: () -> Unit,
+    onQuery: (String) -> Unit,
+    onSelectHit: (Int) -> Unit,
+    onGoToHit: (Int) -> Unit,
+    onCloseSearch: () -> Unit,
 ) {
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         Crosshair(Modifier.align(Alignment.Center))
         // Everything on top of the map keeps clear of the system bars and the camera cut-out, in
         // any orientation. Layout: position top-left, MapLibre's compass top-right, OpenStreetMap
-        // credit bottom-left (must stay visible, ODbL), maps button bottom-right.
+        // credit bottom-left (must stay visible, ODbL), search and maps buttons bottom-right.
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             if (position != null) {
                 PositionReadout(position, Modifier.align(Alignment.TopStart).padding(8.dp))
             }
-            if (chooser == null) {
-                MapsButton(onOpenChooser, Modifier.align(Alignment.BottomEnd).padding(12.dp))
+            if (search != null) {
+                SearchPanel(
+                    search,
+                    onQuery,
+                    onSelectHit,
+                    onGoToHit,
+                    onCloseSearch,
+                    Modifier.align(Alignment.TopCenter).widthIn(max = CHOOSER_MAX_WIDTH).padding(8.dp),
+                )
+            } else if (chooser == null) {
+                Row(
+                    Modifier.align(Alignment.BottomEnd).padding(12.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // The magnifier of F-21; X does the same on a gamepad (F-05).
+                    MapButton("X · \uD83D\uDD0E " + stringResource(R.string.search_button), onOpenSearch)
+                    MapButton("Y · " + stringResource(R.string.maps_button), onOpenChooser)
+                }
             } else {
                 MapChooser(
                     chooser,
@@ -82,17 +106,17 @@ private val CHOOSER_MAX_WIDTH = 520.dp
 // Height of MapLibre's logo and credit button at the bottom-left, which the chooser must not cover.
 private val ABOVE_CREDIT = 40.dp
 
-/** Opens the map chooser by touch; Y does the same on a gamepad (F-05). */
+/** A touch button on the map, labelled with the gamepad button that does the same (F-05). */
 @Composable
-private fun MapsButton(
+private fun MapButton(
+    label: String,
     onClick: () -> Unit,
-    modifier: Modifier,
 ) {
     BasicText(
-        "Y · " + stringResource(R.string.maps_button),
+        label,
         style = TextStyle(color = Color.White, fontSize = 14.sp),
         modifier =
-            modifier
+            Modifier
                 .background(Color(0xB3000000), RoundedCornerShape(6.dp))
                 .clickable(onClick = onClick)
                 .padding(horizontal = 10.dp, vertical = 6.dp),

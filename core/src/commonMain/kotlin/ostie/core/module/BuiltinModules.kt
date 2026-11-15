@@ -25,6 +25,7 @@ object BuiltinModules {
                 Action(NEXT_MODE, "Change display mode", Button.VOLUME_DOWN),
                 Action(RECENTER, "Back to my position", Button.A),
                 Action(CHOOSE_MAP, "Choose a map", Button.Y),
+                Action(SEARCH, "Search and go to", Button.X),
             )
     }
 
@@ -54,6 +55,7 @@ object BuiltinModules {
     const val NEXT_MODE = "navigation.next-mode"
     const val RECENTER = "navigation.recenter"
     const val CHOOSE_MAP = "navigation.choose-map"
+    const val SEARCH = "navigation.search"
     const val SOS_TRIGGER = "sos.trigger"
     const val PTT_TALK = "ptt.talk"
 
