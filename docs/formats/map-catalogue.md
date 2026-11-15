@@ -44,6 +44,7 @@ A fork can publish its own catalogue in the same format and point its app to it.
 | `bbox` | Area covered: min longitude, min latitude, max longitude, max latitude (WGS84). |
 | `maxzoom` | Most detailed zoom level in the file (15 ≈ 1:20,000). |
 | `names` | Optional, for a region: its names file for the offline search (F-21), with `file`, `url`, `bytes`, `sha256` as above. Format: [`names-file.md`](names-file.md). Downloaded with the map. |
+| `relief` | Optional, for a region: its elevation file (D-19), with `file`, `url`, `bytes`, `sha256` as above. Format: [`relief-file.md`](relief-file.md). Downloaded with the map. |
 | `world` | The light world map, same keys. The app ships its own copy; this one is for updating it. |
 
 Every map file is a PMTiles version 3 file.

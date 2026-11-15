@@ -9,13 +9,15 @@ import java.io.File
  *
  * The template describes one map source, `base`. Each map on the phone gets its own copy of
  * those layers: the world map first, the region map on top, so the region hides the coarse
- * world wherever it has data and the world shows everywhere else (D-23).
+ * world wherever it has data and the world shows everywhere else (D-23). The relief file of the
+ * region, when there is one, shades the ground under the water, the roads and the names (D-19).
  */
 object MapStyle {
     fun compose(
         template: String,
         world: File?,
         region: File?,
+        relief: File? = null,
     ): String {
         val style = JSONObject(template)
         val templateLayers = style.getJSONArray("layers")
@@ -33,6 +35,30 @@ object MapStyle {
             for (i in 0 until templateLayers.length()) {
                 val layer = templateLayers.getJSONObject(i)
                 if (!layer.has("source")) continue
+                if (relief != null && name == "region" && layer.getString("id") == SHADE_BELOW) {
+                    sources.put(
+                        "relief",
+                        JSONObject()
+                            .put("type", "raster-dem")
+                            .put("url", "pmtiles://file://${relief.absolutePath}")
+                            .put("encoding", "terrarium")
+                            .put("tileSize", 256)
+                            .put("attribution", "Terrain Tiles: SRTM, EU-DEM"),
+                    )
+                    layers.put(
+                        JSONObject()
+                            .put("id", "relief-hillshade")
+                            .put("type", "hillshade")
+                            .put("source", "relief")
+                            .put(
+                                "paint",
+                                JSONObject()
+                                    .put("hillshade-exaggeration", 0.35)
+                                    .put("hillshade-shadow-color", "#473B24")
+                                    .put("hillshade-highlight-color", "#FFFFFF"),
+                            ),
+                    )
+                }
                 layers.put(
                     JSONObject(layer.toString())
                         .put("id", "$name-${layer.getString("id")}")
@@ -42,4 +68,7 @@ object MapStyle {
         }
         return style.put("sources", sources).put("layers", layers).toString()
     }
+
+    // The template layer the hillshade goes under: ground colours below it, water and all lines above.
+    private const val SHADE_BELOW = "water"
 }

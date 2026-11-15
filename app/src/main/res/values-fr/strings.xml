@@ -73,4 +73,8 @@
     <string name="change">Changer</string>
     <string name="delete">Supprimer</string>
     <string name="point_deleted">Point supprimé</string>
+    <string name="altitude">alt. %1$d m</string>
+    <string name="climb">D+ %1$d m · D− %2$d m</string>
+    <string name="sight_clear">En vue</string>
+    <string name="sight_blocked">Masqué à %s</string>
 </resources>

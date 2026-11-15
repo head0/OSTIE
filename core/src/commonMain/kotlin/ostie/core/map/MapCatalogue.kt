@@ -25,6 +25,8 @@ data class CatalogueEntry(
     val maxzoom: Int,
     /** Places, streets and house numbers of the region, for the search (F-21). Absent in older catalogues. */
     val names: CatalogueFile? = null,
+    /** Elevation of the region, for the hillshade and the terrain tools (D-19). Absent in older catalogues. */
+    val relief: CatalogueFile? = null,
 )
 
 /** The list of ready-made maps the app offers (D-23). */

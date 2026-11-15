@@ -70,6 +70,11 @@ class MapDownloader(
             val fetched = fetch(entry.name, names.file, names.url, names.sha256, onProgress)
             if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installNames(fetched.file) }
         }
+        // The relief of the region (D-19), same rule: the map works without it.
+        entry.relief?.let { relief ->
+            val fetched = fetch(entry.name, relief.file, relief.url, relief.sha256, onProgress)
+            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installRelief(fetched.file) }
+        }
         return Result.INSTALLED
     }
 

@@ -34,6 +34,12 @@ class MapFiles(
     /** Puts a downloaded names file next to the region map. */
     fun installNames(file: File) = move(file, File(mapsDir, NAMES))
 
+    /** The relief file of the region map (D-19), if it came with it. */
+    fun relief(): File? = File(mapsDir, RELIEF).takeIf { it.exists() }
+
+    /** Puts a downloaded relief file next to the region map. */
+    fun installRelief(file: File) = move(file, File(mapsDir, RELIEF))
+
     /** Area and zooms of a map file, from its header; `null` if unreadable. */
     fun info(file: File): MapInfo? =
         try {
@@ -96,8 +102,9 @@ class MapFiles(
 
     private fun replaceRegion(newMap: File): InstallResult {
         mapsDir.listFiles { f -> f.extension == "pmtiles" }?.forEach { it.delete() }
-        // The names belonged to the previous map.
+        // The names and the relief belonged to the previous map.
         File(mapsDir, NAMES).delete()
+        File(mapsDir, RELIEF).delete()
         move(newMap, File(mapsDir, REGION))
         return InstallResult.INSTALLED
     }
@@ -131,5 +138,8 @@ class MapFiles(
         const val WORLD = "world.pmtiles"
         const val REGION = "region.pmtiles"
         const val NAMES = "region.names"
+
+        // Not ".pmtiles", although it is one: the region map is "the PMTiles file of the folder".
+        const val RELIEF = "region.relief"
     }
 }
