@@ -39,6 +39,23 @@
    - **15/11/2026:** relief coded in pull request #14 (`relief`) and `OSTIE-Maps` pull request #2: a relief file per region (elevation tiles in a PMTiles file, `docs/formats/relief-file.md`), downloaded with the map; MapLibre draws the hillshade from it (checked: it reads elevation tiles from a PMTiles file); the altitude under the crosshair; and on the measure, the elevation profile, height gain and loss, and the line of sight. Measured: Metz–Luxembourg 8 MB, Provence 41 MB, Normandie 67 MB at 25 m. CI green, tried by Claude in the emulator with a file built locally. **To do by Hugo, in order:** merge `OSTIE-Maps` #2, run *Publish maps*, test and merge #14, download a region again. Not done: contour lines; finer relief for small cut-out maps (waits for F-25); altitudes not compared with a reference map; better sources of D-19 (Luxembourg LiDAR, RGE ALTI).
 9. **Maps (D-29, decided 16/11/2026 with Hugo):** one "Maps" screen, four ways in, in this order: import a file (guide + scripts), ready-made regions from a catalogue (exists), map sources by address with an area cut (F-24 + F-25, ATAK style, one line "check the provider's terms of use"), then the offer at first launch to download the area around the user. No map server of our own; no separate app. Candidate open source to check for France: IGN Géoplateforme (Plan IGN, aerial photos).
 
+## Queue (16/11/2026)
+Code review of everything merged on 14–15/11 (pull requests #6 to #14), done on 16/11. Hugo: "not now, put it in the queue". In this order:
+
+1. **Fixes, one pull request, one APK:**
+   - *Security:* file names given by a catalogue are used as paths without a check (`MapDownloader.fetch`): a catalogue with `../` in a name could make the app write or delete files elsewhere in its own folder. Since pull request #5, widened to the names and relief files. Matters once catalogues come from any address (D-24, D-29). Reject names with `/`, `\` or `..`, with a test.
+   - *Track:* recording stops silently when Android rebuilds the screen (reproduced: dark mode switched on; also language, text size, split screen; rotation is fine). What was recorded is saved, but the menu offers "Record my track" again. The measure and the navigation target are lost the same way. Remember the track being recorded and pick it up again.
+   - *Volume + always drops a plain point* (Hugo, 16/11): a symbol is always a conscious choice, made in the symbol panel; choosing one must not change what Volume + drops next ("or someone forgets and drops threats everywhere"). Today Volume + reuses the last symbol: remove that, and fix both guides.
+2. **Split `MainActivity` (1,150 lines) before the Maps screen,** no change in behaviour: one "open panel" state instead of the rule "one panel at a time" copied by hand in five places, and each feature (track, measure and relief, symbols, search) in its own file.
+3. **Maps screen (D-29).**
+4. **Track with the phone in a pocket** (foreground service).
+
+Smaller points from the review, to fold in when touching the code: altitude, profile and name search run on the main thread (check on the Galaxy S7); a damaged relief file could crash the app (matters once files can be imported); two points can get the same name after a deletion; the download progress bar restarts three times (map, names, relief) and the chooser shows the map size only; two boundary cases untested (climb of exactly 5 m, ring step of exactly 5×); no automatic test of the app-side code (downloads, names, relief).
+
+**Waiting for Hugo:** pull request #15 (CI: one APK per pull request, kept 7 days; its CI is red until GitHub recalculates the storage, then rerun and merge); *Publish maps* in `OSTIE-Maps` (the latest release, 15/11 13:06, has neither names nor relief files); real-phone checks (navigation arrow against a compass, Galaxy S7 budgets).
+
+**V0.1 not started:** several sessions to create, name and resume (F-16, one session only today); private / shared in the interface (F-17); export and import, session file, GPX, KML, GeoJSON (F-18); draw a line or an area (F-20); MGRS grid lines on the map (F-15: only the position readout exists); session log (F-22); name, note and photo of a point (rest of F-03); share sheet (rest of F-23); contour lines (D-19).
+
 ## Testing in the emulator
 Android Studio → Device Manager → a virtual phone with an **Android 12 (API 31/32), AOSP, x86_64** image. Install the APK from the latest *Build and test* run by dragging it onto the emulator, open OSTIE once, then choose and download a region with the "Cartes" button (needs network in the emulator: if the chooser says there is no connection, turn the emulator's Wi-Fi off and on). To copy a map by hand instead, from PowerShell:
 
