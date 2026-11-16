@@ -46,6 +46,9 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
 
       - name: Test APK
+        # A branch with a pull request runs twice (push and pull request): keep one APK, the pull request's.
+        # Pushes without a pull request, main included, keep none; "Run workflow" makes one on demand.
+        if: github.event_name != 'push'
         uses: actions/upload-artifact@v4
         with:
           name: ostie-debug-apk
