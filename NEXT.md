@@ -65,6 +65,7 @@ Android Studio → Device Manager → a virtual phone with an **Android 12 (API 
 ```
 
 ## Open questions
+- **Reference phone (D-18):** the Galaxy S7 is to be replaced by a Pixel 10a or a Galaxy XCover 7 Pro (Hugo, 16/11, not chosen yet). The performance budgets of D-18 are measured on the S7 until then.
 - **Device clocks:** edits are ordered by a hybrid clock. A phone running behind loses ties between edits made without seeing each other; a phone set far ahead drags everyone's stamps forward (ordering still works, displayed times would be wrong). Options: use GPS time when available; flag stamps more than a day ahead.
 - Nostr or Tor for the mobile network · walkie-talkie cable and PTT · session storage (file or SQLite) · group settings in the invitation QR · second maintainer before V1.
 - The living spec document (outside the repo) is still in French; `docs/specification.md` is the English copy.
