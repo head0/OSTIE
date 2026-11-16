@@ -48,7 +48,8 @@ Code review of everything merged on 14–15/11 (pull requests #6 to #14), done o
    - *Volume + always drops a plain point* (Hugo, 16/11): a symbol is always a conscious choice, made in the symbol panel; choosing one must not change what Volume + drops next ("or someone forgets and drops threats everywhere"). Today Volume + reuses the last symbol: remove that, and fix both guides.
 2. **Split `MainActivity` (1,150 lines) before the Maps screen,** no change in behaviour: one "open panel" state instead of the rule "one panel at a time" copied by hand in five places, and each feature (track, measure and relief, symbols, search) in its own file.
 3. **Maps screen (D-29).**
-4. **Track with the phone in a pocket** (foreground service).
+4. **Contour lines (D-19)** — Hugo, 16/11: more important than the track in a pocket. Lead to check first: draw them on the phone from the relief file it already has (no extra download, works for any area cut later under D-29), rather than a second file per region.
+5. **Track with the phone in a pocket** (foreground service) — secondary for now (Hugo, 16/11).
 
 Smaller points from the review, to fold in when touching the code: altitude, profile and name search run on the main thread (check on the Galaxy S7); a damaged relief file could crash the app (matters once files can be imported); two points can get the same name after a deletion; the download progress bar restarts three times (map, names, relief) and the chooser shows the map size only; two boundary cases untested (climb of exactly 5 m, ring step of exactly 5×); no automatic test of the app-side code (downloads, names, relief).
 
