@@ -50,6 +50,9 @@ jobs:
         with:
           name: ostie-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          # The repository is private: its free Actions storage is 0.5 GB, and one APK is about 36 MB.
+          # A week is enough to test a pull request; any APK can be rebuilt from its commit.
+          retention-days: 7
 
   # The core must run unchanged on iOS (D-17): its tests also run on an iPhone simulator.
   # On demand only (Actions → Build and test → Run workflow): Mac runners are scarce and costly,
