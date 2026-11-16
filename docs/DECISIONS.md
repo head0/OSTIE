@@ -143,3 +143,15 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Why:** MeshCore is spreading next to Meshtastic and has no ATAK plugin; an OSTIE that speaks both, and exports CoT, is the building block between them. MeshCore is MIT-licensed, compatible with GPL-3.0 (D-01). Its binary datagrams carry no sender and no time: OSTIE messages are already signed and stamped (D-20).
 **To check on real hardware before anything is frozen:** the usable payload of a MeshCore packet (sources read on 15/11/2026 give 172 or 184 bytes), and the state of the companion protocol, whose documentation says it is still moving. A Kotlin Multiplatform library exists (MeshCoreKmp): to assess, licence included.
 **When:** with the other transports (V0.3). Nothing is coded before.
+
+### D-29 — Getting maps: one "Maps" screen, four ways in, no map server of our own · accepted · 16/11/2026
+**Choice:** getting maps stays in OSTIE, on one "Maps" screen whose only job is to put map files in the maps folder; the rest of the app only reads that folder. Four ways in, all ending in the same kind of file:
+1. **Import a file** made elsewhere (Android: "Open with OSTIE"; iPhone: Files app, AirDrop or Finder), with the full procedure in the guide and the `OSTIE-Maps` scripts to make one's own maps on a computer.
+2. **Download a ready-made region** from a catalogue (the `OSTIE-Maps` one by default, any address, D-24).
+3. **Add a map source by its address** and cut an area from it (F-24 + F-25), ATAK style: OSTIE fetches the tiles of the area and stores them offline. OSTIE ships no address but its own catalogue; a source added by the user is the user's choice, shown with one short line: "check the provider's terms of use".
+4. **At first launch**, offer to download the area around the user, after asking, saying that the server will see the area asked for.
+**Why:** a region built in advance for every area does not scale, and a planet hosted by us would be one more thing to run. Sources added by address serve their own tiles, so there is nothing to host. Keeping it in one app avoids a second app on two platforms (an iPhone app cannot read another app's files without a shared container). The split is kept in the code instead: if a store ever objects to sources added by hand, the "Maps" screen can become an app of its own.
+**Limits:** most sources added by address give images, not vector maps: search by name only works on OSTIE's vector regions (names file). Google's terms forbid storing its tiles offline; OSTIE never ships its address.
+**Refines F-24, F-25:** both move to V0.1, in the order of the list above. The warnings of F-25 shrink to the size estimate and the one line on terms of use.
+**Rejected:** a separate "OSTIE Maps" app (two apps on two platforms for one job); hosting a copy of the planet (not needed with sources by address, can come back if vector maps for any area are wanted).
+
