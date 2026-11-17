@@ -49,6 +49,9 @@ jobs:
         # A branch with a pull request runs twice (push and pull request): keep one APK, the pull request's.
         # Pushes without a pull request, main included, keep none; "Run workflow" makes one on demand.
         if: github.event_name != 'push'
+        # A refused upload (storage quota of the private repository) must not hide a green build:
+        # APKs are also built locally (NEXT.md).
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ostie-debug-apk
