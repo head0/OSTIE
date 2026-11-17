@@ -62,7 +62,7 @@ Pour un point avec un symbole : **START · Menu** → **Point avec un symbole…
 
 Bon à savoir :
 
-- **Volume +** réutilise le dernier symbole choisi. Pratique pour poser dix points du même type à la suite.
+- **Volume +** pose toujours un point simple : un symbole se choisit toujours exprès, dans le panneau. Le panneau s'ouvre sur le dernier symbole choisi, pour poser vite dix points du même type.
 - **Changer ou supprimer un point** : mets le réticule dessus, ouvre le même menu. Le panneau affiche le nom du point, avec **A · Changer** et **X · Supprimer**.
 
 ## 6. Mesurer

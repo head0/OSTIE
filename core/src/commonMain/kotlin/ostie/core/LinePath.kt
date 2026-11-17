@@ -13,6 +13,13 @@ object LinePath {
 
     fun field(index: Int): String = "$PREFIX$index"
 
+    /** The number the next chunk of a line takes: one more than the highest already there. */
+    fun nextIndex(fields: Map<String, String>): Int =
+        fields.keys
+            .mapNotNull { key -> key.removePrefix(PREFIX).toIntOrNull()?.takeIf { key.startsWith(PREFIX) } }
+            .maxOrNull()
+            ?.plus(1) ?: 0
+
     /** "49.6116,6.1319 49.6117,6.132": latitude, longitude, to a millionth of a degree. */
     fun encode(points: List<LatLon>): String = points.joinToString(" ") { "${micro(it.lat)},${micro(it.lon)}" }
 

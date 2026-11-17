@@ -51,13 +51,33 @@ object MapCatalogue {
     // A newer catalogue may add keys; an older app must still read it (format rules).
     private val json = Json { ignoreUnknownKeys = true }
 
-    /** Reads `catalogue.json`. Throws [IllegalArgumentException] if it is not a version 1 catalogue. */
+    /**
+     * Reads `catalogue.json`. Throws [IllegalArgumentException] if it is not a version 1 catalogue.
+     * A catalogue can come from any address (D-24): a region whose map file name is not a plain
+     * name is left out, and a names or relief file with such a name is ignored.
+     */
     fun parse(text: String): Catalogue {
         val catalogue = json.decodeFromString(Catalogue.serializer(), text)
         require(catalogue.format == FORMAT) { "Not an OSTIE map catalogue" }
         require(catalogue.version == VERSION) { "Unsupported catalogue version: ${catalogue.version}" }
-        return catalogue
+        val regions =
+            catalogue.regions
+                .filter { isPlainFileName(it.file) }
+                .map { region ->
+                    region.copy(
+                        names = region.names?.takeIf { isPlainFileName(it.file) },
+                        relief = region.relief?.takeIf { isPlainFileName(it.file) },
+                    )
+                }
+        return catalogue.copy(regions = regions, world = catalogue.world?.takeIf { isPlainFileName(it.file) })
     }
+
+    /**
+     * True for a file name the app can store as is: no folder in it, no way out of its own folder
+     * ("../"), not hidden. The app saves downloads under the name the catalogue gives.
+     */
+    fun isPlainFileName(name: String): Boolean =
+        name.isNotBlank() && !name.startsWith(".") && name.none { it == '/' || it == '\\' || it.code < 32 }
 }
 
 /**

@@ -3,6 +3,8 @@ package ostie.core.map
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class MapCatalogueTest {
     private fun entry(id: String) =
@@ -31,6 +33,22 @@ class MapCatalogueTest {
         val c = MapCatalogue.parse(catalogue("a", "b").replaceFirst(""""maxzoom":15}""", """"maxzoom":15""" + json))
         assertEquals(names, c.regions[0].names)
         assertEquals(null, c.regions[1].names)
+    }
+
+    @Test
+    fun D24_fileNamesThatLeaveTheirFolderAreRefused() {
+        assertTrue(MapCatalogue.isPlainFileName("provence.relief.pmtiles"))
+        val refused = listOf("", " ", "../maps/region.pmtiles", "a/b.pmtiles", "a\\b.pmtiles", "..", ".hidden", "a\nb")
+        for (name in refused) assertFalse(MapCatalogue.isPlainFileName(name), name)
+        val bad = catalogue("a", "b").replaceFirst("\"file\":\"a.pmtiles\"", "\"file\":\"../a.pmtiles\"")
+        assertEquals(listOf("b"), MapCatalogue.parse(bad).regions.map { it.id })
+        val badNames =
+            catalogue("a").replaceFirst(
+                "\"maxzoom\":15}",
+                """"maxzoom":15,"names":{"file":"../x.names","url":"u","bytes":1,"sha256":"s"}}""",
+            )
+        val region = MapCatalogue.parse(badNames).regions.single()
+        assertEquals(null, region.names)
     }
 
     @Test

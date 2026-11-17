@@ -62,7 +62,7 @@ For a point with a symbol: **START · Menu** → **Point with a symbol…**, cho
 
 Good to know:
 
-- **Volume +** reuses the symbol chosen last. Handy for dropping ten points of the same kind in a row.
+- **Volume +** always drops a plain point: a symbol is always chosen on purpose, in the panel. The panel opens on the symbol chosen last, so ten points of the same kind are quick to drop.
 - **Change or delete a point**: put the crosshair on it and open the same menu. The panel shows the point's name, with **A · Change** and **X · Delete**.
 
 ## 6. Measuring
