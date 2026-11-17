@@ -46,10 +46,19 @@ jobs:
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug
 
       - name: Test APK
+        # A branch with a pull request runs twice (push and pull request): keep one APK, the pull request's.
+        # Pushes without a pull request, main included, keep none; "Run workflow" makes one on demand.
+        if: github.event_name != 'push'
+        # A refused upload (storage quota of the private repository) must not hide a green build:
+        # APKs are also built locally (NEXT.md).
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: ostie-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+          # The repository is private: its free Actions storage is 0.5 GB, and one APK is about 36 MB.
+          # A week is enough to test a pull request; any APK can be rebuilt from its commit.
+          retention-days: 7
 
   # The core must run unchanged on iOS (D-17): its tests also run on an iPhone simulator.
   # On demand only (Actions → Build and test → Run workflow): Mac runners are scarce and costly,
