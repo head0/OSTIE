@@ -7,15 +7,10 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.GeomagneticField
-import android.hardware.Sensor
-import android.hardware.SensorEvent
-import android.hardware.SensorEventListener
-import android.hardware.SensorManager
 import android.location.LocationListener
 import android.location.LocationManager
 import android.os.Bundle
 import android.view.KeyEvent
-import android.view.Surface
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
@@ -40,21 +35,11 @@ import org.maplibre.android.geometry.LatLngBounds
 import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
-import org.maplibre.android.style.expressions.Expression
-import org.maplibre.android.style.layers.CircleLayer
-import org.maplibre.android.style.layers.LineLayer
-import org.maplibre.android.style.layers.PropertyFactory
-import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
-import org.maplibre.geojson.Feature
-import org.maplibre.geojson.FeatureCollection
-import org.maplibre.geojson.LineString
-import org.maplibre.geojson.Point
 import ostie.core.AuthorId
 import ostie.core.Fields
 import ostie.core.HybridClock
 import ostie.core.Kinds
-import ostie.core.LinePath
 import ostie.core.MapObject
 import ostie.core.ObjectId
 import ostie.core.PointSymbols
@@ -213,11 +198,12 @@ class MainActivity : ComponentActivity() {
             }
         if (style == null) toast(getString(R.string.no_map_found))
         m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE)) {
-            addPointsLayer(it)
-            addTrackLayer(it)
-            addMeasureLayer(it)
-            addDot(it, TARGET_SOURCE, "#F5A623", navTarget)
-            addDot(it, ME_SOURCE, "#1E6FD9", myLocation)
+            it.addPoints(POINTS_SOURCE, pois(), resources.displayMetrics.density)
+            it.addLine(TRACKS_SOURCE, "#1E6FD9", 3f, lineFeatures(track.lines()))
+            it.addLine(MEASURE_SOURCE, "#A3154F", 2.5f)
+            updateMeasure()
+            it.addDot(TARGET_SOURCE, "#F5A623", navTarget)
+            it.addDot(ME_SOURCE, "#1E6FD9", myLocation)
         }
         if (moveToMap) moveTo(regionInfo)
     }
@@ -255,13 +241,18 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun openChooser() {
-        keyCatcher.requestFocus()
+    /** One panel at a time: every panel that opens starts here. */
+    private fun closePanels() {
+        closeChooser()
         search = null
         formats = null
         menu = null
         symbols = null
-        chooserJob?.cancel()
+    }
+
+    private fun openChooser() {
+        closePanels()
+        keyCatcher.requestFocus()
         chooser = ChooserState.Loading
         chooserJob =
             lifecycleScope.launch {
@@ -350,10 +341,7 @@ class MainActivity : ComponentActivity() {
     // --- Search and go to (F-21) ---
 
     private fun openSearch() {
-        closeChooser()
-        formats = null
-        menu = null
-        symbols = null
+        closePanels()
         // Opened again each time: the region map, and its names, may have changed since.
         names?.close()
         names = maps.names()?.let { NamesIndex.open(it) }
@@ -414,11 +402,8 @@ class MainActivity : ComponentActivity() {
 
     private fun openFormats() {
         val place = crosshair() ?: return
+        closePanels()
         keyCatcher.requestFocus()
-        closeChooser()
-        search = null
-        menu = null
-        symbols = null
         formats = FormatsState(place, coordinateFormat.ordinal)
     }
 
@@ -460,7 +445,6 @@ class MainActivity : ComponentActivity() {
     // --- My position (F-02) and navigation to a point (F-04) ---
 
     private val locationManager by lazy { getSystemService(LocationManager::class.java) }
-    private val sensorManager by lazy { getSystemService(SensorManager::class.java) }
     private val askLocation =
         registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
             if (granted) startLocation()
@@ -469,38 +453,10 @@ class MainActivity : ComponentActivity() {
         LocationListener { fix ->
             myLocation = runCatching { LatLon(fix.latitude, fix.longitude) }.getOrNull()
             moveDot(ME_SOURCE, myLocation)
-            myLocation?.let(::recordFix)
+            myLocation?.let(track::record)
         }
 
-    private val compass =
-        object : SensorEventListener {
-            private val matrix = FloatArray(9)
-            private val onScreen = FloatArray(9)
-            private val angles = FloatArray(3)
-
-            // shortcut: right when the phone is held roughly flat, like a hand compass; upgrade if it
-            // must also work held upright.
-            override fun onSensorChanged(event: SensorEvent) {
-                SensorManager.getRotationMatrixFromVector(matrix, event.values)
-                // The sensor knows the phone, not the screen: turn its axes with the display (landscape).
-                val (x, y) =
-                    when (display?.rotation) {
-                        Surface.ROTATION_90 -> SensorManager.AXIS_Y to SensorManager.AXIS_MINUS_X
-                        Surface.ROTATION_180 -> SensorManager.AXIS_MINUS_X to SensorManager.AXIS_MINUS_Y
-                        Surface.ROTATION_270 -> SensorManager.AXIS_MINUS_Y to SensorManager.AXIS_X
-                        else -> SensorManager.AXIS_X to SensorManager.AXIS_Y
-                    }
-                SensorManager.remapCoordinateSystem(matrix, x, y, onScreen)
-                SensorManager.getOrientation(onScreen, angles)
-                val degrees = Math.toDegrees(angles[0].toDouble()).roundToInt()
-                if (degrees != heading) heading = degrees
-            }
-
-            override fun onAccuracyChanged(
-                sensor: Sensor?,
-                accuracy: Int,
-            ) = Unit
-        }
+    private val compass by lazy { Compass(this) { if (it != heading) heading = it } }
 
     private fun hasLocationPermission() =
         checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
@@ -514,16 +470,7 @@ class MainActivity : ComponentActivity() {
     }
 
     /** The compass only runs while navigating. */
-    private fun updateCompass() {
-        sensorManager.unregisterListener(compass)
-        if (navTarget == null) {
-            heading = null
-            return
-        }
-        sensorManager.getDefaultSensor(Sensor.TYPE_ROTATION_VECTOR)?.let {
-            sensorManager.registerListener(compass, it, SensorManager.SENSOR_DELAY_UI)
-        }
-    }
+    private fun updateCompass() = compass.run(navTarget != null)
 
     private fun recenter() {
         if (!hasLocationPermission()) {
@@ -628,39 +575,14 @@ class MainActivity : ComponentActivity() {
         map?.style?.getSourceAs<GeoJsonSource>(MEASURE_SOURCE)?.setGeoJson(lineFeatures(lines))
     }
 
-    private fun lineFeatures(lines: List<List<LatLon>>): FeatureCollection =
-        FeatureCollection.fromFeatures(
-            lines.map { line ->
-                Feature.fromGeometry(LineString.fromLngLats(line.map { Point.fromLngLat(it.lon, it.lat) }))
-            },
-        )
-
-    private fun addMeasureLayer(style: Style) {
-        style.addSource(GeoJsonSource(MEASURE_SOURCE))
-        style.addLayer(
-            LineLayer("$MEASURE_SOURCE-layer", MEASURE_SOURCE).withProperties(
-                PropertyFactory.lineColor("#A3154F"),
-                PropertyFactory.lineWidth(2.5f),
-            ),
-        )
-        updateMeasure()
-    }
-
     // --- My track (F-02) ---
 
-    // shortcut: a track is recorded only while the app is on screen (the GPS stops in onPause);
-    // recording with the phone in a pocket needs a foreground service, the next step.
-    private var trackId: ObjectId? = null
-    private var trackChunk = 0
-    private var trackLast: LatLon? = null
-    private val trackPending = mutableListOf<LatLon>()
+    private val track by lazy { TrackRecorder({ session }, ::saveSession, ::refreshTracks) }
 
     /** Starts recording where I go, as a new track of the session, or stops. */
     private fun toggleTrack() {
-        if (trackId != null) {
-            flushTrack()
-            trackId = null
-            trackLast = null
+        if (track.recording) {
+            track.stop()
             toast(getString(R.string.track_stopped))
             return
         }
@@ -673,56 +595,12 @@ class MainActivity : ComponentActivity() {
                 .state()
                 .objects.values
                 .count { it.kind == Kinds.TRACK } + 1
-        trackId = session.createObject(Kinds.TRACK, mapOf(Fields.NAME to getString(R.string.track_name, count)))
-        trackChunk = 0
+        track.start(getString(R.string.track_name, count), myLocation)
         toast(getString(R.string.track_started))
-        myLocation?.let(::recordFix)
     }
-
-    /** Keeps a GPS fix if I moved enough since the last one kept: standing still adds nothing. */
-    private fun recordFix(fix: LatLon) {
-        if (trackId == null) return
-        val last = trackLast
-        if (last != null && UtmProjection.distanceMeters(last, fix) < TRACK_MIN_METERS) return
-        trackLast = fix
-        trackPending += fix
-        if (trackPending.size >= TRACK_CHUNK) flushTrack() else refreshTracks()
-    }
-
-    /** Writes the points not yet in the session as one more chunk of the track, and saves. */
-    private fun flushTrack() {
-        val id = trackId ?: return
-        if (trackPending.isEmpty()) return
-        session.update(id, mapOf(LinePath.field(trackChunk++) to LinePath.encode(trackPending)))
-        trackPending.clear()
-        saveSession()
-        refreshTracks()
-    }
-
-    // shortcut: rebuilt from the whole journal at each point kept; keep the lines in memory if a
-    // long session makes this slow.
-    private fun tracks(): FeatureCollection =
-        lineFeatures(
-            session
-                .state()
-                .objects.values
-                .filter { it.kind == Kinds.TRACK }
-                .map { LinePath.decode(it.fields) + if (it.id == trackId) trackPending else emptyList() }
-                .filter { it.size >= 2 },
-        )
 
     private fun refreshTracks() {
-        map?.style?.getSourceAs<GeoJsonSource>(TRACKS_SOURCE)?.setGeoJson(tracks())
-    }
-
-    private fun addTrackLayer(style: Style) {
-        style.addSource(GeoJsonSource(TRACKS_SOURCE, tracks()))
-        style.addLayer(
-            LineLayer("$TRACKS_SOURCE-layer", TRACKS_SOURCE).withProperties(
-                PropertyFactory.lineColor("#1E6FD9"),
-                PropertyFactory.lineWidth(3f),
-            ),
-        )
+        map?.style?.getSourceAs<GeoJsonSource>(TRACKS_SOURCE)?.setGeoJson(lineFeatures(track.lines()))
     }
 
     // --- Menu: the actions that have no button of their own (F-05) ---
@@ -734,16 +612,13 @@ class MainActivity : ComponentActivity() {
         listOf(
             getString(R.string.point_symbol) to ::openSymbols,
             getString(if (measureFrom == null) R.string.measure else R.string.stop_measure) to ::toggleMeasure,
-            getString(if (trackId == null) R.string.record_track else R.string.stop_track) to ::toggleTrack,
+            getString(if (track.recording) R.string.stop_track else R.string.record_track) to ::toggleTrack,
             getString(R.string.position_formats) to ::openFormats,
         )
 
     private fun openMenu() {
+        closePanels()
         keyCatcher.requestFocus()
-        closeChooser()
-        search = null
-        formats = null
-        symbols = null
         menu = 0
     }
 
@@ -758,11 +633,8 @@ class MainActivity : ComponentActivity() {
 
     /** Opens the symbols: for the point under the crosshair if there is one, else for a new point. */
     private fun openSymbols() {
+        closePanels()
         keyCatcher.requestFocus()
-        closeChooser()
-        search = null
-        formats = null
-        menu = null
         val point = pointUnderCrosshair()
         val symbol = if (point == null) lastSymbol else point.fields[Fields.SYMBOL] ?: PointSymbols.POINT
         symbols =
@@ -990,72 +862,23 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun addPointsLayer(style: Style) {
-        val density = resources.displayMetrics.density
-        for (symbol in PointSymbols.all) style.addImage(symbol.id, SymbolIcons.bitmap(symbol.id, null, density))
-        style.addSource(GeoJsonSource(POINTS_SOURCE, points(style)))
-        style.addLayer(
-            SymbolLayer(POINTS_LAYER, POINTS_SOURCE).withProperties(
-                PropertyFactory.iconImage(Expression.get(ICON)),
-                // Points are the user's own marks: never hidden to make room for another.
-                PropertyFactory.iconAllowOverlap(true),
-                PropertyFactory.iconIgnorePlacement(true),
-            ),
-        )
-    }
-
-    /** The points with the name of their image; the image of a custom symbol is drawn when first met. */
-    private fun points(style: Style?): FeatureCollection =
-        FeatureCollection.fromFeatures(
-            session
-                .state()
-                .objects.values
-                .filter { it.kind == Kinds.POI }
-                .mapNotNull { o ->
-                    val lat = o.lat ?: return@mapNotNull null
-                    val lon = o.lon ?: return@mapNotNull null
-                    val glyph = o.fields[Fields.GLYPH]
-                    val icon = SymbolIcons.imageName(o.fields[Fields.SYMBOL], glyph)
-                    if (style != null && style.getImage(icon) == null) {
-                        val bitmap = SymbolIcons.bitmap(PointSymbols.CUSTOM, glyph, resources.displayMetrics.density)
-                        style.addImage(icon, bitmap)
-                    }
-                    Feature.fromGeometry(Point.fromLngLat(lon, lat)).also { it.addStringProperty(ICON, icon) }
-                },
-        )
-
-    /** A round mark on the map: my position, the navigation target. Hidden while `at` is `null`. */
-    private fun addDot(
-        style: Style,
-        id: String,
-        color: String,
-        at: LatLon?,
-    ) {
-        style.addSource(GeoJsonSource(id, dot(at)))
-        style.addLayer(
-            CircleLayer("$id-layer", id).withProperties(
-                PropertyFactory.circleRadius(7f),
-                PropertyFactory.circleColor(color),
-                PropertyFactory.circleStrokeWidth(2f),
-                PropertyFactory.circleStrokeColor("#FFFFFF"),
-            ),
-        )
-    }
-
-    private fun dot(at: LatLon?): FeatureCollection =
-        FeatureCollection.fromFeatures(
-            listOfNotNull(at?.let { Feature.fromGeometry(Point.fromLngLat(it.lon, it.lat)) }),
-        )
-
     private fun moveDot(
         id: String,
         at: LatLon?,
     ) {
-        map?.style?.getSourceAs<GeoJsonSource>(id)?.setGeoJson(dot(at))
+        map?.style?.getSourceAs<GeoJsonSource>(id)?.setGeoJson(dotFeature(at))
     }
 
+    /** The points of the session. */
+    private fun pois(): List<MapObject> =
+        session
+            .state()
+            .objects.values
+            .filter { it.kind == Kinds.POI }
+
     private fun refreshPoints() {
-        map?.style?.let { it.getSourceAs<GeoJsonSource>(POINTS_SOURCE)?.setGeoJson(points(it)) }
+        val density = resources.displayMetrics.density
+        map?.style?.let { it.getSourceAs<GeoJsonSource>(POINTS_SOURCE)?.setGeoJson(it.pointFeatures(pois(), density)) }
     }
 
     // --- Session (F-16): full local backup, until the storage question is settled ---
@@ -1093,8 +916,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onPause() {
         locationManager.removeUpdates(onLocation)
-        sensorManager.unregisterListener(compass)
-        flushTrack()
+        compass.run(false)
+        track.flush()
         saveSession()
         super.onPause()
     }
@@ -1109,7 +932,7 @@ class MainActivity : ComponentActivity() {
         mapView.onSaveInstanceState(outState)
         // Android rebuilds the screen on its own (dark mode, language, text size, split screen):
         // what was going on must go on, not stop without a word.
-        trackId?.let { outState.putString(TRACK_KEY, it.value) }
+        track.id?.let { outState.putString(TRACK_KEY, it.value) }
         measureFrom?.let { outState.putDoubleArray(MEASURE_KEY, doubleArrayOf(it.lat, it.lon)) }
         navTarget?.let { outState.putDoubleArray(TARGET_KEY, doubleArrayOf(it.lat, it.lon)) }
     }
@@ -1121,27 +944,17 @@ class MainActivity : ComponentActivity() {
         fun place(key: String) = saved.getDoubleArray(key)?.let { runCatching { LatLon(it[0], it[1]) }.getOrNull() }
         measureFrom = place(MEASURE_KEY)
         navTarget = place(TARGET_KEY)
-        val track =
-            saved.getString(TRACK_KEY)?.let { id ->
-                session.state().objects[ObjectId(id)]?.takeIf { it.kind == Kinds.TRACK }
-            } ?: return
-        trackId = track.id
-        trackChunk = LinePath.nextIndex(track.fields)
-        trackLast = LinePath.decode(track.fields).lastOrNull()
+        saved.getString(TRACK_KEY)?.let { track.resume(ObjectId(it)) }
     }
 
     private companion object {
         const val POINTS_SOURCE = "ostie-points"
-        const val POINTS_LAYER = "ostie-points-layer"
-        const val ICON = "icon"
         const val POINT_REACH_DP = 24
         const val MAX_GLYPH = 8
         const val ME_SOURCE = "ostie-me"
         const val MEASURE_SOURCE = "ostie-measure"
         const val PROFILE_SAMPLES = 120
         const val TRACKS_SOURCE = "ostie-tracks"
-        const val TRACK_MIN_METERS = 10.0
-        const val TRACK_CHUNK = 20
         const val RINGS = 4
         const val METERS_PER_DEGREE = 111_320.0
         const val TARGET_SOURCE = "ostie-target"
