@@ -77,5 +77,23 @@
     <string name="climb">D+ %1$d m · D− %2$d m</string>
     <string name="sight_clear">En vue</string>
     <string name="sight_blocked">Masqué à %s</string>
-    <string name="import_file">Importer un fichier</string>
+    <string name="import_file">Importer un fichier carte…</string>
+    <string name="source_cut_here">Découper cette vue</string>
+    <string name="source_add">Ajouter une source de carte…</string>
+    <string name="choose">Choisir</string>
+    <string name="source_cut">Découper</string>
+    <string name="source_forget">Oublier</string>
+    <string name="source_explain">Un serveur de cartes, par son adresse, avec {z}, {x} et {y} là où vont les numéros d\'une tuile.</string>
+    <string name="source_name">Nom</string>
+    <string name="source_terms">Vérifie les conditions d\'utilisation du fournisseur.</string>
+    <string name="source_add_confirm">Ajouter</string>
+    <string name="back">Retour</string>
+    <string name="source_invalid">Il faut un nom, et une adresse qui commence par https:// et contient {z}, {x} et {y}.</string>
+    <string name="source_no_answer">Cette source n\'a donné aucune image de carte pour cette zone. Vérifie son adresse.</string>
+    <string name="cut_title">Découper dans %1$s</string>
+    <string name="cut_area">La zone est ce que la carte affiche maintenant.</string>
+    <string name="cut_detail">Détail : zoom %1$d à %2$d</string>
+    <string name="cut_measuring">%1$d tuiles, mesure en cours…</string>
+    <string name="cut_size">%1$d tuiles, environ %2$d Mo</string>
+    <string name="cut_too_many">Trop : demande moins de détail, ou zoome d\'abord sur la carte.</string>
 </resources>

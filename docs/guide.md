@@ -10,9 +10,25 @@ OSTIE is a map that works without a network. You download a region once; after t
 2. At first launch it offers regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
 3. That is all. The map stays on the phone and never expires.
 
-No network, or a map made elsewhere? On the **Y · Maps** screen, **X · Import a file** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names and relief for now.
+No network, or a map made elsewhere? On the **Y · Maps** screen, the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names and relief for now.
 
-To change region later: **Y · Maps**. One region at a time for now: the new one replaces the old one.
+To change map later: **Y · Maps**. One map at a time for now: the new one replaces the old one.
+
+### A map from another server
+
+OSTIE can also cut a map out of a map server you know, as long as it publishes its address in the usual form (with `{z}`, `{x}` and `{y}` in it).
+
+1. **Y · Maps** → **Add a map source…**: give it a name and paste its address. This is done once.
+2. Put on screen the area you want, at the zoom you want to start from.
+3. **Y · Maps** → the line of your source (**Cut this view**) → **A · Cut**.
+4. Choose the detail with the arrows (or ▲ ▼): the panel says how many tiles and about how many MB. **A · Download**.
+
+Good to know:
+
+- The server sees which area you ask for. Whether its maps may be kept offline is between you and its provider: **check its terms of use**.
+- Such a map is made of images: it is drawn as it is, but the search cannot find its place names, and it has no relief.
+- More than 20,000 tiles at once is refused: ask for less detail, or a smaller area.
+- **X · Forget** removes a source from the list. Maps already cut from it stay.
 
 ## 2. The screen
 

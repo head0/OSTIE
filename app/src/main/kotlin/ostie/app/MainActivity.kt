@@ -25,7 +25,6 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.maplibre.android.MapLibre
@@ -77,8 +76,6 @@ class MainActivity : ComponentActivity() {
     private lateinit var session: Session
     private val registry = BuiltinModules.registry()
     private var position by mutableStateOf<MapPosition?>(null)
-    private var chooser by mutableStateOf<ChooserState?>(null)
-    private var chooserJob: Job? = null
     private var search by mutableStateOf<SearchState?>(null)
     private var formats by mutableStateOf<FormatsState?>(null)
     private var coordinateFormat by mutableStateOf(CoordinateFormat.MGRS)
@@ -90,7 +87,6 @@ class MainActivity : ComponentActivity() {
 
     private val sessions by lazy { SessionStore(File(filesDir, "sessions").apply { mkdirs() }, me, clock) }
     private val maps by lazy { MapFiles(this) }
-    private val downloader by lazy { MapDownloader(this, maps) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -110,12 +106,8 @@ class MainActivity : ComponentActivity() {
             MapScreen(
                 mapView,
                 position,
-                chooser,
+                mapsPanel,
                 onOpenChooser = ::openChooser,
-                onSelectMap = ::selectMap,
-                onConfirmMap = ::confirmChooser,
-                onImportMap = ::importMap,
-                onCloseChooser = ::closeChooser,
                 search = search,
                 onOpenSearch = ::openSearch,
                 onQuery = ::setQuery,
@@ -172,12 +164,6 @@ class MainActivity : ComponentActivity() {
     private val pickMap =
         registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) installMap(uri) }
 
-    /** X on the Maps screen: pick a map file made elsewhere. Needs no network (D-29). */
-    private fun importMap() {
-        closeChooser()
-        pickMap.launch(arrayOf("*/*"))
-    }
-
     private fun installMap(uri: Uri) {
         lifecycleScope.launch {
             toast(getString(R.string.map_copying))
@@ -208,9 +194,14 @@ class MainActivity : ComponentActivity() {
                 // The altitudes are read from the same file the hillshade is drawn from.
                 relief?.close()
                 relief = shade?.let { ReliefFile.open(it) }
+                val info = region?.let(maps::info)
                 val style =
-                    if (world == null && region == null) null else MapStyle.compose(template, world, region, shade)
-                style to region?.let(maps::info)
+                    if (world == null && region == null) {
+                        null
+                    } else {
+                        MapStyle.compose(template, world, region, shade, regionVector = info?.vector ?: true)
+                    }
+                style to info
             }
         if (style == null) toast(getString(R.string.no_map_found))
         m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE)) {
@@ -261,103 +252,38 @@ class MainActivity : ComponentActivity() {
 
     /** One panel at a time: every panel that opens starts here. */
     private fun closePanels() {
-        closeChooser()
+        mapsPanel.close()
         search = null
         formats = null
         menu = null
         symbols = null
     }
 
+    /** The Maps screen (D-29): its list, its steps and its downloads live in [MapsController]. */
+    private val mapsPanel by lazy {
+        MapsController(this, maps, ::seenArea, { pickMap.launch(arrayOf("*/*")) }) {
+            toast(getString(R.string.map_installed))
+            loadStyle(moveToMap = true)
+        }
+    }
+
     private fun openChooser() {
         closePanels()
         keyCatcher.requestFocus()
-        chooser = ChooserState.Loading
-        chooserJob =
-            lifecycleScope.launch {
-                val catalogue = downloader.catalogue()
-                chooser =
-                    if (catalogue == null || catalogue.regions.isEmpty()) {
-                        ChooserState.Offline
-                    } else {
-                        ChooserState.Choosing(catalogue.regions, catalogue.defaultIndex())
-                    }
-            }
+        mapsPanel.open()
     }
 
-    private fun selectMap(index: Int) {
-        val state = chooser as? ChooserState.Choosing ?: return
-        chooser = state.copy(selected = index.coerceIn(0, state.regions.lastIndex), message = null)
-    }
-
-    /** A, or the main button: retry when offline, download the selected region otherwise. */
-    private fun confirmChooser() {
-        when (val state = chooser) {
-            ChooserState.Offline -> openChooser()
-            is ChooserState.Choosing -> download(state)
-            else -> Unit
-        }
-    }
-
-    /** B, or the close button. Closing during a download cancels it. */
-    private fun closeChooser() {
-        chooserJob?.cancel()
-        chooserJob = null
-        chooser = null
-    }
-
-    private fun download(state: ChooserState.Choosing) {
-        val entry = state.regions[state.selected]
-        chooser = ChooserState.Downloading(entry.name, 0f)
-        chooserJob =
-            lifecycleScope.launch {
-                val result = downloader.download(entry) { chooser = ChooserState.Downloading(entry.name, it) }
-                when (result) {
-                    MapDownloader.Result.INSTALLED -> {
-                        chooser = null
-                        toast(getString(R.string.map_installed))
-                        loadStyle(moveToMap = true)
-                    }
-
-                    MapDownloader.Result.CHECKSUM_MISMATCH -> {
-                        chooser = state.copy(message = getString(R.string.map_checksum_failed))
-                    }
-
-                    MapDownloader.Result.FAILED, MapDownloader.Result.CANCELLED -> {
-                        chooser = state.copy(message = getString(R.string.map_download_failed))
-                    }
-                }
-            }
-    }
-
-    /** While the chooser is open, buttons drive it (F-05): up/down select, A confirms, B closes. */
-    private fun handleChooserKey(keyCode: Int): Boolean {
-        val state = chooser
-        when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_VOLUME_UP -> {
-                if (state is ChooserState.Choosing) selectMap(state.selected - 1)
-            }
-
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN -> {
-                if (state is ChooserState.Choosing) selectMap(state.selected + 1)
-            }
-
-            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
-                confirmChooser()
-            }
-
-            KeyEvent.KEYCODE_BUTTON_X -> {
-                if (state !is ChooserState.Downloading) importMap()
-            }
-
-            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> {
-                closeChooser()
-            }
-
-            else -> {
-                return false
-            }
-        }
-        return true
+    /** What the map shows now: the area a map source is cut to (F-25). */
+    private fun seenArea(): SeenArea? {
+        val m = map ?: return null
+        val seen = m.projection.visibleRegion.latLngBounds
+        return runCatching {
+            SeenArea(
+                LatLon(seen.latitudeSouth, seen.longitudeWest),
+                LatLon(seen.latitudeNorth, seen.longitudeEast),
+                m.cameraPosition.zoom,
+            )
+        }.getOrNull()
     }
 
     // --- Search and go to (F-21) ---
@@ -759,13 +685,13 @@ class MainActivity : ComponentActivity() {
      * otherwise use the arrows to move its own focus, and they would never select a line.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (chooser == null && formats == null && menu == null && symbols == null) {
+        if (mapsPanel.state == null && formats == null && menu == null && symbols == null) {
             return super.dispatchKeyEvent(event)
         }
         // Keys act when pressed; their release is swallowed so it does not click what Compose has focused.
         if (event.action != KeyEvent.ACTION_DOWN) return true
         val key = event.keyCode
-        val handled = (chooser != null && handleChooserKey(key)) || handleFormatsKey(key) || handleMenuKey(key)
+        val handled = mapsPanel.handleKey(key) || handleFormatsKey(key) || handleMenuKey(key)
         return handled || handleSymbolsKey(key) || super.dispatchKeyEvent(event)
     }
 

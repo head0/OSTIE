@@ -1,0 +1,123 @@
+package ostie.core.map
+
+import ostie.core.grid.LatLon
+import kotlin.math.roundToLong
+
+/**
+ * The parts of a PMTiles version 3 file that OSTIE writes itself when it cuts an area out of a
+ * map source (F-25): the header and the directories. Compressing a directory and writing the
+ * file is the platform's job. Layout: the PMTiles v3 specification; [Relief] reads it back.
+ */
+object PmtilesWriter {
+    /** Kind of tiles, as the header names them. */
+    const val TILES_VECTOR = 1
+    const val TILES_PNG = 2
+    const val TILES_JPEG = 3
+    const val TILES_WEBP = 4
+
+    /** A root directory must fit in the first 16 kB of the file, header included. */
+    const val MAX_ROOT_BYTES = 16_384 - MapFile.FULL_HEADER_BYTES
+
+    /** Where each part of the file is, and what the file holds. Offsets from the start of the file. */
+    data class Layout(
+        val rootLength: Int,
+        val metadataLength: Int,
+        val leavesLength: Long,
+        val tilesLength: Long,
+        val tileCount: Long,
+        val tileType: Int,
+        val minZoom: Int,
+        val maxZoom: Int,
+        val southWest: LatLon,
+        val northEast: LatLon,
+    )
+
+    /** The image format of a tile, from its first bytes; `null` when it is not an image OSTIE knows. */
+    fun imageType(tile: ByteArray): Int? =
+        when {
+            tile.startsWith(0x89, 'P'.code, 'N'.code, 'G'.code) -> TILES_PNG
+            tile.startsWith(0xFF, 0xD8) -> TILES_JPEG
+            tile.startsWith('R'.code, 'I'.code, 'F'.code, 'F'.code) -> TILES_WEBP
+            else -> null
+        }
+
+    private fun ByteArray.startsWith(vararg bytes: Int): Boolean =
+        size >= bytes.size && bytes.indices.all { this[it] == bytes[it].toByte() }
+
+    /** A directory, not yet compressed: the reverse of [Relief.directory]. Entries in tile order. */
+    fun directory(entries: List<Relief.Entry>): ByteArray {
+        val out = ArrayList<Byte>(entries.size * 6 + 8)
+
+        fun varint(value: Long) {
+            var rest = value
+            while (rest >= 0x80) {
+                out += ((rest and 0x7F) or 0x80).toByte()
+                rest = rest ushr 7
+            }
+            out += rest.toByte()
+        }
+        varint(entries.size.toLong())
+        var last = 0L
+        for (e in entries) {
+            varint(e.tileId - last)
+            last = e.tileId
+        }
+        for (e in entries) varint(e.runLength.toLong())
+        for (e in entries) varint(e.length.toLong())
+        entries.forEachIndexed { i, e ->
+            val previous = entries.getOrNull(i - 1)
+            // 0 means "right after the previous one".
+            varint(if (previous != null && e.offset == previous.offset + previous.length) 0 else e.offset + 1)
+        }
+        return out.toByteArray()
+    }
+
+    /**
+     * The 127-byte header of a file laid out as: header, root directory, metadata, leaf
+     * directories, tiles. Directories and metadata are gzip-compressed, tiles are stored as they are.
+     */
+    fun header(layout: Layout): ByteArray {
+        val bytes = ByteArray(MapFile.FULL_HEADER_BYTES)
+        "PMTiles".encodeToByteArray().copyInto(bytes)
+        bytes[7] = 3
+
+        fun uint64(
+            offset: Int,
+            value: Long,
+        ) = repeat(8) { bytes[offset + it] = (value ushr (8 * it)).toByte() }
+
+        fun degrees(
+            offset: Int,
+            value: Double,
+        ) = repeat(4) { bytes[offset + it] = ((value * 10_000_000).roundToLong() ushr (8 * it)).toByte() }
+        val rootOffset = MapFile.FULL_HEADER_BYTES.toLong()
+        val metadataOffset = rootOffset + layout.rootLength
+        val leavesOffset = metadataOffset + layout.metadataLength
+        uint64(8, rootOffset)
+        uint64(16, layout.rootLength.toLong())
+        uint64(24, metadataOffset)
+        uint64(32, layout.metadataLength.toLong())
+        uint64(40, leavesOffset)
+        uint64(48, layout.leavesLength)
+        uint64(56, leavesOffset + layout.leavesLength)
+        uint64(64, layout.tilesLength)
+        // Tiles addressed, directory entries, different tile contents: one each, nothing is shared.
+        uint64(72, layout.tileCount)
+        uint64(80, layout.tileCount)
+        uint64(88, layout.tileCount)
+        bytes[96] = 1 // tiles are stored in directory order
+        bytes[97] = 2 // directories and metadata: gzip
+        bytes[98] = 1 // tiles: not compressed again
+        bytes[99] = layout.tileType.toByte()
+        bytes[100] = layout.minZoom.toByte()
+        bytes[101] = layout.maxZoom.toByte()
+        degrees(102, layout.southWest.lon)
+        degrees(106, layout.southWest.lat)
+        degrees(110, layout.northEast.lon)
+        degrees(114, layout.northEast.lat)
+        bytes[118] = layout.minZoom.toByte()
+        degrees(119, (layout.southWest.lon + layout.northEast.lon) / 2)
+        degrees(123, (layout.southWest.lat + layout.northEast.lat) / 2)
+        return bytes
+    }
+}

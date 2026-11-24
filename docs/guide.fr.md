@@ -10,9 +10,25 @@ OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fo
 2. Au premier lancement, elle te propose des régions. Choisis-en une et télécharge-la, en Wi-Fi de préférence : une région pèse entre 70 et 400 Mo.
 3. C'est tout. La carte reste sur le téléphone et n'expire jamais.
 
-Pas de réseau, ou une carte faite ailleurs ? Sur l'écran **Y · Cartes**, **X · Importer un fichier** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux ni son relief.
+Pas de réseau, ou une carte faite ailleurs ? Sur l'écran **Y · Cartes**, la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux ni son relief.
 
-Pour changer de région plus tard : bouton **Y · Cartes**. Une seule région à la fois pour l'instant : la nouvelle remplace l'ancienne.
+Pour changer de carte plus tard : bouton **Y · Cartes**. Une seule carte à la fois pour l'instant : la nouvelle remplace l'ancienne.
+
+### Une carte venue d'un autre serveur
+
+OSTIE peut aussi découper une carte dans un serveur de cartes que tu connais, du moment qu'il publie son adresse sous la forme habituelle (avec `{z}`, `{x}` et `{y}` dedans).
+
+1. **Y · Cartes** → **Ajouter une source de carte…** : donne-lui un nom et colle son adresse. Ça se fait une seule fois.
+2. Affiche à l'écran la zone que tu veux, au zoom de départ que tu veux.
+3. **Y · Cartes** → la ligne de ta source (**Découper cette vue**) → **A · Découper**.
+4. Choisis le détail avec les flèches (ou ▲ ▼) : le panneau annonce le nombre de tuiles et le poids approximatif en Mo. **A · Télécharger**.
+
+Bon à savoir :
+
+- Le serveur voit quelle zone tu demandes. Le droit de garder ses cartes hors ligne se règle entre toi et son fournisseur : **vérifie ses conditions d'utilisation**.
+- Une telle carte est faite d'images : elle s'affiche telle quelle, mais la recherche ne trouve pas ses noms de lieux, et elle n'a pas de relief.
+- Plus de 20 000 tuiles d'un coup, c'est refusé : demande moins de détail, ou une zone plus petite.
+- **X · Oublier** retire une source de la liste. Les cartes déjà découpées restent.
 
 ## 2. L'écran
 

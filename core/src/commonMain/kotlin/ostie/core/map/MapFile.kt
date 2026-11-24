@@ -8,6 +8,8 @@ data class MapInfo(
     val maxZoom: Int,
     val southWest: LatLon,
     val northEast: LatLon,
+    /** Vector tiles, drawn with OSTIE's own style; otherwise images, drawn as they are (F-24). */
+    val vector: Boolean = true,
 )
 
 /** OSTIE reads maps in one format only: PMTiles version 3 (D-09). */
@@ -20,6 +22,7 @@ object MapFile {
 
     private val MAGIC = "PMTiles".encodeToByteArray()
     private const val VERSION: Byte = 3
+    private const val VECTOR_TILES = 1
 
     /**
      * True if `header` starts like a PMTiles version 3 file. Checked before copying a file the
@@ -44,6 +47,7 @@ object MapFile {
             maxZoom = header[101].toInt() and 0xFF,
             southWest = LatLon(degrees(106).coerceIn(-90.0, 90.0), degrees(102).coerceIn(-180.0, 180.0)),
             northEast = LatLon(degrees(114).coerceIn(-90.0, 90.0), degrees(110).coerceIn(-180.0, 180.0)),
+            vector = header[99].toInt() == VECTOR_TILES,
         )
     }
 
