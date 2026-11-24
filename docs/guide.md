@@ -10,6 +10,8 @@ OSTIE is a map that works without a network. You download a region once; after t
 2. At first launch it offers regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
 3. That is all. The map stays on the phone and never expires.
 
+No network, or a map made elsewhere? On the **Y · Maps** screen, **X · Import a file** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names and relief for now.
+
 To change region later: **Y · Maps**. One region at a time for now: the new one replaces the old one.
 
 ## 2. The screen

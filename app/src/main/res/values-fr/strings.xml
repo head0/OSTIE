@@ -14,7 +14,7 @@
     <string name="not_a_map">Ce fichier n\'est pas une carte</string>
     <string name="map_copy_failed">La carte n\'a pas pu être copiée</string>
     <string name="maps_button">Cartes</string>
-    <string name="choose_map_title">Choisis ta carte</string>
+    <string name="choose_map_title">Cartes</string>
     <string name="choose_map_loading">Recherche des cartes…</string>
     <string name="choose_map_wifi">Téléchargée une fois, elle marche ensuite hors ligne. Wi-Fi conseillé.</string>
     <string name="size_mb">%1$d Mo</string>
@@ -22,7 +22,7 @@
     <string name="close">Fermer</string>
     <string name="cancel">Annuler</string>
     <string name="retry">Réessayer</string>
-    <string name="no_connection">Pas de connexion. La carte du monde fonctionne ; réessaie plus tard.</string>
+    <string name="no_connection">Pas de connexion : impossible de lister les régions toutes faites. Tu peux quand même importer un fichier carte.</string>
     <string name="map_downloading">Téléchargement de %1$s… %2$d %%</string>
     <string name="map_checking">Vérification de %1$s…</string>
     <string name="map_download_failed">Le téléchargement n\'a pas marché. Réessaie.</string>
@@ -77,4 +77,5 @@
     <string name="climb">D+ %1$d m · D− %2$d m</string>
     <string name="sight_clear">En vue</string>
     <string name="sight_blocked">Masqué à %s</string>
+    <string name="import_file">Importer un fichier</string>
 </resources>

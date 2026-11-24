@@ -26,19 +26,33 @@ class MapFiles(
         get() = File(context.filesDir, WORLD)
 
     /** The region map, if any: the first PMTiles file in the maps folder. */
-    fun region(): File? = mapsDir.listFiles { f -> f.extension == "pmtiles" }?.firstOrNull()
+    fun region(): File? = mapsDir.listFiles { f -> f.extension == MAP }?.maxByOrNull { it.lastModified() }
+
+    /** A file that goes with the region map: same name, another ending. */
+    private fun beside(ending: String): File? = region()?.let { File(mapsDir, "${it.nameWithoutExtension}.$ending") }
 
     /** The names file of the region map (F-21), if it came with it. */
-    fun names(): File? = File(mapsDir, NAMES).takeIf { it.exists() }
+    fun names(): File? = beside(NAMES)?.takeIf { it.exists() }
 
     /** Puts a downloaded names file next to the region map. */
-    fun installNames(file: File) = move(file, File(mapsDir, NAMES))
+    fun installNames(file: File) = beside(NAMES)?.let { move(file, it) }
 
     /** The relief file of the region map (D-19), if it came with it. */
-    fun relief(): File? = File(mapsDir, RELIEF).takeIf { it.exists() }
+    fun relief(): File? = beside(RELIEF)?.takeIf { it.exists() }
 
     /** Puts a downloaded relief file next to the region map. */
-    fun installRelief(file: File) = move(file, File(mapsDir, RELIEF))
+    fun installRelief(file: File) = beside(RELIEF)?.let { move(file, it) }
+
+    /**
+     * Deletes the files of the maps that were replaced. Called once the new map is the one on
+     * screen: until then MapLibre still reads the previous files.
+     */
+    fun removeReplaced() {
+        val current = region()?.nameWithoutExtension ?: return
+        mapsDir
+            .listFiles { f -> f.nameWithoutExtension != current && f.extension in setOf(MAP, NAMES, RELIEF) }
+            ?.forEach { it.delete() }
+    }
 
     /** Area and zooms of a map file, from its header; `null` if unreadable. */
     fun info(file: File): MapInfo? =
@@ -100,12 +114,16 @@ class MapFiles(
             InstallResult.FAILED
         }
 
+    /**
+     * The new map gets a name of its own and the previous one stays until [removeReplaced].
+     * MapLibre keeps the layout of a file it has opened: a different map under the same name
+     * while it is still drawn made it read nonsense and crash the app.
+     */
     private fun replaceRegion(newMap: File): InstallResult {
-        mapsDir.listFiles { f -> f.extension == "pmtiles" }?.forEach { it.delete() }
-        // The names and the relief belonged to the previous map.
-        File(mapsDir, NAMES).delete()
-        File(mapsDir, RELIEF).delete()
-        move(newMap, File(mapsDir, REGION))
+        val target = File(mapsDir, "region-${System.currentTimeMillis()}.$MAP")
+        move(newMap, target)
+        // Downloaded a while ago, installed now: the newest file is the region map.
+        target.setLastModified(System.currentTimeMillis())
         return InstallResult.INSTALLED
     }
 
@@ -136,10 +154,12 @@ class MapFiles(
 
     private companion object {
         const val WORLD = "world.pmtiles"
-        const val REGION = "region.pmtiles"
-        const val NAMES = "region.names"
 
-        // Not ".pmtiles", although it is one: the region map is "the PMTiles file of the folder".
-        const val RELIEF = "region.relief"
+        // Endings of the files of the maps folder: "<name>.pmtiles" is a region map, and
+        // "<name>.names" and "<name>.relief" go with it. The relief is a PMTiles file too, but
+        // must not be taken for a map.
+        const val MAP = "pmtiles"
+        const val NAMES = "names"
+        const val RELIEF = "relief"
     }
 }
