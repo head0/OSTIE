@@ -51,6 +51,7 @@ fun MapScreen(
     onOpenChooser: () -> Unit,
     onSelectMap: (Int) -> Unit,
     onConfirmMap: () -> Unit,
+    onImportMap: () -> Unit,
     onCloseChooser: () -> Unit,
     search: SearchState?,
     onOpenSearch: () -> Unit,
@@ -166,6 +167,7 @@ fun MapScreen(
                     chooser,
                     onSelectMap,
                     onConfirmMap,
+                    onImportMap,
                     onCloseChooser,
                     Modifier
                         .align(Alignment.BottomCenter)

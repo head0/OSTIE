@@ -20,7 +20,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ostie.core.map.CatalogueEntry
 
-/** What the map chooser shows (D-23). */
+/** What the Maps screen shows (D-23, D-29). */
 sealed interface ChooserState {
     data object Loading : ChooserState
 
@@ -41,14 +41,17 @@ sealed interface ChooserState {
 }
 
 /**
- * "Choose your map": the catalogue regions, one selected, and one action. Works by touch and,
- * through MainActivity, with buttons only (F-05): up/down to select, A to confirm, B to close.
+ * The Maps screen (D-29): every way to get a map ends here. The ready-made regions of the
+ * catalogue, one selected, to download; or a map file made elsewhere, to import, which needs no
+ * network. Works by touch and, through MainActivity, with buttons only (F-05): up/down to
+ * select, A to confirm, X to import a file, B to close.
  */
 @Composable
 fun MapChooser(
     state: ChooserState,
     onSelect: (Int) -> Unit,
     onConfirm: () -> Unit,
+    onImport: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -72,7 +75,7 @@ fun MapChooser(
 
             ChooserState.Offline -> {
                 BasicText(stringResource(R.string.no_connection), style = text)
-                Actions(stringResource(R.string.retry), onConfirm, stringResource(R.string.close), onClose)
+                Actions(stringResource(R.string.retry), onConfirm, onImport, stringResource(R.string.close), onClose)
             }
 
             is ChooserState.Choosing -> {
@@ -104,7 +107,7 @@ fun MapChooser(
                     }
                 }
                 state.message?.let { BasicText(it, style = text.copy(color = Color(0xFFB3261E))) }
-                Actions(stringResource(R.string.download), onConfirm, stringResource(R.string.close), onClose)
+                Actions(stringResource(R.string.download), onConfirm, onImport, stringResource(R.string.close), onClose)
             }
 
             is ChooserState.Downloading -> {
@@ -117,17 +120,18 @@ fun MapChooser(
                     },
                     style = text,
                 )
-                Actions(null, {}, stringResource(R.string.cancel), onClose)
+                Actions(null, {}, null, stringResource(R.string.cancel), onClose)
             }
         }
     }
 }
 
-/** The main action (A) and the way out (B), shown with their gamepad letters. */
+/** The main action (A), importing a file (X) and the way out (B), shown with their gamepad letters. */
 @Composable
 private fun Actions(
     confirm: String?,
     onConfirm: () -> Unit,
+    onImport: (() -> Unit)?,
     close: String,
     onClose: () -> Unit,
 ) {
@@ -144,8 +148,21 @@ private fun Actions(
                         .padding(horizontal = 14.dp, vertical = 10.dp),
             )
         }
+        if (onImport != null) {
+            BasicText(
+                "X · " + stringResource(R.string.import_file),
+                style = style.copy(color = Color(0xFF2B6CB0)),
+                modifier =
+                    Modifier
+                        .background(Color(0xFFE8EEF5), RoundedCornerShape(8.dp))
+                        .clickable(onClick = onImport)
+                        .padding(horizontal = 14.dp, vertical = 10.dp),
+            )
+        }
         BasicText(
             "B · $close",
+            // Three buttons on a narrow phone: the last one must not break in two lines.
+            softWrap = false,
             style = style.copy(color = Color(0xFF2B6CB0)),
             modifier =
                 Modifier

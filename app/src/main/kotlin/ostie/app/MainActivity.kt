@@ -9,6 +9,7 @@ import android.content.pm.PackageManager
 import android.hardware.GeomagneticField
 import android.location.LocationListener
 import android.location.LocationManager
+import android.net.Uri
 import android.os.Bundle
 import android.view.KeyEvent
 import android.view.View
@@ -113,6 +114,7 @@ class MainActivity : ComponentActivity() {
                 onOpenChooser = ::openChooser,
                 onSelectMap = ::selectMap,
                 onConfirmMap = ::confirmChooser,
+                onImportMap = ::importMap,
                 onCloseChooser = ::closeChooser,
                 search = search,
                 onOpenSearch = ::openSearch,
@@ -163,6 +165,20 @@ class MainActivity : ComponentActivity() {
         val uri = intent.data ?: return
         // Handled once: the same intent comes back if Android restarts the app.
         setIntent(Intent())
+        installMap(uri)
+    }
+
+    // Any file type: Android knows no type for map files, the app checks what it is given.
+    private val pickMap =
+        registerForActivityResult(ActivityResultContracts.OpenDocument()) { uri -> if (uri != null) installMap(uri) }
+
+    /** X on the Maps screen: pick a map file made elsewhere. Needs no network (D-29). */
+    private fun importMap() {
+        closeChooser()
+        pickMap.launch(arrayOf("*/*"))
+    }
+
+    private fun installMap(uri: Uri) {
         lifecycleScope.launch {
             toast(getString(R.string.map_copying))
             val result = withContext(Dispatchers.IO) { maps.install(uri) }
@@ -204,6 +220,8 @@ class MainActivity : ComponentActivity() {
             updateMeasure()
             it.addDot(TARGET_SOURCE, "#F5A623", navTarget)
             it.addDot(ME_SOURCE, "#1E6FD9", myLocation)
+            // The new map is on screen: the files of the one it replaced can go.
+            lifecycleScope.launch(Dispatchers.IO) { maps.removeReplaced() }
         }
         if (moveToMap) moveTo(regionInfo)
     }
@@ -325,6 +343,10 @@ class MainActivity : ComponentActivity() {
 
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                 confirmChooser()
+            }
+
+            KeyEvent.KEYCODE_BUTTON_X -> {
+                if (state !is ChooserState.Downloading) importMap()
             }
 
             KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> {
