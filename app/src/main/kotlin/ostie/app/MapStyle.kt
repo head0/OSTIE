@@ -18,6 +18,7 @@ object MapStyle {
         world: File?,
         region: File?,
         relief: File? = null,
+        regionVector: Boolean = true,
     ): String {
         val style = JSONObject(template)
         val templateLayers = style.getJSONArray("layers")
@@ -31,7 +32,14 @@ object MapStyle {
             if (!layer.has("source")) layers.put(layer)
         }
         for ((name, file) in listOfNotNull(world?.let { "world" to it }, region?.let { "region" to it })) {
-            sources.put(name, JSONObject(templateSource.toString()).put("url", "pmtiles://file://${file.absolutePath}"))
+            val url = "pmtiles://file://${file.absolutePath}"
+            // A map made of images (an area cut out of a source, F-25) is drawn as it is: one layer.
+            if (name == "region" && !regionVector) {
+                sources.put(name, JSONObject().put("type", "raster").put("url", url).put("tileSize", 256))
+                layers.put(JSONObject().put("id", "region-images").put("type", "raster").put("source", name))
+                continue
+            }
+            sources.put(name, JSONObject(templateSource.toString()).put("url", url))
             for (i in 0 until templateLayers.length()) {
                 val layer = templateLayers.getJSONObject(i)
                 if (!layer.has("source")) continue

@@ -47,12 +47,8 @@ data class MapPosition(
 fun MapScreen(
     mapView: MapView,
     position: MapPosition?,
-    chooser: ChooserState?,
+    maps: MapsController,
     onOpenChooser: () -> Unit,
-    onSelectMap: (Int) -> Unit,
-    onConfirmMap: () -> Unit,
-    onImportMap: () -> Unit,
-    onCloseChooser: () -> Unit,
     search: SearchState?,
     onOpenSearch: () -> Unit,
     onQuery: (String) -> Unit,
@@ -83,6 +79,7 @@ fun MapScreen(
     onDeletePoint: () -> Unit,
     onCloseSymbols: () -> Unit,
 ) {
+    val chooser = maps.state
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         Crosshair(Modifier.align(Alignment.Center))
@@ -164,11 +161,8 @@ fun MapScreen(
                 }
             } else {
                 MapChooser(
+                    maps,
                     chooser,
-                    onSelectMap,
-                    onConfirmMap,
-                    onImportMap,
-                    onCloseChooser,
                     Modifier
                         .align(Alignment.BottomCenter)
                         .widthIn(max = CHOOSER_MAX_WIDTH)

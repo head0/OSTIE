@@ -78,5 +78,23 @@
     <string name="climb">Up %1$d m · down %2$d m</string>
     <string name="sight_clear">In sight</string>
     <string name="sight_blocked">Hidden at %s</string>
-    <string name="import_file">Import a file</string>
+    <string name="import_file">Import a map file…</string>
+    <string name="source_cut_here">Cut this view</string>
+    <string name="source_add">Add a map source…</string>
+    <string name="choose">Choose</string>
+    <string name="source_cut">Cut</string>
+    <string name="source_forget">Forget</string>
+    <string name="source_explain">A map server, by its address, with {z}, {x} and {y} where the numbers of a tile go.</string>
+    <string name="source_name">Name</string>
+    <string name="source_terms">Check the provider\'s terms of use.</string>
+    <string name="source_add_confirm">Add</string>
+    <string name="back">Back</string>
+    <string name="source_invalid">It takes a name, and an address that starts with https:// and contains {z}, {x} and {y}.</string>
+    <string name="source_no_answer">This source gave no map image for this area. Check its address.</string>
+    <string name="cut_title">Cut out of %1$s</string>
+    <string name="cut_area">The area is what the map shows now.</string>
+    <string name="cut_detail">Detail: zoom %1$d to %2$d</string>
+    <string name="cut_measuring">%1$d tiles, measuring…</string>
+    <string name="cut_size">%1$d tiles, about %2$d MB</string>
+    <string name="cut_too_many">Too much: ask for less detail, or zoom the map in first.</string>
 </resources>
