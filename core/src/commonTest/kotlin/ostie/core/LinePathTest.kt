@@ -34,6 +34,12 @@ class LinePathTest {
     }
 
     @Test
+    fun F02_aTrackGoesOnWithTheNextChunk() {
+        assertEquals(0, LinePath.nextIndex(mapOf(Fields.NAME to "Track 1")))
+        assertEquals(11, LinePath.nextIndex(mapOf("path.0" to "", "path.10" to "", "path.2" to "", "pathology" to "")))
+    }
+
+    @Test
     fun F02_whatCannotBeReadIsSkipped() {
         val fields = mapOf("path.0" to "49.5,6.1 nonsense 91,0 49.6,6.2", "path.x" to "1,1", "pathology" to "2,2")
         assertEquals(listOf(LatLon(49.5, 6.1), LatLon(49.6, 6.2)), LinePath.decode(fields))

@@ -110,6 +110,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
         session = loadOrCreateSession()
+        restore(savedInstanceState)
         coordinateFormat =
             CoordinateFormat.entries.firstOrNull { it.name == prefs.getString(FORMAT_KEY, null) }
                 ?: CoordinateFormat.MGRS
@@ -750,7 +751,8 @@ class MainActivity : ComponentActivity() {
 
     private var symbols by mutableStateOf<SymbolsState?>(null)
 
-    // Volume + drops a point with the symbol used last, so a series of the same kind stays one press each.
+    // The panel opens on the symbol chosen last; Volume + always drops a plain point. A symbol is
+    // always a conscious choice: a forgotten setting must not fill the map with threats (Hugo, 16/11).
     private var lastSymbol = PointSymbols.POINT
     private var lastGlyph = ""
 
@@ -802,7 +804,7 @@ class MainActivity : ComponentActivity() {
         lastSymbol = symbol
         lastGlyph = glyph
         if (state.target == null) {
-            dropPointAtCenter()
+            dropPointAtCenter(symbolFields(symbol, glyph))
         } else {
             val plain = symbol == PointSymbols.POINT
             session.update(state.target, mapOf(Fields.SYMBOL to if (plain) "" else symbol, Fields.GLYPH to glyph))
@@ -902,7 +904,8 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun dropPointAtCenter() {
+    /** Drops a point under the crosshair: a plain one, unless the symbol panel gives its fields. */
+    private fun dropPointAtCenter(symbol: Map<String, String> = emptyMap()) {
         val target = map?.cameraPosition?.target ?: return
         val count =
             session
@@ -915,7 +918,7 @@ class MainActivity : ComponentActivity() {
                 Fields.NAME to getString(R.string.point_name, count),
                 Fields.LAT to target.latitude.toString(),
                 Fields.LON to target.longitude.toString(),
-            ) + symbolFields(),
+            ) + symbol,
         )
         refreshPoints()
         val where = positionAt(target, map?.projection?.visibleRegion?.latLngBounds)
@@ -923,12 +926,15 @@ class MainActivity : ComponentActivity() {
         toast(getString(R.string.point_dropped, count, text))
     }
 
-    /** The symbol used last, as the fields of a new point; nothing for a plain point. */
-    private fun symbolFields(): Map<String, String> =
-        when (lastSymbol) {
+    /** A symbol as the fields of a new point; nothing for a plain point. */
+    private fun symbolFields(
+        symbol: String,
+        glyph: String,
+    ): Map<String, String> =
+        when (symbol) {
             PointSymbols.POINT -> emptyMap()
-            PointSymbols.CUSTOM -> mapOf(Fields.SYMBOL to lastSymbol, Fields.GLYPH to lastGlyph)
-            else -> mapOf(Fields.SYMBOL to lastSymbol)
+            PointSymbols.CUSTOM -> mapOf(Fields.SYMBOL to symbol, Fields.GLYPH to glyph)
+            else -> mapOf(Fields.SYMBOL to symbol)
         }
 
     // --- Position under the crosshair (F-03, F-15) ---
@@ -1101,6 +1107,27 @@ class MainActivity : ComponentActivity() {
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
         mapView.onSaveInstanceState(outState)
+        // Android rebuilds the screen on its own (dark mode, language, text size, split screen):
+        // what was going on must go on, not stop without a word.
+        trackId?.let { outState.putString(TRACK_KEY, it.value) }
+        measureFrom?.let { outState.putDoubleArray(MEASURE_KEY, doubleArrayOf(it.lat, it.lon)) }
+        navTarget?.let { outState.putDoubleArray(TARGET_KEY, doubleArrayOf(it.lat, it.lon)) }
+    }
+
+    /** Picks up the track being recorded, the measure and the navigation target after a rebuild. */
+    private fun restore(saved: Bundle?) {
+        saved ?: return
+
+        fun place(key: String) = saved.getDoubleArray(key)?.let { runCatching { LatLon(it[0], it[1]) }.getOrNull() }
+        measureFrom = place(MEASURE_KEY)
+        navTarget = place(TARGET_KEY)
+        val track =
+            saved.getString(TRACK_KEY)?.let { id ->
+                session.state().objects[ObjectId(id)]?.takeIf { it.kind == Kinds.TRACK }
+            } ?: return
+        trackId = track.id
+        trackChunk = LinePath.nextIndex(track.fields)
+        trackLast = LinePath.decode(track.fields).lastOrNull()
     }
 
     private companion object {
@@ -1121,6 +1148,9 @@ class MainActivity : ComponentActivity() {
         const val FRAME_PADDING_PX = 32
         const val MAX_HITS = 20
         const val FORMAT_KEY = "coordinate-format"
+        const val TRACK_KEY = "track"
+        const val MEASURE_KEY = "measure-from"
+        const val TARGET_KEY = "nav-target"
 
         // Going to a result from a wide view zooms in to about 1 km squares; a closer view is kept.
         const val GO_TO_MIN_ZOOM = 13.0
