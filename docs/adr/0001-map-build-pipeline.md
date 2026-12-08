@@ -1,6 +1,6 @@
 # ADR 0001 — Building map files from any source
 
-**Status:** proposed · 08/12/2026 · would refine D-09, D-19 and D-23
+**Status:** accepted by Hugo · 08/12/2026 · would refine D-09, D-19 and D-23
 
 ## Context
 

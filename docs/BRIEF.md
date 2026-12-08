@@ -1,6 +1,6 @@
 # OSTIE brief
 
-*One page. Written 08/12/2026 from the repo docs and Hugo's brief of the same day. Where the two disagree, the repo decision is shown and the conflict is listed at the end: nothing here overrides `DECISIONS.md`.*
+*One page. Written 08/12/2026 from the repo docs and Hugo's brief of the same day. Nothing here overrides `DECISIONS.md`.*
 
 ## What it is
 
@@ -24,7 +24,7 @@ OSTIE (*Open Source Tactical and Informational Exchange*) is an open-source, del
 | Phase | Content | State |
 | --- | --- | --- |
 | 1. Now, no device needed | (a) reproducible, source-agnostic map pipeline: base map, contours, hillshade; (b) MGRS conversion and grid against published reference values; (c) data model of points and their sharing state; (d) session log format and its "full" behaviour; (e) encrypted protocol, spec and test vectors only | Open. Much exists already: see `STATUS.md` for the gaps. |
-| 2. Next, solo mode | Explore, mark, review, tested on the S7 and the emulator | Not to be started under this brief; a large part is already merged (pull requests #2 to #19). |
+| 2. Next, solo mode | Explore, mark, review, tested on the S7 and the emulator | A large part is already merged (pull requests #2 to #19); more is allowed when it moves things forward. |
 | 3. Later, team mode | Positions, push-to-talk, mesh, once two real devices and the Heltec boards are there | No code: what cannot be tested gets rewritten. |
 
 ## How we work
@@ -35,14 +35,6 @@ OSTIE (*Open Source Tactical and Informational Exchange*) is an open-source, del
 - Independent workstreams run in parallel, each with a written brief and acceptance tests, each reviewed before merge.
 - `docs/STATUS.md`: done, how it was verified, what is next, open questions. `docs/BACKLOG.md`: parked ideas, never in code.
 
-## Where the brief and the repo disagree (Hugo to settle)
+## Settled on 08/12/2026
 
-| Topic | Repo | Brief of 08/12 |
-| --- | --- | --- |
-| Name | *Exchange* (decided 15/11/2026) | *Equipment* |
-| MGRS and tile code | Own MGRS/UTM code (D-22, accepted); own PMTiles header reader and writer and relief reader in `core/map` | No home-made projections or tile code |
-| Phase 2 | Solo features already merged and under test by Hugo | "Don't start it" |
-| Way of working | `HANDOFF.md`: one step at a time, each validated by Hugo, who merges; French in conversation | Parallel sub-agents, reviewed before merging, results at the end |
-| Where things are written | `DECISIONS.md` (D-xx), `NEXT.md` | `docs/adr/`, `STATUS.md`, `BACKLOG.md` |
-| Buttons | Eight actions on buttons plus a menu | A four-button UX |
-| Relief tools | D-16 rejects elevation profile and line of sight; both shipped in pull request #14 | (not mentioned) |
+The points where the brief and the repo disagreed are settled in D-34: the name is *Exchange*; own MGRS code stays (D-22); phase-1 gaps first, app work allowed; Claude merges after review. Still open: see `STATUS.md`.

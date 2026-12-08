@@ -1,6 +1,6 @@
 # Phase 1 plan
 
-**Status:** proposed · 08/12/2026 · waits for Hugo's OK, together with the ADRs in [`adr/`](adr/README.md).
+**Status:** accepted by Hugo · 08/12/2026 · the ADRs it depends on are in [`adr/`](adr/README.md).
 
 Phase 1 is everything that needs no device. Much of it exists; this plan only lists the gaps. No app screen is touched: wiring a result into the Android app is phase 2.
 

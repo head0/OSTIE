@@ -1,6 +1,6 @@
 # ADR 0004 — Encoding of radio messages
 
-**Status:** proposed · 08/12/2026 · would refine D-15
+**Status:** accepted by Hugo · 08/12/2026 · would refine D-15
 
 ## Context
 

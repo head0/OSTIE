@@ -1,6 +1,6 @@
 # ADR 0003 — Crypto envelope
 
-**Status:** proposed · 08/12/2026 · would refine D-20
+**Status:** accepted by Hugo · 08/12/2026 · would refine D-20
 
 ## Context
 

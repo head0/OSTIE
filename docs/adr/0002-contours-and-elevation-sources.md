@@ -1,6 +1,6 @@
 # ADR 0002 — Contours and elevation sources
 
-**Status:** proposed · 08/12/2026 · would refine D-19 and `formats/relief-file.md`
+**Status:** accepted by Hugo · 08/12/2026 · would refine D-19 and `formats/relief-file.md`
 
 ## Context
 

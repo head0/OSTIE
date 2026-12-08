@@ -26,14 +26,14 @@ Not run: the test suite. Gradle cannot start in this cloud session (Google's Mav
 
 ## Next
 
-Hugo's answers to the open questions, then his OK on the ADRs and the plan. Nothing is coded before.
+Phase 1, five workstreams in parallel ([`PLAN-phase1.md`](PLAN-phase1.md)): map pipeline, MGRS, data model, session log, protocol.
+
+## Settled on 08/12/2026
+
+ADRs 0001 to 0004 and the plan accepted (D-30 to D-34). D-22 stands. The name is *Exchange*. Claude merges after review. Tests run in the cloud session (JDK 17 and Google's Maven host): 89 core and transport tests pass.
 
 ## Open questions
 
-1. The solo app is largely built, while the brief says not to start it. Freeze the app and do only phase 1, or something else?
-2. Which way of working governs: `HANDOFF.md` or the brief of 08/12/2026? In particular: who merges.
-3. MGRS and the map file code are our own (D-22). The brief says no home-made projections or tile code. Keep D-22?
-4. *Exchange* or *Equipment*?
-5. ADRs in `docs/adr/` with a pointer from `DECISIONS.md`, and `STATUS.md` taking over from `NEXT.md`: agreed?
-
-Smaller, noted in `BRIEF.md`: the four-button rule against today's eight bound actions; D-16 rejects elevation profile and line of sight, both shipped in pull request #14; the Galaxy S7 is to be replaced as the reference phone (`NEXT.md`), D-18 still names it.
+- The four-button rule against today's eight bound actions.
+- D-16 rejects elevation profile and line of sight; both shipped in pull request #14. Which one gives way?
+- The Galaxy S7 is to be replaced as the reference phone (`NEXT.md`); D-18 still names it.
