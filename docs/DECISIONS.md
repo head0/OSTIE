@@ -207,3 +207,9 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 ### D-40 — Tools and libraries used only for checks · accepted · 08/12/2026
 **Choice:** these enter the project for tests and reference data only, never in the app: Google Tink and protobuf-java (JVM test of the protocol vectors, D-32); the Python packages `cryptography`, `protobuf` and `grpcio-tools` (vectors script); `mgrs` 1.6.0 and GeographicLib's `GeoConvert` (MGRS reference table, D-22). `mgrs` is pinned to 1.6.0 because later versions are no longer the NGA code itself.
 **Why:** CONTRIBUTING asks for a decision entry for every dependency.
+
+### D-41 — Work budget: one workstream at a time, small models for sub-agents · accepted · 08/12/2026
+**Choice (Hugo):** one workstream at a time, in the order of the plan, and one task per session. Sub-agents only for read-only exploration, on an explicitly smaller model than the session's; no implementer or reviewer agent per task. Questions are asked once, before a task starts. The rules are in [`../CLAUDE.md`](../CLAUDE.md), which Claude Code reads at the start of every session.
+**Why:** on 08/12/2026 the parallel workstreams of D-34, each running on the session's model, used up Hugo's plan limit in about 25 minutes.
+**Replaces** the "independent workstreams then run in parallel" part of D-34. The rest of D-34 stands: an approved plan, a branch and a pull request with written acceptance tests, Claude merges when CI is green.
+**Revisit if:** the plan limit stops being the constraint.
