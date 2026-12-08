@@ -1,10 +1,10 @@
 # Status
 
-*Updated 08/12/2026, end of phase 1. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
+*Updated 08/12/2026, phase 2 started. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
 
 ## Phase 1: where each stream stands
 
-Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 169 tests pass on `main` (run on 08/12/2026 after the last merge; CI green).
+Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (run on 08/12/2026 with phase 2 task 1, #37; CI green).
 
 | Stream | State | What was done | How it was verified |
 | --- | --- | --- | --- |
@@ -18,12 +18,18 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 169 tests pass on 
 
 **Phase 1 is complete.** Nothing of phase 1 is wired into the Android app: showing the grid, the contours and the log, and the private/shared switch, are app work.
 
+## Phase 2: solo mode in the app
+
+| Task | State | What was done | How it was verified |
+| --- | --- | --- | --- |
+| 1. Contours on the map | **Done** (#37) | The catalogue's `contours` file is downloaded with the region and stored as `<map>.contours`; drawn by default, no switch, just above the hillshade and under the water; the size shown in **Y · Maps** now counts every file of the region. Only Luxembourg has contours (the only region with an elevation source) | Catalogue and style tests (layer order, nothing without the file); *Publish maps* run by hand: release `maps-20261208-2001` has `luxembourg.contours.pmtiles` (17 MB), its checksum matches the catalogue, its header says vector tiles, zooms 11 to 14 |
+
 ## Not verified
 
 - The iOS build of the core (CI runs it on demand only).
 - Anything on a real phone: the Galaxy S7 budgets, the navigation arrow against a compass, the memory taken by nine log pieces (about 11 MB at the busiest).
 - BD TOPO beyond one département; no BD TOPO region is published.
-- The monthly *Publish maps* workflow with its changes of 08/12/2026 (LiDAR for Luxembourg, contours file, pinned tools): first real run on 2 January. If it fails, no release is made and the current maps stay.
+- The contours drawn on a real phone: the CI APK of #37 was not opened on a device. A Luxembourg map already on the phone gets its contours only when downloaded again.
 - RGE ALTI on a whole French region, and on sharp crests (the 5 m grid read up to 7 m low on two limestone crests).
 - The protocol on iOS (CryptoKit): only Python and Tink agree so far. An independent review is still required before the first group release (D-20).
 
@@ -37,6 +43,8 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 169 tests pass on 
 - **A monthly map release cannot be rebuilt later:** Protomaps keeps its daily builds about a week. It can only be checked against its catalogue checksums.
 - **Map files differ by a few header bytes between Python 3.12 and 3.13**, and names files between SQLite versions, for the same content (`digest.py` in `OSTIE-Maps` compares the content).
 
+- **The release clean-up of *Publish maps* removes the wrong release:** it sorts by `createdAt`, which is the date of the commit, not of the release. The 17/11 08:59 release (oldest commit) is always kept and the previous latest is deleted: this is what removed the 03/12 release, and the 17/11 13:38 one on 08/12. Harmless for the app (it reads the latest), but no previous release stays to go back to. Fix in `OSTIE-Maps/.github/workflows/publish.yml`: sort by `publishedAt`.
+
 ## Open questions for Hugo
 
 - The four-button rule against today's eight bound actions.
@@ -47,11 +55,12 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 169 tests pass on 
 
 Phase 2, solo mode in the app, can now pick up what phase 1 built. Suggested order, each ending in an APK to test:
 
-1. Contours on the map (add the `contours` file to the catalogue download and the layers of `contours-layers.json`). Decided by Hugo on 08/12/2026: the contours file is always downloaded with the map and shown by default (contours are the base of a topographic map). No published release has a contours file yet, so the task starts with a manual run of *Publish maps* in `OSTIE-Maps`.
-2. MGRS grid lines on the map (F-15), from `GridLines`.
-3. Private or shared switch on a point (F-17), with the sentence on what taking a point back does.
-4. Session log screen and its files (F-22).
-5. Lines and areas (F-20).
+1. MGRS grid lines on the map (F-15), from `GridLines`.
+2. Private or shared switch on a point (F-17), with the sentence on what taking a point back does.
+3. Session log screen and its files (F-22).
+4. Lines and areas (F-20).
+
+Contours for the French regions wait for RGE ALTI to be tried on a whole region (see *Not verified*); Hugo chose on 08/12/2026 to keep Luxembourg alone for now.
 
 ## What existed before phase 1 (audit of 08/12/2026)
 
