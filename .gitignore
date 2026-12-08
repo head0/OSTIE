@@ -8,3 +8,5 @@ captures/
 .externalNativeBuild/
 .cxx/
 *.pmtiles
+# Map files are downloaded or built, never committed; the small test fixtures are.
+!core/src/jvmTest/resources/*.pmtiles

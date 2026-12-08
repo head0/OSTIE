@@ -24,3 +24,4 @@ Find the tile holding the place at the file's most detailed zoom, decode the ima
 
 - Readers ignore metadata keys they do not know; any other change makes a new version number.
 - Data: Terrain Tiles on AWS Open Data (SRTM, EU-DEM and others; see the attribution in the file). D-19 asks for finer sources where they exist (Luxembourg LiDAR, IGN RGE ALTI): they can replace this one without changing the format.
+- Since D-31 a region can name its elevation source in the maps repository (`elevation` key: Luxembourg LiDAR, IGN RGE ALTI, Copernicus DEM GLO-30). Its relief file is then cut from the same grid as its [contours file](contours-file.md), with that source in `attribution`; the format, the zooms and the 25 m per pixel of the ready-made regions stay the same. At 25 m per pixel a sharp summit reads a few metres low whatever the source: a pixel is the average of the ground it covers.
