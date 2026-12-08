@@ -22,16 +22,17 @@ data class Mgrs(
         require(easting in 0..99_999 && northing in 0..99_999) { "Digits outside the 100 km square" }
     }
 
-    /** 100 km square, e.g. "32UKV". */
-    val square100km: String get() = "$zone$band$column$row"
+    /** 100 km square, e.g. "32UKV". The zone takes two digits ("05VMF"), as GEOTRANS and GeographicLib write it. */
+    val square100km: String get() = "${zone.toString().padStart(2, '0')}$band$column$row"
 
     fun format(digits: Int = 5): String {
         require(digits in 0..5)
-        if (digits == 0) return "$zone$band $column$row"
+        val zoneBand = "${zone.toString().padStart(2, '0')}$band"
+        if (digits == 0) return "$zoneBand $column$row"
         val div = pow10(5 - digits)
         val e = (easting / div).toString().padStart(digits, '0')
         val n = (northing / div).toString().padStart(digits, '0')
-        return "$zone$band $column$row $e $n"
+        return "$zoneBand $column$row $e $n"
     }
 
     override fun toString() = format()
