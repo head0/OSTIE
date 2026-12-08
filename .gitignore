@@ -10,3 +10,5 @@ captures/
 *.pmtiles
 # Map files are downloaded or built, never committed; the small test fixtures are.
 !core/src/jvmTest/resources/*.pmtiles
+# Code graph report (graphify): a local reading aid, rebuilt on demand.
+graphify-out/
