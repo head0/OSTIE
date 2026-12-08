@@ -1,10 +1,10 @@
 # Status
 
-*Updated 08/12/2026, evening. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
+*Updated 08/12/2026, end of phase 1. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
 
 ## Phase 1: where each stream stands
 
-Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 160 tests pass on `main` (run on 08/12/2026 after the last merge).
+Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 165 tests pass in CI on `main` after the last merge.
 
 | Stream | State | What was done | How it was verified |
 | --- | --- | --- | --- |
@@ -13,16 +13,18 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 160 tests pass on 
 | d. Session log | **Done** (#23, #28) | `formats/session-log.md`; readable lines; 8-hour pieces, nine kept, nothing dropped before the user chooses (D-37) | Exact expected text; a simulated full day is 3 pieces and 3.6 MB (budget 5 MB) |
 | e. Protocol | **Done** (#24, #27) | `protocol/README.md`, `ostie.proto`, `vectors.json`; the signature names the group (D-39) | Vectors remade byte for byte by their script in CI; opened by Google Tink in a JVM test; 20 tampered cases fail as named; every live message fits 172 bytes |
 | a. Map pipeline, base map | **Done** (OSTIE-Maps #3, #25) | BD TOPO converted with Planetiler into the style's layers; schema check; offline viewer page; the four published regions build as before | The Schengen area drawn from BD TOPO and from OpenStreetMap with the same style, screenshots compared; the new check workflow passed on GitHub |
-| a. Elevation and contours | **Running** | LiDAR, RGE ALTI and Copernicus sources; contours file | — |
-| a. Reproducible builds | Not started | Waits for elevation and contours | — |
+| a. Elevation and contours | **Done** (OSTIE-Maps #4, #33) | Elevation grid from the Luxembourg LiDAR, IGN RGE ALTI or Copernicus; a contours file per region (10 m lines, index every 50 m); `formats/contours-file.md`; the `luxembourg` region now builds from LiDAR | Kneiff reads 558.0 m from LiDAR (published 560; the data never goes above 558.9), Hohneck 1362.3 m from RGE ALTI (published 1363); whole Luxembourg built on a GitHub runner, contours 17 MB; contours drawn in the viewer and looked at |
+| a. Reproducible builds | **Done** (OSTIE-Maps #5) | Every product of the fixtures built twice in CI and compared; inputs and tools pinned or recorded | Identical SHA-256 for every file, also between two GitHub runners; one real difference found and fixed (the names file carried the build day) |
 
-Nothing of phase 1 is wired into the Android app: showing the grid, the contours and the log, and the private/shared switch, are app work.
+**Phase 1 is complete.** Nothing of phase 1 is wired into the Android app: showing the grid, the contours and the log, and the private/shared switch, are app work.
 
 ## Not verified
 
 - The iOS build of the core (CI runs it on demand only).
 - Anything on a real phone: the Galaxy S7 budgets, the navigation arrow against a compass, the memory taken by nine log pieces (about 11 MB at the busiest).
 - BD TOPO beyond one département; no BD TOPO region is published.
+- The monthly *Publish maps* workflow with its changes of 08/12/2026 (LiDAR for Luxembourg, contours file, pinned tools): first real run on 2 January. If it fails, no release is made and the current maps stay.
+- RGE ALTI on a whole French region, and on sharp crests (the 5 m grid read up to 7 m low on two limestone crests).
 - The protocol on iOS (CryptoKit): only Python and Tink agree so far. An independent review is still required before the first group release (D-20).
 
 ## Known limits to settle before the features that hit them
@@ -31,6 +33,9 @@ Nothing of phase 1 is wired into the Android app: showing the grid, the contours
 - **Sharing rules hold against honest phones only** until events are signed (group mode).
 - **The others keep what they received:** a point taken back is hidden on their phones, not erased from their storage. The guide must say so when sharing gets a screen.
 - **BD TOPO maps:** commune limits drawn twice, fewer place names, nothing across the border.
+- **Copernicus contours** follow treetops, so woods look like plateaus: a fallback only.
+- **A monthly map release cannot be rebuilt later:** Protomaps keeps its daily builds about a week. It can only be checked against its catalogue checksums.
+- **Map files differ by a few header bytes between Python 3.12 and 3.13**, and names files between SQLite versions, for the same content (`digest.py` in `OSTIE-Maps` compares the content).
 
 ## Open questions for Hugo
 
@@ -40,8 +45,13 @@ Nothing of phase 1 is wired into the Android app: showing the grid, the contours
 
 ## Next
 
-1. Finish elevation and contours, then reproducible builds (a6).
-2. Then solo-mode app work can pick these up: MGRS grid on the map, contours on the map, the session log screen, private/shared switch, lines and areas.
+Phase 2, solo mode in the app, can now pick up what phase 1 built. Suggested order, each ending in an APK to test:
+
+1. Contours on the map (add the `contours` file to the catalogue download and the layers of `contours-layers.json`).
+2. MGRS grid lines on the map (F-15), from `GridLines`.
+3. Private or shared switch on a point (F-17), with the sentence on what taking a point back does.
+4. Session log screen and its files (F-22).
+5. Lines and areas (F-20).
 
 ## What existed before phase 1 (audit of 08/12/2026)
 

@@ -27,3 +27,7 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 | Hiding someone else's shared point on one's own phone only (a member can no longer delete it, D-41) | No sharing screen yet | Hugo's decision of 08/12/2026 |
 | **Before sessions can be received or imported:** the app's "delete point" must check `Session.mayDecide` first, or it crashes on someone else's point (D-41) | Not reachable until import or group mode | Delete rule, 08/12/2026 |
 | Session log: a deletion that has no effect (not by the creator) is still worded "deleted" | Only matters in a group | Delete rule, 08/12/2026 |
+| Record in each relief, contours and BD TOPO file what it was built from (source date or edition, tool versions) | Needs a metadata key agreed in the format pages | Reproducible builds, 08/12/2026 |
+| Keep the source extract of each monthly release, so a release can be rebuilt (Protomaps deletes its daily builds after about a week) | Storage to pay for; today a release is only checked by its checksums | Reproducible builds, 08/12/2026 |
+| RGE ALTI from per-département archives for large regions, and its 1 m grid for sharp summits; one grid from two sources for regions across a border (`metz-luxembourg`) | No French region opted in yet | Elevation, 08/12/2026 |
+| App: the hillshade credit is hard-coded ("Terrain Tiles: SRTM, EU-DEM"); read it from the relief file | App work | Elevation, 08/12/2026 |
