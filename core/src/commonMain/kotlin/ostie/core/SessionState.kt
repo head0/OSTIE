@@ -21,13 +21,13 @@ data class MapObject(
 }
 
 /**
- * Who may decide the visibility of an object (D-36): its creator, the author of its creation event.
- * `creator` is `null` as long as that event has not arrived: nobody decides then, and the object
- * stays private.
+ * Who has authority over an object, that is who may share it, take it back (D-36) or delete it
+ * (D-41): its creator, the author of its creation event. `creator` is `null` as long as that event
+ * has not arrived: nobody has authority then, the object stays private and cannot be deleted.
  *
  * The one place to extend when groups get roles: "or `author` is the leader of the group".
  */
-internal fun decidesVisibility(
+internal fun hasAuthority(
     author: AuthorId,
     creator: AuthorId?,
 ): Boolean = author == creator
@@ -37,9 +37,9 @@ internal fun decidesVisibility(
  *
  * Merge rules, chosen so that the order in which events arrive never changes the result (D-05):
  * - each field keeps the value of the most recent event ([Stamp]);
- * - except `visibility`: only what the object's creator wrote counts ([decidesVisibility]), the rest is ignored;
+ * - except `visibility`: only what the object's creator wrote counts ([hasAuthority]), the rest is ignored;
  * - an object its creator has taken back (private again) is not shown on the other devices (D-35);
- * - a deletion is final;
+ * - a deletion is final, but only the object's creator deletes it: any other deletion is ignored (D-41);
  * - an unknown event type is counted but ignored (it stays in the journal and is relayed).
  */
 class SessionState private constructor(
@@ -79,7 +79,9 @@ class SessionState private constructor(
     companion object {
         private class Acc {
             val values = HashMap<String, Pair<String, Stamp>>()
-            var deleted = false
+
+            /** Who wrote a deletion: whether one of them had the authority is only known at the end. */
+            val deletedBy = HashSet<AuthorId>()
             var creator: Stamp? = null
             var last: Stamp? = null
 
@@ -129,7 +131,7 @@ class SessionState private constructor(
 
                     EventTypes.DELETE -> {
                         val id = e.objectId ?: continue
-                        accs.getOrPut(id) { Acc() }.deleted = true
+                        accs.getOrPut(id) { Acc() }.deletedBy += e.author
                     }
 
                     EventTypes.SESSION_META -> {
@@ -151,7 +153,7 @@ class SessionState private constructor(
             for ((id, acc) in accs) {
                 val creatorId = acc.creator?.author
                 if (creatorId != null) creators[id] = creatorId
-                val decisions = acc.visibilityWrites.filter { decidesVisibility(it.author, creatorId) }
+                val decisions = acc.visibilityWrites.filter { hasAuthority(it.author, creatorId) }
                 val decision = decisions.maxByOrNull { it.stamp }
                 val visibility = Visibility.from(decision?.fields?.get(Fields.VISIBILITY))
                 visibilities[id] = visibility
@@ -165,7 +167,7 @@ class SessionState private constructor(
                 ) {
                     withdrawals[id] = decision.id
                 }
-                if (acc.deleted) {
+                if (acc.deletedBy.any { hasAuthority(it, creatorId) }) {
                     deleted += id
                     continue
                 }

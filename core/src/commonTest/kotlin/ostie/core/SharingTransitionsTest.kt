@@ -353,4 +353,101 @@ class SharingTransitionsTest {
         // No withdrawal for what was never shared: it would tell the others that the object exists.
         assertEquals(emptyList(), s.sent(o))
     }
+
+    /** A deletion written by a device that goes around the checks of [Session]. */
+    private fun forgedDelete(
+        session: Session,
+        author: AuthorId,
+        objectId: ObjectId,
+    ): Event = Event(EventId.new(), session.id, Stamp(900_000, 0, author), delete, objectId)
+
+    @Test
+    fun F17_row18_deleteBySomeoneElse_hasNoEffect() {
+        val s = session()
+        val o = s.createObject(Kinds.POI, mapOf(Fields.NAME to "Car park"), Visibility.SHARED)
+        val other = otherDevice(s)
+        other.receive(s.shareableEvents())
+        val third = otherDevice(s, lea)
+        third.receive(s.shareableEvents())
+
+        // Margaux cannot remove Hugo's point for everyone (D-41): the device refuses to write it…
+        assertFailsWith<IllegalArgumentException> { other.delete(o) }
+        assertFalse(other.mayDecide(o))
+        assertTrue(s.mayDecide(o))
+        // …and a deletion written anyway is ignored by everyone, the device that wrote it included.
+        val forgedDeletion = forgedDelete(s, margaux, o)
+        for (device in listOf(s, other, third)) {
+            assertEquals(1, device.receive(listOf(forgedDeletion)))
+            assertTrue(o in device.state().objects)
+            assertTrue(o !in device.state().deleted)
+            // It stays in the journal (D-05) and is passed on with the rest of the shared object.
+            assertTrue(device.sent(o).any { it.id == forgedDeletion.id })
+        }
+    }
+
+    @Test
+    fun F17_row19_deleteBySomeoneElseOfAPrivateObject_hasNoEffect() {
+        val s = session()
+        val o = s.createObject(Kinds.POI, mapOf(Fields.NAME to "Shelter"), Visibility.SHARED)
+        s.setVisibility(o, Visibility.PRIVATE)
+
+        // Margaux knows the object's id from the time it was shared.
+        s.receive(listOf(forgedDelete(s, margaux, o)))
+
+        assertEquals(
+            "Shelter",
+            s
+                .state()
+                .objects
+                .getValue(o)
+                .name,
+        )
+        assertEquals(listOf(onlyPrivate), s.sent(o).map { it.fields })
+    }
+
+    @Test
+    fun F17_row20_deleteArrivingBeforeTheCreation_givesTheSameResultInAnyOrder() {
+        val s = session()
+        val kept = s.createObject(Kinds.POI, mapOf(Fields.NAME to "Kept"), Visibility.SHARED)
+        val gone = s.createObject(Kinds.POI, mapOf(Fields.NAME to "Gone"), Visibility.SHARED)
+        s.delete(gone)
+        // One deletion by the creator, one by someone else.
+        val all = s.shareableEvents() + forgedDelete(s, margaux, kept)
+
+        repeat(30) { seed ->
+            val other = otherDevice(s, lea)
+            for (e in all.shuffled(Random(seed))) {
+                other.receive(listOf(e))
+                // As long as the creation is missing nobody is known to have authority: nothing is deleted.
+                val created =
+                    other.log
+                        .events()
+                        .filter { it.type == create }
+                        .map { it.objectId }
+                assertTrue(other.state().deleted.all { it in created }, "seed $seed")
+            }
+            assertEquals(setOf(kept), other.state().objects.keys, "seed $seed")
+            assertEquals(setOf(gone), other.state().deleted, "seed $seed")
+        }
+    }
+
+    @Test
+    fun F17_row21_aDeletionByTheCreatorIsFinal() {
+        val s = session()
+        val o = s.createObject(Kinds.POI, mapOf(Fields.NAME to "Car park"), Visibility.SHARED)
+        val other = otherDevice(s)
+        other.receive(s.shareableEvents())
+        s.delete(o)
+
+        // Nothing written afterwards brings the object back, by the creator or by anyone.
+        s.update(o, mapOf(Fields.NAME to "Car park again"))
+        other.receive(s.shareableEvents())
+        other.update(o, mapOf(Fields.NOTE to "too late"))
+        s.receive(other.shareableEvents())
+
+        for (device in listOf(s, other)) {
+            assertTrue(o !in device.state().objects)
+            assertTrue(o in device.state().deleted)
+        }
+    }
 }

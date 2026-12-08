@@ -31,7 +31,7 @@ What goes in `fields` is described in [`objects.md`](objects.md): the kinds of o
 
 ## Rules
 
-- **Merging:** each field keeps the value with the highest stamp; a deletion is final. One exception: for `visibility`, only the values written by the object's creator count (D-36, see [`objects.md`](objects.md)). The order of the lines does not matter.
+- **Merging:** each field keeps the value with the highest stamp; a deletion is final. Two things only the object's creator decides: for `visibility`, only the values the creator wrote count (D-36), and an `object.delete` only counts when the creator wrote it (D-41); see [`objects.md`](objects.md). The order of the lines does not matter.
 - **Export:** a file meant for someone else contains only the events of shared objects and session-level events. A private object never appears in it (F-17), with one exception: for an object that was shared and has been taken back, the one event that says so, which holds nothing but `visibility: private` (D-35). What each change of visibility sends is in [`objects.md`](objects.md).
 - **Compatibility:** readers ignore keys they do not know, so a newer version can add keys without breaking older ones. Any other change makes a new version number, and older versions must stay readable (CONTRIBUTING, section 6).
 - **Encryption:** version 1 is plain text. Encrypted export (D-20) will be a new version.

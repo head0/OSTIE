@@ -10,7 +10,7 @@ An object is not stored as such. It is what remains once every event about it ha
 
 - `object.create` gives the first fields, among them `kind` and `visibility`;
 - `object.update` gives new values for some fields; an empty value removes the field;
-- `object.delete` removes the object for good.
+- `object.delete` removes the object for good, if the object's creator wrote it (see "Who decides").
 
 For each field the value of the most recent event wins (the event with the highest stamp), whoever wrote it. The one exception is `visibility`, which only the creator of the object decides (see "Who decides"). Every value is text. A field or a kind a reader does not know is kept and passed on untouched, so a module or a newer version can add its own.
 
@@ -143,7 +143,9 @@ Only the **creator** of an object decides its visibility (D-36). The creator is 
 - A device refuses to write the visibility of an object it did not create.
 - As long as the `object.create` event of an object has not arrived, nobody decides: the object is private, is not shown and is not passed on.
 - If two `object.create` events exist for one object, the creator is the author of the earlier one.
-- **Leader (not built yet):** D-36 also lets the leader of a group take any shared object back, for everyone. Groups and their roles do not exist in version 1. The rule will be added in one place, the function `decidesVisibility` of `SessionState.kt`: "or the author is the leader".
+- **Deleting follows the same rule (D-41):** an `object.delete` only counts when the creator wrote it. A deletion written by anyone else stays in the journal and has no effect, on any device. A device refuses to delete an object it did not create. A deletion that counts is final: nothing written afterwards brings the object back.
+- As long as the `object.create` event has not arrived, a deletion has no effect either. Once it is there the result is the same whatever the order of arrival.
+- **Leader (not built yet):** D-36 and D-41 also let the leader of a group take back or delete any shared object, for everyone. Groups and their roles do not exist in version 1. The rule will be added in one place, the function `hasAuthority` of `SessionState.kt`: "or the author is the leader".
 
 ### Taking an object back
 
@@ -188,14 +190,19 @@ When the creator makes a shared object private again, the others are told and th
 | 15 | Events arriving in any order, the creation last | None from the receiving device as long as the creation is missing | The same result whatever the order. If the withdrawal is lost, they keep the object. |
 | 16 | Taken back and edited in one go | The withdrawal only: the visibility is written apart from the edit | The object disappears; nothing of the edit. |
 | 17 | `private` written again on an object never shared | None | Nothing: no withdrawal for what was never shared. |
+| 18 | Someone else deletes a shared object | Unchanged: the whole history, that deletion included, which has no effect | Unchanged: the object stays, on every device. Nobody but the creator deletes an object. |
+| 19 | Someone else deletes an object that was taken back | Unchanged: the withdrawal only | Unchanged. The owner keeps the object. |
+| 20 | A deletion arriving before the creation | Nothing of the object from the receiving device as long as the creation is missing | No effect until the creation is known, then the same result whatever the order: deleted if the creator wrote it, kept if not. |
+| 21 | Anything written after the creator's deletion | The whole history if the object was shared | The object stays deleted: a deletion by the creator is final. |
 
 ### Limits of version 1
 
 - **Authors are not checked yet.** The author of an event is what the event says. Until events are signed (D-20), a device that lies about the author, or forges an earlier `object.create`, gets around the rule "only the creator decides". The rule protects against devices that are honest but not up to date.
 - **A backup opened under another device identity.** The creator is a device id. Private objects of a backup opened on a device with a new id are made by "someone else": they are not shown, and their visibility can no longer be changed. A backup must be restored together with its identity.
-- **Deletion is not covered by D-36.** Any member can delete a shared object for everyone, for good.
+- **No way yet to hide someone else's object on one's own map.** Since only the creator deletes (D-41), a member can no longer remove a shared object made by someone else, not even from their own device. Hiding it locally would be a separate thing, kept on the device and never sent; it does not exist in version 1.
 
 ## Changes
 
+- **Version 1, deletion rule (D-41):** only the creator's `object.delete` counts. The layout and the field values are unchanged.
 - **Version 1, sharing rules (D-35, D-36):** only the creator's `visibility` counts; taking a shared object back sends a withdrawal and the object disappears from the other devices. The layout and the field values are unchanged. The two open questions of the first text of this page are closed by these decisions.
 - **Version 1:** first version of this page. Kinds `line` and `area`, fields `colour` and `photo` added; the rest was described in `session-file.md` until then.
