@@ -97,4 +97,8 @@
     <string name="cut_measuring">%1$d tiles, measuring…</string>
     <string name="cut_size">%1$d tiles, about %2$d MB</string>
     <string name="cut_too_many">Too much: ask for less detail, or zoom the map in first.</string>
+    <string name="stop_navigation">Stop navigating</string>
+    <string name="show_grid">Show the grid</string>
+    <string name="hide_grid">Hide the grid</string>
+    <string name="drop_point">Drop a point</string>
 </resources>

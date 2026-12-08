@@ -63,7 +63,7 @@ object MapStyle {
                             .put(
                                 "paint",
                                 JSONObject()
-                                    .put("hillshade-exaggeration", 0.35)
+                                    .put("hillshade-exaggeration", 0.6)
                                     .put("hillshade-shadow-color", "#473B24")
                                     .put("hillshade-highlight-color", "#FFFFFF"),
                             ),

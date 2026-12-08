@@ -151,6 +151,25 @@ class GridLinesTest {
     }
 
     @Test
+    fun F15_keypadLinesAgreeWithTheKeyOfThePosition() {
+        val found = GridLines.keypadLines(LatLon(49.59, 6.10), LatLon(49.63, 6.16))
+        assertTrue(found.isNotEmpty())
+        // 334 and 667 m: the first whole metres that Keypad puts in the next column or row.
+        assertEquals(setOf(334, 667), found.map { it.value % 1_000 }.toSet())
+        assertEquals(1, Keypad.keyOf(333, 333))
+        assertEquals(5, Keypad.keyOf(334, 334))
+        assertEquals(5, Keypad.keyOf(666, 666))
+        assertEquals(9, Keypad.keyOf(667, 667))
+        for (line in found) {
+            for (p in line.points) {
+                val u = UtmProjection.toUtm(p, line.zone)
+                val coordinate = if (line.kind == GridLine.Kind.EASTING) u.easting else u.northing
+                assertTrue(abs(coordinate - line.value) < 0.01, "$p is at $coordinate, not ${line.value}")
+            }
+        }
+    }
+
+    @Test
     fun F15_noLinesBeyondUtmLatitudes() {
         // North of 84° N MGRS switches to UPS, which is not handled.
         assertEquals(emptyList(), GridLines.lines(LatLon(85.0, 10.0), LatLon(86.0, 12.0), 10_000))

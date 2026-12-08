@@ -73,6 +73,35 @@ object GridLines {
         require(stepMeters == 100_000 || stepMeters == 10_000 || stepMeters == 1_000) {
             "Grid step must be 100 000, 10 000 or 1 000 m: $stepMeters"
         }
+        val step = stepMeters.toDouble()
+        return build(southWest, northEast, { roundValues(it, step) }) { extent, kind, value ->
+            when {
+                stepMeters != 100_000 -> kilometres(value)
+                kind == GridLine.Kind.EASTING -> MgrsGrid.columnLetter(extent.zone, value.toDouble()).toString()
+                else -> MgrsGrid.rowLetter(extent.zone, value.toDouble()).toString()
+            }
+        }
+    }
+
+    /**
+     * The lines that cut each 1 km square into the nine sub-squares of [Keypad], without labels.
+     * They sit 334 and 667 m into the square, where the key of a position changes. Same cuts and
+     * limits as [lines].
+     */
+    fun keypadLines(
+        southWest: LatLon,
+        northEast: LatLon,
+    ): List<GridLine> =
+        build(southWest, northEast, { range ->
+            (roundValues(range, 1_000.0, 334) + roundValues(range, 1_000.0, 667)).sorted()
+        }) { _, _, _ -> "" }
+
+    private fun build(
+        southWest: LatLon,
+        northEast: LatLon,
+        values: (ClosedFloatingPointRange<Double>) -> List<Int>,
+        label: (Extent, GridLine.Kind, Int) -> String,
+    ): List<GridLine> {
         require(southWest.lat <= northEast.lat && southWest.lon <= northEast.lon) { "Box corners are swapped" }
         val box =
             Box(
@@ -84,33 +113,20 @@ object GridLines {
         if (box.south > box.north) return emptyList()
 
         val extents = extents(box)
-        val step = stepMeters.toDouble()
-        val count = extents.sumOf { roundValues(it.eastings, step).size + roundValues(it.northings, step).size }
-        require(count <= MAX_LINES) { "Too many grid lines for this view at $stepMeters m: $count" }
+        val count = extents.sumOf { values(it.eastings).size + values(it.northings).size }
+        require(count <= MAX_LINES) { "Too many grid lines for this view: $count" }
 
         val found = mutableListOf<GridLine>()
         for (x in extents) {
-            for (easting in roundValues(x.eastings, step)) {
+            for (easting in values(x.eastings)) {
                 val pieces = trace(box, x, x.northings) { Utm(x.zone, x.north, easting.toDouble(), it) }
-                if (pieces.isEmpty()) continue
-                val label =
-                    if (stepMeters == 100_000) {
-                        MgrsGrid.columnLetter(x.zone, easting.toDouble()).toString()
-                    } else {
-                        kilometres(easting)
-                    }
-                pieces.mapTo(found) { GridLine(GridLine.Kind.EASTING, x.zone, easting, label, it) }
+                val text = if (pieces.isEmpty()) continue else label(x, GridLine.Kind.EASTING, easting)
+                pieces.mapTo(found) { GridLine(GridLine.Kind.EASTING, x.zone, easting, text, it) }
             }
-            for (northing in roundValues(x.northings, step)) {
+            for (northing in values(x.northings)) {
                 val pieces = trace(box, x, x.eastings) { Utm(x.zone, x.north, it, northing.toDouble()) }
-                if (pieces.isEmpty()) continue
-                val label =
-                    if (stepMeters == 100_000) {
-                        MgrsGrid.rowLetter(x.zone, northing.toDouble()).toString()
-                    } else {
-                        kilometres(northing)
-                    }
-                pieces.mapTo(found) { GridLine(GridLine.Kind.NORTHING, x.zone, northing, label, it) }
+                val text = if (pieces.isEmpty()) continue else label(x, GridLine.Kind.NORTHING, northing)
+                pieces.mapTo(found) { GridLine(GridLine.Kind.NORTHING, x.zone, northing, text, it) }
             }
         }
         return found
@@ -174,10 +190,11 @@ object GridLines {
     private fun roundValues(
         range: ClosedFloatingPointRange<Double>,
         step: Double,
+        offset: Int = 0,
     ): List<Int> {
-        val first = ceil(range.start / step).toLong()
-        val last = floor(range.endInclusive / step).toLong()
-        return (first..last).map { (it * step).toInt() }
+        val first = ceil((range.start - offset) / step).toLong()
+        val last = floor((range.endInclusive - offset) / step).toLong()
+        return (first..last).map { (it * step).toInt() + offset }
     }
 
     /**
