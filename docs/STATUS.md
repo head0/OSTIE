@@ -47,7 +47,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 169 tests pass on 
 
 Phase 2, solo mode in the app, can now pick up what phase 1 built. Suggested order, each ending in an APK to test:
 
-1. Contours on the map (add the `contours` file to the catalogue download and the layers of `contours-layers.json`).
+1. Contours on the map (add the `contours` file to the catalogue download and the layers of `contours-layers.json`). Decided by Hugo on 08/12/2026: the contours file is always downloaded with the map and shown by default (contours are the base of a topographic map). No published release has a contours file yet, so the task starts with a manual run of *Publish maps* in `OSTIE-Maps`.
 2. MGRS grid lines on the map (F-15), from `GridLines`.
 3. Private or shared switch on a point (F-17), with the sentence on what taking a point back does.
 4. Session log screen and its files (F-22).

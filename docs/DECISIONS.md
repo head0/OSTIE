@@ -214,7 +214,7 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Replaces** the "independent workstreams then run in parallel" part of D-34. The rest of D-34 stands: an approved plan, a branch and a pull request with written acceptance tests, Claude merges when CI is green.
 **Revisit if:** the plan limit stops being the constraint.
 
-### D-41 — Only the creator or the leader deletes a shared object · accepted · 08/12/2026
+### D-42 — Only the creator or the leader deletes a shared object · accepted · 08/12/2026
 **Choice (Hugo):** a deletion of a shared object counts only when it comes from its creator or from the leader. Anyone else's has no effect.
 **Why:** before, any member could delete a shared object for everyone, for good: more power than the leader's own (D-36). Same rule for sharing and for deleting: "my point, my choice", and the leader above everyone.
 **Consequence:** a member cannot remove someone else's shared point from their own map; hiding it on one's own phone would be a separate, local thing (backlog).

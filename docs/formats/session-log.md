@@ -62,7 +62,7 @@ One line per event of the journal, written when the device first sees the event.
 - `<kind>`: the object's kind (`poi`, `note`, `track`…), or `object` when the device does not know it yet.
 - `<name>`: the object's name as a value (see below) after the edit, or `(unnamed)`. For a deletion, the name it had.
 - `<object id>`: between square brackets, so that one object can be followed through its renamings: `grep '\[<id>\]'`.
-- `(deleted)` after the brackets: the object had already been deleted when this event was seen. The event is in the journal but shows nothing on the map, since a deletion is final. Limit: the log words what each event says, as it arrives. A deletion written by someone other than the object's creator has no effect on the map (D-41, see [`objects.md`](objects.md)), yet it is still worded `deleted` and the later lines of that object still carry `(deleted)`.
+- `(deleted)` after the brackets: the object had already been deleted when this event was seen. The event is in the journal but shows nothing on the map, since a deletion is final. Limit: the log words what each event says, as it arrives. A deletion written by someone other than the object's creator has no effect on the map (D-42, see [`objects.md`](objects.md)), yet it is still worded `deleted` and the later lines of that object still carry `(deleted)`.
 - `created`: every field of the new object but its kind, as `<field>: <value>`.
 - `changed`: one `<change>` per field of the event, in the order of the field names:
 

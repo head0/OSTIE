@@ -55,7 +55,7 @@ class Session(
     }
 
     /**
-     * Whether this device may share the object, take it back or delete it (D-36, D-41). For the
+     * Whether this device may share the object, take it back or delete it (D-36, D-42). For the
      * screens: an action that would be refused should not be offered.
      */
     fun mayDecide(id: ObjectId): Boolean = hasAuthority(me, state().creatorOf(id))
@@ -67,7 +67,7 @@ class Session(
         update(id, mapOf(Fields.VISIBILITY to visibility.code))
     }
 
-    /** Deletes an object for good, for everyone who has it. Only its creator can (D-41). */
+    /** Deletes an object for good, for everyone who has it. Only its creator can (D-42). */
     fun delete(id: ObjectId) {
         require(mayDecide(id)) { "Only its creator deletes an object" }
         append(EventTypes.DELETE, id, emptyMap())
