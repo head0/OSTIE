@@ -46,13 +46,19 @@ class Session(
             append(EventTypes.UPDATE, id, fields)
             return
         }
-        require(decidesVisibility(me, state().creatorOf(id))) { "Only its creator shares an object or takes it back" }
+        require(mayDecide(id)) { "Only its creator shares an object or takes it back" }
         // The visibility goes in an event of its own, written first: taking an object back sends that
         // event to the others (D-35), and it must hold nothing else.
         append(EventTypes.UPDATE, id, mapOf(Fields.VISIBILITY to visibility))
         val rest = fields - Fields.VISIBILITY
         if (rest.isNotEmpty()) append(EventTypes.UPDATE, id, rest)
     }
+
+    /**
+     * Whether this device may share the object, take it back or delete it (D-36, D-41). For the
+     * screens: an action that would be refused should not be offered.
+     */
+    fun mayDecide(id: ObjectId): Boolean = hasAuthority(me, state().creatorOf(id))
 
     fun setVisibility(
         id: ObjectId,
@@ -61,7 +67,9 @@ class Session(
         update(id, mapOf(Fields.VISIBILITY to visibility.code))
     }
 
+    /** Deletes an object for good, for everyone who has it. Only its creator can (D-41). */
     fun delete(id: ObjectId) {
+        require(mayDecide(id)) { "Only its creator deletes an object" }
         append(EventTypes.DELETE, id, emptyMap())
     }
 
