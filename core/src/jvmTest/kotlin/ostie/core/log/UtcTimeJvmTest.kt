@@ -17,6 +17,7 @@ class UtcTimeJvmTest {
         repeat(20_000) {
             val millis = random.nextLong(0, year2200)
             assertEquals(jdk.format(Instant.ofEpochMilli(millis)), isoUtc(millis))
+            assertEquals(millis, parseIsoUtc(isoUtc(millis)))
         }
     }
 }

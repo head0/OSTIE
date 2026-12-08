@@ -94,7 +94,19 @@ class SessionLogFormatTest {
         now = t0 + 420_000
         edit(margaux, now, EventTypes.UPDATE, camp, Fields.NOTE to "Too late")
 
-        assertEquals(GOLDEN, log.text())
+        assertEquals(GOLDEN, log.segments().single().text())
+    }
+
+    @Test
+    fun F22_aLaterSegmentIsACompleteFileThatSaysWhatCameBeforeIt() {
+        var now = t0
+        val log = SessionLog(wallClock = { now }, keptSegments = 1)
+        log.logPacket(PacketEntry(PacketDirection.SENT, "wifi", "position", 86, hugo))
+        log.keepRolling()
+        now = t0 + 8 * 3_600_000 + 250
+        log.logPacket(PacketEntry(PacketDirection.RECEIVED, "wifi", "position", 86, margaux))
+
+        assertEquals(GOLDEN_LATER_SEGMENT, log.segments().single().text())
     }
 
     @Test
@@ -113,12 +125,27 @@ class SessionLogFormatTest {
         val fields = (1..80).map { "field$it" to "value $it" }.toTypedArray()
         journal.add(event(hugo, t0, EventTypes.CREATE, camp, Fields.KIND to Kinds.POI, *fields))
         log.logNewEvents(journal)
-        val line = log.lines().single()
+        val line =
+            log
+                .segments()
+                .single()
+                .lines()
+                .single()
         assertEquals(SessionLogFormat.MAX_LINE_CHARS, line.length)
         assertEquals('…', line.last())
     }
 
     private companion object {
+        @Suppress("ktlint:standard:max-line-length")
+        val GOLDEN_LATER_SEGMENT =
+            """
+            # ostie-session-log 1
+            2026-12-08T18:00:00.250Z LOG continued: the previous segment started 2026-12-08T10:00:00.000Z
+            2026-12-08T18:00:00.250Z LOG rolled: 1 lines dropped, written from 2026-12-08T10:00:00.000Z to 2026-12-08T10:00:00.000Z
+            2026-12-08T18:00:00.250Z RECEIVED wifi position 86 B by margaux
+
+            """.trimIndent()
+
         /** The same text as the example of `docs/formats/session-log.md`. */
         @Suppress("ktlint:standard:max-line-length")
         val GOLDEN =

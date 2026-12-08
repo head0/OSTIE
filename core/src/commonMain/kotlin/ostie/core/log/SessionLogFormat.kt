@@ -41,11 +41,30 @@ object SessionLogFormat {
         return line(nowMillis, "EDIT", "${token(event.author.value)}$stamped $description")
     }
 
+    /** First entry of every segment but the first of a log: the reader of one file learns there is an earlier one. */
+    internal fun continued(
+        nowMillis: Long,
+        previousStartMillis: Long,
+    ): String = line(nowMillis, "LOG", "continued: the previous segment started ${isoUtc(previousStartMillis)}")
+
     internal fun rolled(
-        lastDropMillis: Long,
-        dropped: Int,
-        firstDropMillis: Long,
-    ): String = line(lastDropMillis, "LOG", "rolled: $dropped oldest lines dropped since ${isoUtc(firstDropMillis)}")
+        nowMillis: Long,
+        droppedLines: Int,
+        fromMillis: Long,
+        toMillis: Long,
+    ): String {
+        val period = "written from ${isoUtc(fromMillis)} to ${isoUtc(toMillis)}"
+        return line(nowMillis, "LOG", "rolled: $droppedLines lines dropped, $period")
+    }
+
+    /** The name of the file a segment is stored in: by UTC start time, so that files sort by name. */
+    internal fun fileName(startMillis: Long): String =
+        "session-log-" + isoUtc(startMillis).filter { it.isLetterOrDigit() } + ".txt"
+
+    /** The time at the start of an entry line. */
+    internal fun timeOf(line: String): Long = parseIsoUtc(line.take(TIME_CHARS))
+
+    private const val TIME_CHARS = 24
 
     internal fun freshStart(
         nowMillis: Long,
