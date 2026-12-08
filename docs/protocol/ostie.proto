@@ -1,0 +1,155 @@
+// OSTIE protocol, version 1: what is signed, sealed and sent (D-33, ADR 0004).
+//
+// This file is the documentation of the message format. The envelope around a message
+// (header, nonce, signature, tag) is described in README.md beside it.
+//
+// Rules for changing this file:
+// - Adding a field or a message keeps version 1: older apps keep the bytes they do not
+//   understand and relay them (D-07).
+// - A field number is never reused and a field never changes type.
+// - Field numbers 1 to 15 take one byte on the wire: keep them for what travels by radio.
+//
+// The session id is never sent: the key that opens a message identifies the group.
+// The author is never in a live message: it is the device that signed the envelope.
+
+syntax = "proto3";
+
+package ostie.v1;
+
+// The one thing inside every envelope: exactly one body.
+// A body this version does not know leaves `body` empty; the bytes are kept and relayed.
+message Message {
+  oneof body {
+    Position position = 1;
+    Point point = 2;
+    Text text = 3;
+    Alert alert = 4;
+    Event event = 5;
+  }
+}
+
+// Where the author is (journal type `position.report`).
+// A receiver keeps, for each author, only the position with the highest `time_s`.
+message Position {
+  // WGS84 latitude and longitude in units of 1e-7 degree (about 1 cm). Fixed width: 4 bytes each.
+  sfixed32 lat_e7 = 1;
+  sfixed32 lon_e7 = 2;
+  // Time of the fix, seconds since 01/01/1970 UTC.
+  fixed32 time_s = 3;
+  // Metres above the WGS84 ellipsoid (what satellite receivers give).
+  optional sint32 altitude_m = 4;
+  // Direction of travel, degrees from true north, 0 to 359.
+  optional uint32 heading_deg = 5;
+  // Horizontal accuracy, metres.
+  optional uint32 accuracy_m = 6;
+}
+
+// A shared point of interest, created or changed.
+// Journal: `object.create` or `object.update` with `kind` = `poi`, `visibility` = `shared`.
+message Point {
+  enum Op {
+    CREATE = 0;
+    UPDATE = 1;
+  }
+
+  // Symbols of docs/formats/session-file.md. A number this version does not know is a plain point.
+  enum Symbol {
+    POINT = 0;
+    DANGER = 1;
+    RALLY = 2;
+    RESOURCE = 3;
+    VEHICLE = 4;
+    PERSON = 5;
+    WATER = 6;
+    MEDICAL = 7;
+    OBSERVATION = 8;
+    // The user's own symbol: `glyph` holds what to draw.
+    CUSTOM = 9;
+    // NATO ground units, `nato.<affiliation>.<function>`: 16 + 4 x affiliation + function.
+    NATO_FRIEND_UNIT = 16;
+    NATO_FRIEND_INFANTRY = 17;
+    NATO_FRIEND_ARMOUR = 18;
+    NATO_FRIEND_MEDICAL = 19;
+    NATO_HOSTILE_UNIT = 20;
+    NATO_HOSTILE_INFANTRY = 21;
+    NATO_HOSTILE_ARMOUR = 22;
+    NATO_HOSTILE_MEDICAL = 23;
+    NATO_NEUTRAL_UNIT = 24;
+    NATO_NEUTRAL_INFANTRY = 25;
+    NATO_NEUTRAL_ARMOUR = 26;
+    NATO_NEUTRAL_MEDICAL = 27;
+    NATO_UNKNOWN_UNIT = 28;
+    NATO_UNKNOWN_INFANTRY = 29;
+    NATO_UNKNOWN_ARMOUR = 30;
+    NATO_UNKNOWN_MEDICAL = 31;
+  }
+
+  // Id of the journal event: the 16 bytes of its UUID. The same id received twice has no effect.
+  bytes event_id = 1;
+  // Id of the point: the 16 bytes of its UUID.
+  bytes object_id = 2;
+  // Stamp of the event (hybrid logical clock): milliseconds since 1970, then a counter.
+  uint64 stamp_ms = 3;
+  uint32 stamp_counter = 4;
+  Op op = 5;
+  // In an update, a field that is absent is unchanged; a text field present but empty is cleared.
+  optional sfixed32 lat_e7 = 6;
+  optional sfixed32 lon_e7 = 7;
+  optional Symbol symbol = 8;
+  optional string glyph = 9;
+  optional string name = 10;
+  optional string note = 11;
+}
+
+// A text message to the whole group.
+message Text {
+  bytes event_id = 1;
+  uint64 stamp_ms = 2;
+  uint32 stamp_counter = 3;
+  string text = 4;
+}
+
+// A priority alert (journal types `sos.alert` and `sos.cancel`).
+// A cancel ends the SOS of the same author that carries a lower stamp.
+message Alert {
+  enum Kind {
+    SOS = 0;
+    CANCEL = 1;
+  }
+
+  bytes event_id = 1;
+  uint64 stamp_ms = 2;
+  uint32 stamp_counter = 3;
+  Kind kind = 4;
+  // Where the author was when the alert was raised.
+  optional sfixed32 lat_e7 = 5;
+  optional sfixed32 lon_e7 = 6;
+}
+
+// Any journal event, as in docs/formats/session-file.md, for everything that has no typed
+// message above. Usually too big for a radio packet: it travels on the wider channels.
+message Event {
+  // The 16 bytes of the event's UUID.
+  bytes id = 1;
+  uint64 stamp_ms = 2;
+  uint32 stamp_counter = 3;
+  // Key id (8 bytes) of the device that wrote the event. Absent: the device that signed the envelope.
+  bytes author = 4;
+  // `object.create`, `object.update`, `object.delete`, `session.meta`, or a module's type.
+  string type = 5;
+  // The 16 bytes of the object's UUID. Absent for a session-level event.
+  bytes object_id = 6;
+  map<string, string> fields = 7;
+}
+
+// What an invitation (QR code or link) carries. Never sent inside an envelope.
+message Invitation {
+  // Protocol version the keys are derived for: 1.
+  uint32 version = 1;
+  // The invitation secret: 32 random bytes. Every key of the group is derived from it.
+  bytes secret = 2;
+  // Name of the group, to show before joining. May be absent.
+  string name = 3;
+  // Kept for group settings carried in the invitation (channels, grid layer): not defined yet.
+  reserved 4 to 15;
+}

@@ -175,3 +175,41 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Choice (Hugo):** work is planned in `docs/PLAN-*.md` and approved once; independent workstreams then run in parallel, each on its own branch and pull request with written acceptance tests. Claude reviews and merges when CI is green, and reports what changed. `docs/STATUS.md` is the current state (it takes over from `NEXT.md`, kept as history), `docs/BACKLOG.md` holds parked ideas, long decision records live in `docs/adr/` with a pointer here.
 **Replaces** the step-by-step validation and "Hugo merges" rules of `HANDOFF.md`. Decisions that are expensive to reverse still wait for Hugo's OK.
 **Also confirmed by Hugo on 08/12/2026:** D-22 stands (own MGRS code, now checked against two reference libraries); the name is *Exchange*; phase-1 gaps come first, and solo-mode app work is allowed when it moves things forward.
+
+### D-35 — Un-sharing reaches the others · accepted · 08/12/2026
+**Choice (Hugo):** when a shared object is made private again, the others are told and it disappears from their phones; the owner keeps their copy.
+**Why:** before, the others kept the object for ever and never learned it was withdrawn: a group could walk to a camp that no longer exists.
+**Limit:** this is cleaning up, not erasing. Someone may already have seen or copied it, and a phone that is off learns it later.
+**Rejected:** leaving it and only warning "others keep their copy".
+
+### D-36 — Who decides what is shared: the creator, and the leader above everyone · accepted · 08/12/2026
+**Choice (Hugo):** roles are set once, when the group is created (F-06). A member shares their own points and takes their own back, and cannot change anyone else's. The leader can withdraw any shared object from the group; it changes on every phone and nobody can undo it. Solo, you are the leader of your own session. Creating a point never shares it: sharing is always a deliberate action, in a group too (D-06 unchanged), so that personal reminders do not clutter the others' maps.
+**Why:** before, visibility was merged like any other field: a phone still holding a point as shared could flip it back to shared on its owner's phone, and what the owner had written while it was private went out. One clear rule, checkable because every message is signed (D-20).
+**Limit:** a private object never leaves its phone, so the leader has no power over what is private on someone else's phone.
+**Now and later:** the creator rule is built in the core now. The leader rule needs the group roster and comes with group mode. Handing leadership over (a QR code scanned on the leader's unlocked phone; a deputy for when that phone is lost) is in the backlog.
+**Rejected:** visibility decided on each phone separately ("shared" would stop meaning the same thing for everyone); un-sharing by making a private copy (two points with one name).
+
+### D-37 — The session log is cut into 8-hour pieces · accepted · 08/12/2026
+**Choice (Hugo):** every 8 hours a new log starts next to the previous one. Earlier pieces are kept and opened from a list. About three days are kept (9 pieces, about 11 MB at the busiest). Before anything old is deleted a warning is shown, and nothing is dropped until the user has chosen: let the oldest go from now on, or save everything and start fresh.
+**Why:** simpler than one big text with a size limit: each piece is a small file (about 1.2 MB at the busiest) that is never rewritten. The log still never rolls over silently.
+**Refines** F-22. **Rejected:** a hard limit that drops the oldest lines by itself (loses lines without asking).
+
+### D-38 — The log formats its own dates · accepted · 08/12/2026
+**Choice:** the UTC date and time of a log line is written by 20 lines of our own code in the core (`UtcTime.kt`), checked against the JDK on 20,000 random instants.
+**Why:** exception to D-12. The Kotlin version in use has no common date type, and a whole date library on Android and iPhone for one small function costs more than it saves.
+**Revisit if:** the Kotlin standard library gains a stable common date type, or the core needs dates for anything else.
+
+### D-39 — The signature names the group · accepted · 08/12/2026
+**Choice:** what a device signs is `header ‖ group tag ‖ author ‖ message`. The group tag is known to both sides and not sent, so no byte is added on the air.
+**Why:** a flaw in ADR 0003 as first accepted, found while writing the spec: the signature did not say which group a message was for, so someone in two groups with the same person could re-send that person's message from one group into the other, validly signed. Nothing was shipped.
+**Refines** D-32; amendment in [`adr/0003-crypto-envelope.md`](adr/0003-crypto-envelope.md), spec in [`protocol/README.md`](protocol/README.md).
+
+### D-40 — Tools and libraries used only for checks · accepted · 08/12/2026
+**Choice:** these enter the project for tests and reference data only, never in the app: Google Tink and protobuf-java (JVM test of the protocol vectors, D-32); the Python packages `cryptography`, `protobuf` and `grpcio-tools` (vectors script); `mgrs` 1.6.0 and GeographicLib's `GeoConvert` (MGRS reference table, D-22). `mgrs` is pinned to 1.6.0 because later versions are no longer the NGA code itself.
+**Why:** CONTRIBUTING asks for a decision entry for every dependency.
+
+### D-41 — Work budget: one workstream at a time, small models for sub-agents · accepted · 08/12/2026
+**Choice (Hugo):** one workstream at a time, in the order of the plan, and one task per session. Sub-agents only for read-only exploration, on an explicitly smaller model than the session's; no implementer or reviewer agent per task. Questions are asked once, before a task starts. The rules are in [`../CLAUDE.md`](../CLAUDE.md), which Claude Code reads at the start of every session.
+**Why:** on 08/12/2026 the parallel workstreams of D-34, each running on the session's model, used up Hugo's plan limit in about 25 minutes.
+**Replaces** the "independent workstreams then run in parallel" part of D-34. The rest of D-34 stands: an approved plan, a branch and a pull request with written acceptance tests, Claude merges when CI is green.
+**Revisit if:** the plan limit stops being the constraint.

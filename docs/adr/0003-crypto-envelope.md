@@ -58,3 +58,17 @@ No sequence numbers: events are idempotent by id (D-05) and positions carry a st
 ## Consequence
 
 Tink becomes a *test-only* dependency of `core` in phase 1 (a line in the dependency table of `CONTRIBUTING.md`). It enters the app with V0.2.
+
+## Amendment 08/12/2026 (D-39): the signature names the group
+
+The text above is kept as accepted. One formula of section 2 is replaced:
+
+```
+signature over (aad ‖ group tag ‖ author ‖ message)        was: (aad ‖ author ‖ message)
+```
+
+The group tag is the 16-byte public value derived from the invitation secret (section 4). It is signed but not sent: both sides derive it, so no byte changes on the air and the sizes stay the same. It applies to sealed and to clear messages.
+
+**Why:** with the first formula the signature said which device wrote a message, but not for which group. Someone in two groups with the same person could open that person's message in one and seal it again, signature untouched, with the key of the other; a clear message could simply be copied. This is the known weakness of plain sign-then-encrypt (D. Davis, "Defective Sign & Encrypt in S/MIME, PKCS#7, MOSS, PEM, PGP, and XML", USENIX 2001; An, Dodis, Rabin, "On the Security of Joint Signature and Encryption", Eurocrypt 2002). Found while writing the protocol spec, where it was first listed as an open concern.
+
+**How it is verified:** `docs/protocol/vectors.json` holds a second group and two negative vectors (`resealed_from_other_group`, `clear_copied_from_other_group`) that must fail on the signature; the Tink test checks them. Details: `docs/protocol/README.md`, section 4.3.

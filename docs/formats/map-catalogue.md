@@ -46,9 +46,10 @@ A fork can publish its own catalogue in the same format and point its app to it.
 | `names` | Optional, for a region: its names file for the offline search (F-21), with `file`, `url`, `bytes`, `sha256` as above. Format: [`names-file.md`](names-file.md). Downloaded with the map. |
 | `relief` | Optional, for a region: its elevation file (D-19), with `file`, `url`, `bytes`, `sha256` as above. Format: [`relief-file.md`](relief-file.md). Downloaded with the map. |
 | `contours` | Optional, for a region: its contour lines file (D-31), with `file`, `url`, `bytes`, `sha256` as above. Format: [`contours-file.md`](contours-file.md). Downloaded with the map. |
+| `attribution` (in a region) | Optional: the credit to show with that map when it is not made from OpenStreetMap (for example `© IGN, BD TOPO® 2026-09-15, Licence Ouverte 2.0`). Without it, the catalogue's `attribution` applies. Added 08/12/2026; older readers ignore it. |
 | `world` | The light world map, same keys. The app ships its own copy; this one is for updating it. |
 
-Every map file is a PMTiles version 3 file.
+Every map file is a PMTiles version 3 file. What a base map holds, whatever its source: [`map-tiles.md`](map-tiles.md).
 
 ## Rules
 

@@ -32,7 +32,7 @@ OSTIE (*Open Source Tactical and Informational Exchange*) is an open-source, del
 - Every task ends in something Hugo can verify: a passing test, a map package that opens in a viewer, a conversion matching reference values. No check, no task.
 - Test first, small commits, one module per branch and pull request, CI runs the tests.
 - Decisions that are expensive to reverse are written down with options, trade-offs and a pick, and wait for Hugo's OK before any code depends on them.
-- Independent workstreams run in parallel, each with a written brief and acceptance tests, each reviewed before merge.
+- One workstream at a time and one task per session, each with a written brief and acceptance tests; sub-agents only for read-only search, on a smaller model (D-41, which replaces the parallel run of D-34). The rules Claude reads at every session are in `CLAUDE.md`.
 - `docs/STATUS.md`: done, how it was verified, what is next, open questions. `docs/BACKLOG.md`: parked ideas, never in code.
 
 ## Settled on 08/12/2026

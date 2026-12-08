@@ -26,7 +26,16 @@ Not run: the test suite. Gradle cannot start in this cloud session (Google's Mav
 
 ## Next
 
-Phase 1, five workstreams in parallel ([`PLAN-phase1.md`](PLAN-phase1.md)): map pipeline, MGRS, data model, session log, protocol.
+Phase 1 ([`PLAN-phase1.md`](PLAN-phase1.md)), one workstream at a time and one task per session (D-41, rules in [`../CLAUDE.md`](../CLAUDE.md)).
+
+Open when the session of 08/12/2026 stopped at the plan limit, to finish first, one at a time:
+
+- Pull request #27, the signature names the group (D-39).
+- Pull request #28, session log in 8-hour pieces (F-22, D-37).
+- Pull request #29, sharing rules (F-17, D-35, D-36).
+- Branch `claude/phase1-contours-style`, no pull request yet.
+
+Not audited here: which tasks of the plan remain after pull requests #21 to #25.
 
 ## Settled on 08/12/2026
 

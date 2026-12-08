@@ -9,3 +9,14 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 | MGRS near the poles (UPS, beyond 84° N and 80° S) | No real use for the group OSTIE is made for | `Mgrs.kt` |
 | Official Luxembourg topographic base (BD-L-TC, CC0) instead of OpenStreetMap | OpenStreetMap is complete there; the pipeline of ADR 0001 can take it later | ADR 0001 |
 | Photos of a point shared over the radio | Too big for LoRa; needs Wi-Fi or a file | F-03 |
+| Handing leadership over: the new leader scans a QR code on the leader's unlocked phone, which signs the change; only a phone already in the group can take the role. A deputy named at group creation covers a lost or locked leader phone | Team mode is phase 3 (D-36) | Hugo 08/12/2026 |
+| Lake names never show on OpenStreetMap regions: the style's `water-names` layer reads areas, Protomaps puts lake names on points | Needs a style change tested in the app | Map pipeline check, 08/12/2026 |
+| The app shows "© OpenStreetMap" for every map; use the catalogue's per-region `attribution` (needed for BD TOPO, Etalab licence) | App work | Map pipeline, 08/12/2026 |
+| BD TOPO maps: commune limits drawn twice; one département per region; cut to a rectangle, not the region's polygon; fewer place names | First BD TOPO region not published yet | Map pipeline, 08/12/2026 |
+| Photo files: where they are kept beside the session, how one reaches another device, and the rule that the file of a private point never travels | No photo screen yet | Data model, 08/12/2026 |
+| Export of lines and areas to KML and GPX, with colour names mapped | F-18 not started | Data model, 08/12/2026 |
+| A device's author id becomes its key id (16 hex digits) when device keys arrive; today it is a random UUID | Group mode | Protocol spec, 08/12/2026 |
+| Shorter ids on the radio (an object takes the id of its create event): 18 more bytes for a point's name | Touches how the core makes ids: a decision | Protocol spec, 08/12/2026 |
+| Protocol, not defined in version 1: how keys enter the roster, how a new secret reaches members after a removal, fragmentation, acknowledgements | Group mode | Protocol spec, section 15 |
+| Worked examples from the NGA standard as cited MGRS test rows | NGA's site is not reachable from the build session | MGRS, 08/12/2026 |
+| Time PBKDF2 (600,000 rounds) on the floor device before freezing the number | Needs the device | ADR 0003 |

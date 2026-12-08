@@ -4,9 +4,9 @@ import ostie.core.grid.LatLon
 import kotlin.math.roundToLong
 
 /**
- * The points of a line object (a track, later a drawn line), kept in its fields as chunks
+ * The points of a line object (a track, a drawn line, an area), kept in its fields as chunks
  * `path.0`, `path.1`… A line grows by adding a chunk, never by rewriting one, so recording a
- * track costs one small event now and then. Format: `docs/formats/session-file.md`.
+ * track costs one small event now and then. Format: `docs/formats/objects.md`.
  */
 object LinePath {
     const val PREFIX = "path."

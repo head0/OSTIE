@@ -16,7 +16,7 @@ class Session(
     val log: EventLog = EventLog(),
 ) {
     /** Current state. Rebuilt on every call; to be made incremental when the volume calls for it. */
-    fun state(): SessionState = SessionState.from(log.events())
+    fun state(): SessionState = SessionState.from(log.events(), me)
 
     fun rename(name: String) {
         append(EventTypes.SESSION_META, null, mapOf(Fields.NAME to name))
@@ -28,6 +28,7 @@ class Session(
         fields: Map<String, String> = emptyMap(),
         visibility: Visibility = Visibility.PRIVATE,
     ): ObjectId {
+        checkValues(fields)
         val id = ObjectId.new()
         append(EventTypes.CREATE, id, fields + mapOf(Fields.KIND to kind, Fields.VISIBILITY to visibility.code))
         return id
@@ -39,7 +40,18 @@ class Session(
         fields: Map<String, String>,
     ) {
         require(Fields.KIND !in fields) { "The kind of an object never changes" }
-        append(EventTypes.UPDATE, id, fields)
+        checkValues(fields)
+        val visibility = fields[Fields.VISIBILITY]
+        if (visibility == null) {
+            append(EventTypes.UPDATE, id, fields)
+            return
+        }
+        require(decidesVisibility(me, state().creatorOf(id))) { "Only its creator shares an object or takes it back" }
+        // The visibility goes in an event of its own, written first: taking an object back sends that
+        // event to the others (D-35), and it must hold nothing else.
+        append(EventTypes.UPDATE, id, mapOf(Fields.VISIBILITY to visibility))
+        val rest = fields - Fields.VISIBILITY
+        if (rest.isNotEmpty()) append(EventTypes.UPDATE, id, rest)
     }
 
     fun setVisibility(
@@ -78,18 +90,26 @@ class Session(
     }
 
     /**
-     * Events that may be sent: never those of a private object.
+     * Events that may be sent: never those of a private object, with one exception (F-17, D-35).
      *
-     * The visibility used is the current one. An object switched from private to shared
-     * leaves with its whole history; an object switched back to private sends nothing more,
-     * but what was already sent cannot be taken back.
+     * The visibility used is the current one, and only the object's creator decides it (D-36).
+     * - Shared: every event of the object, its whole history. An object switched from private to
+     *   shared, for the first time or again, leaves with all that was written while it was private.
+     * - Private: nothing, except, for an object that was shared and has been taken back, the one
+     *   event that took it back. It holds only `visibility: private`; with it the other devices stop
+     *   showing the object. Nothing written after it is ever sent. What the others already
+     *   received stays in their journal: it cannot be taken back.
+     * - Other devices pass that event on too, and nothing else of a private object.
      */
     fun shareableEvents(): List<Event> {
         val state = state()
-        return log.events().filter { e ->
-            val objectId = e.objectId
-            objectId == null || state.visibilityOf(objectId) == Visibility.SHARED
-        }
+        return log.events().filter(state::maySend)
+    }
+
+    /** Refuses what this device must never write itself. What others send is read leniently instead. */
+    private fun checkValues(fields: Map<String, String>) {
+        val photo = fields[Fields.PHOTO]
+        require(photo.isNullOrEmpty() || PhotoRef.isValid(photo)) { "A photo reference is 64 lowercase hex digits" }
     }
 
     private fun append(

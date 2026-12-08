@@ -1,0 +1,41 @@
+# OSTIE — instructions for Claude
+
+Read `docs/STATUS.md` first: current state, what is next, open questions. Then read only the files the task needs. Do not re-read the whole repo at the start of a session.
+
+## Where things are written
+
+- Project rules: `CONTRIBUTING.md`. Decisions: `docs/DECISIONS.md` (a decision is only changed by a new entry). Requirements: `docs/specification.md`.
+- One-page brief: `docs/BRIEF.md`. Plan: `docs/PLAN-phase1.md`. Parked ideas: `docs/BACKLOG.md`, never in code.
+- Maps are built in `head0/OSTIE-Maps`.
+
+## Budget (D-41)
+
+On 08/12/2026 five parallel agents on the largest model used up Hugo's plan limit in about 25 minutes. Spend tokens as if they were his.
+
+- One workstream at a time, in the order of the plan. No parallel agents.
+- One task per session: finish it, update `docs/STATUS.md`, stop. Do not start the next task.
+- Sub-agents only for read-only exploration, always with an explicitly smaller model than the session's: `haiku` to find things, `sonnet` otherwise.
+- No implementer or reviewer agent per task. Implement in the session, test first, review your own diff. Hugo asks for an independent review when he wants one.
+- Ask all your questions once, before starting a task. Mid-task, ask only when blocked.
+- Keep answers short. Do not recap what the diff already shows.
+- If the session runs on the largest model at a high effort level and the task is routine implementation, say so once at the start, so that Hugo can switch.
+
+## Scope
+
+- Every task ends in something Hugo can verify: a passing test, a map package that opens in a viewer, a conversion matching reference values.
+- Team mode, push-to-talk and mesh: no code until there are two real devices and the Heltec boards (`docs/BRIEF.md`). Specs and test vectors only.
+- Decisions that are expensive to reverse wait for Hugo's OK before any code depends on them.
+
+## Working with Hugo
+
+- Talk to Hugo in casual French (tutoiement). The repo itself is English only (D-11).
+- Hugo does not read Kotlin. He judges by the APK built by CI and by plain explanations.
+- The app is used in landscape most of the time: design and test landscape first.
+
+## Build and test
+
+```bash
+./gradlew ktlintCheck                      # formatting
+./gradlew :core:build :transport:build     # core tests, without Android
+./gradlew :app:assembleDebug               # test APK (CI builds it on every pull request)
+```

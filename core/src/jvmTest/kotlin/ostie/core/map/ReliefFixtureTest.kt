@@ -15,7 +15,7 @@ import kotlin.test.assertNotNull
  *
  * `kneiff.relief.pmtiles` is the summit of Kneiff, the highest point of Luxembourg (560 m): four
  * tiles, zooms 12 to 15, of the relief file built from the national LiDAR terrain model (D-31).
- * Made in the maps repository (`fixtures.json`, region `kneiff-lidar`) with `elevation.py`, then
+ * Made in the maps repository (`fixtures-elevation.json`, region `kneiff-lidar`) with `elevation.py`, then
  * `relief.py`, then `pmtiles extract --bbox=6.0365,50.1573,6.0377,50.1581 --minzoom=12`.
  */
 class ReliefFixtureTest {

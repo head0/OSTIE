@@ -2,7 +2,7 @@
 
 *Written 13/11/2026. Read this first, then `NEXT.md`, then `docs/DECISIONS.md` and `docs/specification.md`.*
 
-> **Update 08/12/2026:** the way of working below is replaced by D-34 (`docs/DECISIONS.md`): approved plan, parallel workstreams, Claude merges after review. Start from `docs/BRIEF.md` and `docs/STATUS.md`. The rest of this file is kept as history.
+> **Update 08/12/2026:** the way of working below is replaced by D-34 (`docs/DECISIONS.md`): approved plan, parallel workstreams (since replaced by D-41: one workstream at a time), Claude merges after review. Claude's standing instructions are in `CLAUDE.md`. Start from `docs/BRIEF.md` and `docs/STATUS.md`. The rest of this file is kept as history.
 
 ## How Hugo works (non-negotiable)
 
