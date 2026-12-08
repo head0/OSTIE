@@ -4,7 +4,7 @@
 
 ## Phase 1: where each stream stands
 
-Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 165 tests pass in CI on `main` after the last merge.
+Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 169 tests pass on `main` (run on 08/12/2026 after the last merge; CI green).
 
 | Stream | State | What was done | How it was verified |
 | --- | --- | --- | --- |
