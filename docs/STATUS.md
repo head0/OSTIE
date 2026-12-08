@@ -34,7 +34,6 @@ Nothing of phase 1 is wired into the Android app: showing the grid, the contours
 
 ## Open questions for Hugo
 
-- Deleting a shared object: today any member can, for everyone. Proposed: only its creator or the leader.
 - The four-button rule against today's eight bound actions.
 - D-16 rejects elevation profile and line of sight; both shipped in pull request #14. Which one gives way?
 - The Galaxy S7 is to be replaced as the reference phone (`NEXT.md`); D-18 still names it.

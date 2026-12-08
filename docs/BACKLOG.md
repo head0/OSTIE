@@ -24,3 +24,4 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 | A sentence in the guide on what taking a point back does and does not do (the others keep the data) | No sharing screen yet | Sharing rules, 08/12/2026 |
 | The compact radio encoding needs a case for "taken back" (an update holding only `visibility: private`) | Group mode | Sharing rules, 08/12/2026 |
 | Session log: keep only the open piece in memory and the others on disk, if nine pieces (about 11 MB) are too much for the floor device | Needs the device | Session log, 08/12/2026 |
+| Hiding someone else's shared point on one's own phone only (a member can no longer delete it, D-41) | No sharing screen yet | Hugo's decision of 08/12/2026 |
