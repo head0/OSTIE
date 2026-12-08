@@ -10,7 +10,7 @@ OSTIE is a map that works without a network. You download a region once; after t
 2. At first launch it offers regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
 3. That is all. The map stays on the phone and never expires.
 
-No network, or a map made elsewhere? On the **Y · Maps** screen, the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names and relief for now.
+No network, or a map made elsewhere? On the **Y · Maps** screen, the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now.
 
 To change map later: **Y · Maps**. One map at a time for now: the new one replaces the old one.
 
@@ -141,4 +141,5 @@ Everything can be done without touching the screen, except typing text.
 | "No connection" in Maps | Downloading a region needs a network, once. Everything else works without. |
 | The search does not find my address | Not every house number is in the data, especially in France. Search for the street alone. |
 | No altitude and no shaded relief | The relief is a file downloaded with the region. Download your region again (**Y · Maps**). |
+| No contour lines | They show from zoom 11, only for the regions that have them (Luxembourg for now), and come with a region downloaded since December 2026. Download your region again (**Y · Maps**). |
 | The arrow jumps around | Keep the phone away from metal and magnets (magnetic case, car) and hold it flat. |

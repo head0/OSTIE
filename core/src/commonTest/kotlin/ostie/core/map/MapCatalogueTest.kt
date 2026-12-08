@@ -36,13 +36,45 @@ class MapCatalogueTest {
     }
 
     @Test
-    fun D31_aRegionWithAContoursFileStillReads() {
-        // Listed since D-31; this version does not use it yet, and must not trip on it.
+    fun D31_readsTheContoursFileOfARegion() {
+        val contours =
+            CatalogueFile("a.contours.pmtiles", "https://example.org/a.contours.pmtiles", 17_000_000L, "ef56")
         val json =
             ""","contours":{"file":"a.contours.pmtiles","url":"https://example.org/a.contours.pmtiles",""" +
-                """"bytes":15000000,"sha256":"ef56"}}"""
-        val c = MapCatalogue.parse(catalogue("a").replaceFirst(""""maxzoom":15}""", """"maxzoom":15""" + json))
-        assertEquals("a.pmtiles", c.regions.single().file)
+                """"bytes":17000000,"sha256":"ef56"}}"""
+        val c = MapCatalogue.parse(catalogue("a", "b").replaceFirst(""""maxzoom":15}""", """"maxzoom":15""" + json))
+        assertEquals(contours, c.regions[0].contours)
+        assertEquals(null, c.regions[1].contours)
+        val bad =
+            catalogue("a").replaceFirst(
+                """"maxzoom":15}""",
+                """"maxzoom":15""" + json.replace("\"file\":\"a.", "\"file\":\"../a."),
+            )
+        assertEquals(
+            null,
+            MapCatalogue
+                .parse(bad)
+                .regions
+                .single()
+                .contours,
+        )
+    }
+
+    @Test
+    fun F01_theSizeShownCountsEveryFileDownloadedWithTheMap() {
+        val file = {
+            name: String,
+            bytes: Long,
+            ->
+            """"$name":{"file":"a.$name","url":"u","bytes":$bytes,"sha256":"s"}"""
+        }
+        val extras = listOf(file("names", 4_000_000), file("relief", 30_000_000), file("contours", 17_000_000))
+        val c =
+            MapCatalogue.parse(
+                catalogue("a", "b").replaceFirst(""""maxzoom":15}""", """"maxzoom":15,${extras.joinToString(",")}}"""),
+            )
+        assertEquals(122_000_000L, c.regions[0].downloadBytes)
+        assertEquals(71_000_000L, c.regions[1].downloadBytes)
     }
 
     @Test

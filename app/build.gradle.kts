@@ -54,4 +54,5 @@ dependencies {
     implementation(libs.androidx.compose.foundation)
     implementation(libs.androidx.activity.compose)
     testImplementation(libs.kotlin.test.junit)
+    testImplementation(libs.org.json)
 }

@@ -19,6 +19,8 @@ object MapStyle {
         region: File?,
         relief: File? = null,
         regionVector: Boolean = true,
+        contours: File? = null,
+        contoursLayers: String? = null,
     ): String {
         val style = JSONObject(template)
         val templateLayers = style.getJSONArray("layers")
@@ -67,6 +69,18 @@ object MapStyle {
                             ),
                     )
                 }
+                if (contours != null &&
+                    contoursLayers != null &&
+                    name == "region" &&
+                    layer.getString("id") == SHADE_BELOW
+                ) {
+                    sources.put(
+                        "contours",
+                        JSONObject().put("type", "vector").put("url", "pmtiles://file://${contours.absolutePath}"),
+                    )
+                    val lines = JSONObject(contoursLayers).getJSONArray("layers")
+                    for (j in 0 until lines.length()) layers.put(lines.getJSONObject(j))
+                }
                 layers.put(
                     JSONObject(layer.toString())
                         .put("id", "$name-${layer.getString("id")}")
@@ -77,6 +91,6 @@ object MapStyle {
         return style.put("sources", sources).put("layers", layers).toString()
     }
 
-    // The template layer the hillshade goes under: ground colours below it, water and all lines above.
+    // The template layer the hillshade and the contours go under: ground colours below it, water and all lines above.
     private const val SHADE_BELOW = "water"
 }

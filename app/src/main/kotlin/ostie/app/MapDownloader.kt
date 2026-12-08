@@ -75,6 +75,11 @@ class MapDownloader(
             val fetched = fetch(entry.name, relief.file, relief.url, relief.sha256, onProgress)
             if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installRelief(fetched.file) }
         }
+        // The contour lines (D-31), same rule.
+        entry.contours?.let { contours ->
+            val fetched = fetch(entry.name, contours.file, contours.url, contours.sha256, onProgress)
+            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installContours(fetched.file) }
+        }
         return Result.INSTALLED
     }
 
