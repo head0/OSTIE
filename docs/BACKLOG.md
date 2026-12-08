@@ -25,3 +25,5 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 | The compact radio encoding needs a case for "taken back" (an update holding only `visibility: private`) | Group mode | Sharing rules, 08/12/2026 |
 | Session log: keep only the open piece in memory and the others on disk, if nine pieces (about 11 MB) are too much for the floor device | Needs the device | Session log, 08/12/2026 |
 | Hiding someone else's shared point on one's own phone only (a member can no longer delete it, D-41) | No sharing screen yet | Hugo's decision of 08/12/2026 |
+| **Before sessions can be received or imported:** the app's "delete point" must check `Session.mayDecide` first, or it crashes on someone else's point (D-41) | Not reachable until import or group mode | Delete rule, 08/12/2026 |
+| Session log: a deletion that has no effect (not by the creator) is still worded "deleted" | Only matters in a group | Delete rule, 08/12/2026 |
