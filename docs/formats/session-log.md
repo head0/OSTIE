@@ -8,9 +8,20 @@ The log is **not** the session. The session is its event journal ([session file]
 
 Code: `core/src/commonMain/kotlin/ostie/core/log/`.
 
-## File
+Still version 1: the cut into segments below (D-37) replaced the single capped text before anything shipped.
 
-UTF-8 text, lines ended by a line feed (`\n`), the last one included. The first line is the header; every other line is one entry.
+## Files
+
+The log is a series of **segments**, each a complete file that can be read without the others. A new segment starts every 8 hours (D-37): the log is small text, so earlier segments are simply kept next to the current one and opened from a list.
+
+A file is named after the UTC time of its first line, to the millisecond, so that files sort by name in the order of time:
+
+```
+session-log-20261208T100000000Z.txt
+session-log-20261208T180000000Z.txt
+```
+
+Each file is UTF-8 text, lines ended by a line feed (`\n`), the last one included. The first line is the header; every other line is one entry.
 
 ```
 # ostie-session-log 1
@@ -32,7 +43,7 @@ Fields are separated by one space. A line never holds a line feed and is never l
 
 Identifiers (author, object, channel, message type, field name) are written as one word: any space or control character in them is replaced by `_`, and an empty one is written `-`.
 
-Lines are in the order the device wrote them, so times grow down the file. The one exception is the `LOG rolled` line (below), always second in the file.
+Lines are in the order the device wrote them, so times grow down the file.
 
 ### `EDIT`: a change of the journal
 
@@ -84,32 +95,38 @@ One line per event of the journal, written when the device first sees the event.
 
 ### `LOG`: the log itself
 
-These lines tell the reader that lines are missing.
+These lines tell the reader that there is more than this file, or that lines are gone.
 
 ```
-<time> LOG rolled: <n> oldest lines dropped since <time>
+<time> LOG continued: the previous segment started <time>
+<time> LOG rolled: <n> lines dropped, written from <time> to <time>
 <time> LOG fresh start: <n> earlier lines handed over to be saved
 <time> LOG cleared: <n> lines removed
 ```
 
-- `rolled`: the user chose to keep rolling and the oldest lines were dropped to stay within the cap. There is one such line at most, always the second of the file, rewritten at each drop: `<n>` is the total dropped, the time of the line is the latest drop, `since` is the first one.
-- `fresh start`: the user chose to save the log and start again; the `<n>` earlier lines were handed over as text for saving. First entry of the new log.
-- `cleared`: the user emptied the log. First entry of the new log.
+- `continued`: first entry of every segment but the first of a log. The time given is the start of the segment before, which is also in that segment's file name.
+- `rolled`: the user chose to keep rolling and the oldest segments were dropped. The two times are the first and the last line dropped. Written in the segment that was open when they were dropped: normally right after its `continued` line.
+- `fresh start`: the user chose to save the log and start again; the `<n>` earlier lines, all segments together, were handed over for saving. First entry of the new log.
+- `cleared`: the user removed the whole log. First entry of the new log.
 
-`<n>` counts every line but the header.
+`<n>` counts every line but the headers.
 
-## Size cap
+## Segments and how many are kept
 
-The log has a cap in bytes (UTF-8 size of the whole text, header included). Default: 5 000 000 bytes. F-22 allows 5 MB for a full day; a simulated full day (24 h, one edit a minute, one position every ten seconds from each of four members: 36 001 lines) measures 3.6 MB, 100 bytes per line on average, so the default holds a day with room to spare.
+**When a segment ends.** A segment is closed, and a new one started, when a line is written 8 hours or more after the segment's first line. A segment is not closed by the clock alone: with nothing to log, nothing is written. As a safety net against abnormal traffic, a segment is also closed when the next line would take it past 5 000 000 bytes. A closed segment is never modified.
 
-The log never drops a line on its own:
+**Size.** A simulated full day (24 h, one edit a minute, one position every ten seconds from each of four members) makes 3 segments of 1.2 MB each: 3.6 MB for 36 003 lines, 100 bytes per line on average. F-22 allows 5 MB for a full day.
 
-1. **Warning.** When the size reaches 90 % of the cap, a warning is raised, once. It offers two choices.
-2. **While no choice is made**, the warning stays up and every new line is kept: the log goes past its cap rather than lose a line. It grows until the user answers (at the rate above, about 0.15 MB an hour).
-3. **Keep rolling.** From then on, when a new line does not fit, the oldest lines are dropped until it does, and the `LOG rolled` line counts them. The choice is remembered, with no further warning, until the log is cleared or started fresh.
-4. **Save and start fresh.** The whole text is handed over to be saved to a file, then the log restarts with a `LOG fresh start` line. The warning will come again when the new log fills up.
+**How many are kept.** 9 segments by default: three days of continuous use, about 11 MB at the rate above. The log never drops anything on its own:
 
-Clearing the log (a `LOG cleared` line) also forgets the choice.
+1. **Warning.** When a new segment makes more than 9, a warning is raised, once. It offers two choices.
+2. **While no choice is made**, the warning stays up and nothing is dropped: segments keep adding up, about 3.6 MB a day at the rate above, until the user answers.
+3. **Keep rolling.** The segments beyond the newest 9 are dropped, and from then on the oldest one is dropped each time a new one starts; a `LOG rolled` line says which period went. The choice is remembered, with no further warning, until the log is cleared or started fresh.
+4. **Save and start fresh.** Every segment is handed over to be saved outside the app, then the log restarts with one segment that begins with a `LOG fresh start` line. The warning will come again when there are too many segments again.
+
+Clearing the log removes every segment, starts a new one with a `LOG cleared` line, and forgets the choice.
+
+**Storing.** The core holds the segments in memory and gives for each its start time, end time, number of lines, size, file name and text. The app stores one file per segment, rewrites only the last one, and deletes the files of segments that are no longer in the list. After a restart it hands the stored texts back, with the rolling choice, and the log goes on in the last segment; the events already in the journal are not logged a second time.
 
 ## Example
 
@@ -129,6 +146,15 @@ Clearing the log (a `LOG cleared` line) also forgets the choice.
 ```
 
 Real identifiers are longer (`hugo` and `camp` stand for 36-character ones). This example is the expected text of the test `SessionLogFormatTest`.
+
+A later segment, after the user chose to keep rolling with one segment kept (same test):
+
+```
+# ostie-session-log 1
+2026-12-08T18:00:00.250Z LOG continued: the previous segment started 2026-12-08T10:00:00.000Z
+2026-12-08T18:00:00.250Z LOG rolled: 1 lines dropped, written from 2026-12-08T10:00:00.000Z to 2026-12-08T10:00:00.000Z
+2026-12-08T18:00:00.250Z RECEIVED wifi position 86 B by margaux
+```
 
 ## Rules
 

@@ -23,7 +23,7 @@ class SessionLogBudgetTest {
         val members = List(4) { AuthorId.new() }
         val me = members.first()
         val session = Session.create("Grünewald forest", me, HybridClock(me) { now })
-        val log = SessionLog(wallClock = { now }, onNearlyFull = { warnings++ })
+        val log = SessionLog(wallClock = { now }, onTooManySegments = { warnings++ })
         log.logNewEvents(session.log)
 
         var point: ObjectId? = null
@@ -58,20 +58,27 @@ class SessionLogBudgetTest {
 
             repeat(6) { tenSeconds ->
                 members.forEachIndexed { index, member ->
-                    now += 2_500
                     val direction = if (index == 0) PacketDirection.SENT else PacketDirection.RECEIVED
                     val channel = if (tenSeconds % 2 == 0) "wifi" else "meshtastic"
                     log.logPacket(PacketEntry(direction, channel, "position", 86, member))
+                    now += 2_500
                 }
             }
         }
 
-        val lines = log.lines().size
-        val bytes = log.sizeBytes
-        println("F-22 full day: $bytes bytes, $lines lines, ${bytes / lines} bytes per line")
-        assertEquals(1 + 24 * 60 + 24 * 60 * 6 * 4, lines)
-        assertEquals(log.text().encodeToByteArray().size, bytes)
+        val segments = log.segments()
+        val lines = segments.sumOf { it.lineCount }
+        val bytes = segments.sumOf { it.sizeBytes }
+        println(
+            "F-22 full day: $bytes bytes in ${segments.map {
+                it.sizeBytes
+            }}, $lines lines, ${bytes / lines} bytes per line",
+        )
+        // Three segments of eight hours (D-37); the second and third start with their "continued" line.
+        assertEquals(3, segments.size)
+        assertEquals(1 + 24 * 60 + 24 * 60 * 6 * 4 + 2, lines)
+        assertEquals(segments.sumOf { it.text().encodeToByteArray().size }, bytes)
         assertTrue(bytes < 5_000_000, "A full day takes $bytes bytes")
-        assertEquals(0, warnings, "A full day fits in the default cap without the warning")
+        assertEquals(0, warnings, "A full day stays far from the number of segments kept")
     }
 }
