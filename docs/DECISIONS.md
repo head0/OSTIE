@@ -255,3 +255,11 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Choice (Hugo):** the MGRS grid is drawn as soon as the app opens. One menu line hides it and shows it again; the choice is kept after a restart. It counts as one of the five settings of V0.1.
 **Why:** the grid is what makes a position sayable out loud (F-15), so it must be there without being asked for; but on a dense map, or when reading contours, one wants the map alone.
 **Rejected:** always shown, no way to hide it (unlike contours, the grid is not part of the terrain); hidden by default (a newcomer would never find it).
+
+### D-49 — Contours every 5 m in the close view; a stronger hillshade · accepted · 08/12/2026
+**Choice (Hugo, after seeing the contours on the Galaxy S7):**
+- The contours file gains a line every 5 m in its finest tiles (zoom 14, over-zoomed beyond) for the regions built from the Luxembourg LiDAR or IGN RGE ALTI. Zooms 11 to 13 do not change: every 50 m, then every 10 m. A region built from Copernicus stays at 10 m: a 30 m grid does not hold 5 m lines.
+- The hillshade is drawn stronger than today (`hillshade-exaggeration` 0.35). The value is tuned by Hugo on the phone.
+**Why:** in gentle relief, which is most of Luxembourg, lines every 10 m leave small slopes blank. At 5 m they are kept to the zoom where the screen can tell them apart; from zoom 13 down they would merge on a steep slope. The app needs no change for the lines: it already draws every line of the tile it shows.
+**Cost accepted:** a larger contours file. Luxembourg is 17 MB today; ADR 0002 aimed under 30 MB. The new size is measured and reported, and the map is tried again on the Galaxy S7.
+**Refines** D-31 and ADR 0002 (interval of 10 m). The contours file becomes version 2 (`formats/contours-file.md`, updated when the first such file is published).

@@ -22,14 +22,14 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 | Task | State | What was done | How it was verified |
 | --- | --- | --- | --- |
-| 1. Contours on the map | **Done** (#37) | The catalogue's `contours` file is downloaded with the region and stored as `<map>.contours`; drawn by default, no switch, just above the hillshade and under the water; the size shown in **Y · Maps** now counts every file of the region. Only Luxembourg has contours (the only region with an elevation source) | Catalogue and style tests (layer order, nothing without the file); *Publish maps* run by hand: release `maps-20261208-2001` has `luxembourg.contours.pmtiles` (17 MB), its checksum matches the catalogue, its header says vector tiles, zooms 11 to 14 |
+| 1. Contours on the map | **Done** (#37) | The catalogue's `contours` file is downloaded with the region and stored as `<map>.contours`; drawn by default, no switch, just above the hillshade and under the water; the size shown in **Y · Maps** now counts every file of the region. Only Luxembourg has contours (the only region with an elevation source) | Catalogue and style tests (layer order, nothing without the file); *Publish maps* run by hand: release `maps-20261208-2001` has `luxembourg.contours.pmtiles` (17 MB), its checksum matches the catalogue, its header says vector tiles, zooms 11 to 14. **Seen by Hugo on a Galaxy S7 on 08/12/2026:** the lines are clean and the map runs well |
 
 ## Not verified
 
 - The iOS build of the core (CI runs it on demand only).
-- Anything on a real phone: the Galaxy S7 budgets, the navigation arrow against a compass, the memory taken by nine log pieces (about 11 MB at the busiest).
+- On a real phone only the contours were looked at (Galaxy S7, 08/12/2026). Not measured: the Galaxy S7 budgets, the navigation arrow against a compass, the memory taken by nine log pieces (about 11 MB at the busiest).
 - BD TOPO beyond one département; no BD TOPO region is published.
-- The contours drawn on a real phone: the CI APK of #37 was not opened on a device. A Luxembourg map already on the phone gets its contours only when downloaded again.
+- Contours every 5 m (D-49): the size of the file and how the Galaxy S7 draws it.
 - RGE ALTI on a whole French region, and on sharp crests (the 5 m grid read up to 7 m low on two limestone crests).
 - The protocol on iOS (CryptoKit): only Python and Tink agree so far. An independent review is still required before the first group release (D-20).
 
@@ -47,7 +47,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 ## Open questions for Hugo
 
-- The floor device: D-18 names the Galaxy S7, which is to be replaced (`NEXT.md`). Not chosen on 08/12/2026 (D-46): the phase-2 blocks are tested on the phone Hugo has, and the budgets of D-18 stay unmeasured.
+- The floor device: D-18 names the Galaxy S7, which is to be replaced (`NEXT.md`). Not chosen on 08/12/2026 (D-46): the phase-2 blocks are tested on Hugo's Galaxy S7, and the budgets of D-18 stay unmeasured.
 
 Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reach everything (D-44); no "area around me" at first launch (D-45); order of phase 2 and a real phone after every block (D-46); export split into giving and backup (D-47).
 
@@ -55,8 +55,8 @@ Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reac
 
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
-1. Hugo's phone check of the contours APK (#37).
-2. `OSTIE-Maps`, block M1: the release clean-up of *Publish maps* (see *Not verified*).
+1. `OSTIE-Maps`, block M1: the release clean-up of *Publish maps* (see *Not verified*).
+2. `OSTIE-Maps`, block M2: contours every 5 m in the close view (D-49), then a run of *Publish maps*.
 3. Block 1: MGRS grid lines on the map (F-15), and a menu that lists every action (D-44).
 
 Contours for the French regions wait for RGE ALTI to be tried on a whole region (see *Not verified*); Hugo chose on 08/12/2026 to keep Luxembourg alone for now.
