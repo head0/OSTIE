@@ -1,0 +1,491 @@
+{
+  "format": "ostie-protocol-vectors",
+  "protocol_version": 1,
+  "made_by": "tools/protocol/make_vectors.py",
+  "invitation": {
+    "fields": {
+      "version": 1,
+      "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "name": "Team Alpha"
+    },
+    "protobuf": "08011220000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f1a0a5465616d20416c706861"
+  },
+  "keys": {
+    "secret": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+    "hkdf_salt": "",
+    "message_key": {
+      "label": "OSTIE v1 message key",
+      "size": 32,
+      "value": "d87a2ec29569d2c470f66dfaea10f3ef5fe9d6c81dca4cffb23b4a8c186b40b7"
+    },
+    "export_key": {
+      "label": "OSTIE v1 export key",
+      "size": 32,
+      "value": "47f9a69a0d7d3b9471e48f32ad888e6786f1ce1b99408690033a8c92d6009f41"
+    },
+    "group_tag": {
+      "label": "OSTIE v1 group tag",
+      "size": 16,
+      "value": "931dc0193d0dbe402977b4fd1fb01882"
+    }
+  },
+  "devices": {
+    "alice": {
+      "seed": "202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f",
+      "public_key": "29acbae141bccaf0b22e1a94d34d0bc7361e526d0bfe12c89794bc9322966dd7",
+      "key_id": "24f6ed6acbfe1009",
+      "in_group": true
+    },
+    "bob": {
+      "seed": "404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "public_key": "2543b92ff1095511476adc8369db6ddc933665a11978dda1404ee1066ca9559d",
+      "key_id": "03396219237f75a6",
+      "in_group": true
+    },
+    "mallory": {
+      "seed": "606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f",
+      "public_key": "174553b456dddfc6908ecab1c101fe6ab21e2baa0617795b7d43a63482993fd5",
+      "key_id": "68894d58f18f2c34",
+      "in_group": false
+    }
+  },
+  "messages": [
+    {
+      "name": "position",
+      "author": "alice",
+      "lora": true,
+      "fields": {
+        "position": {
+          "lat_e7": 496116000,
+          "lon_e7": 61319000,
+          "time_s": 1796724000,
+          "altitude_m": 2500,
+          "heading_deg": 359,
+          "accuracy_m": 12
+        }
+      },
+      "protobuf": "0a170d2021921d1558a7a7031d20d5176b20882728e702300c",
+      "header": "0101",
+      "nonce": "ce416c4ca86cb9ef0042f192",
+      "signed": "010124f6ed6acbfe10090a170d2021921d1558a7a7031d20d5176b20882728e702300c",
+      "signature": "09a8a48de917c0d90090e862cd86405505b9104f90cf4f38de2f1cfd2b95926d580ea4e9f584249742d176f481a320aba976bf1155dafd175484d6b5c66f970a",
+      "body": "24f6ed6acbfe10090a170d2021921d1558a7a7031d20d5176b20882728e702300c09a8a48de917c0d90090e862cd86405505b9104f90cf4f38de2f1cfd2b95926d580ea4e9f584249742d176f481a320aba976bf1155dafd175484d6b5c66f970a",
+      "envelope": "0101ce416c4ca86cb9ef0042f192aa044ebc5772cb9d6ad2b0efcf8e396d717077eb2c7b03262a3ebbe10cac14d100e605fac33733ffa8df054180b8d532d9c47fe16b241776984437580613750074e3d8ee8e0bfdcfe1c9a887e8de1c0b15a59597652aa599ac950dbf9dc35f9592d034a5320beabe02ddd1d63fdc099e27",
+      "protobuf_size": 25,
+      "envelope_size": 127
+    },
+    {
+      "name": "position_minimal",
+      "author": "bob",
+      "lora": true,
+      "fields": {
+        "position": {
+          "lat_e7": -338568000,
+          "lon_e7": 1512153000,
+          "time_s": 1796724010
+        }
+      },
+      "protobuf": "0a0f0dc0dcd1eb15a89f215a1d2ad5176b",
+      "header": "0101",
+      "nonce": "a7eb80c373e7f69d669c312a",
+      "signed": "010103396219237f75a60a0f0dc0dcd1eb15a89f215a1d2ad5176b",
+      "signature": "4b453a305f663e67da6e2331d0637b2b9fd2631b2ed1ecfbbe386f607958e87615228d7e61c2e287cfd3adcb06275b1f08151da5750b14ed95ae0a3d00800a06",
+      "body": "03396219237f75a60a0f0dc0dcd1eb15a89f215a1d2ad5176b4b453a305f663e67da6e2331d0637b2b9fd2631b2ed1ecfbbe386f607958e87615228d7e61c2e287cfd3adcb06275b1f08151da5750b14ed95ae0a3d00800a06",
+      "envelope": "0101a7eb80c373e7f69d669c312a9c9831fb00e354a469dad2c5f650ac1cb5147f30874a200b37bd7680b38fad20b1d95dc2fb98f0b12fac9969632d4c88420a4fa90523f4d1393bf96178c2b94b71b7db9322ea0277d27dd8600e102e97e5e9568aea51be502e3ffb7bef89a0e16fa5d7775472def243",
+      "protobuf_size": 17,
+      "envelope_size": 119
+    },
+    {
+      "name": "point_create",
+      "author": "alice",
+      "lora": true,
+      "fields": {
+        "point": {
+          "event_id": "3b241101e2bb42558caf4136c566a962",
+          "object_id": "9a7b330aa7364f2a8f0e4c2f5d3b7e61",
+          "stamp_ms": 1796724001500,
+          "lat_e7": 496116000,
+          "lon_e7": 61319000,
+          "symbol": "WATER",
+          "name": "Spring"
+        }
+      },
+      "protobuf": "123f0a103b241101e2bb42558caf4136c566a96212109a7b330aa7364f2a8f0e4c2f5d3b7e6118dc95e2a8a534352021921d3d58a7a70340065206537072696e67",
+      "header": "0101",
+      "nonce": "0dec70ae6b7f50bb3f2e6f4c",
+      "signed": "010124f6ed6acbfe1009123f0a103b241101e2bb42558caf4136c566a96212109a7b330aa7364f2a8f0e4c2f5d3b7e6118dc95e2a8a534352021921d3d58a7a70340065206537072696e67",
+      "signature": "c14f5f5bc81aadb07cff699a902df653cc770f2d81a6b37e7075eea88b3b2c4d237295f8929604169a29036e367c877dc5ef9969b9ec2b284b099cced9324208",
+      "body": "24f6ed6acbfe1009123f0a103b241101e2bb42558caf4136c566a96212109a7b330aa7364f2a8f0e4c2f5d3b7e6118dc95e2a8a534352021921d3d58a7a70340065206537072696e67c14f5f5bc81aadb07cff699a902df653cc770f2d81a6b37e7075eea88b3b2c4d237295f8929604169a29036e367c877dc5ef9969b9ec2b284b099cced9324208",
+      "envelope": "01010dec70ae6b7f50bb3f2e6f4ce2f55ebc87ffc5dfa44c69b0995e39244cfa7176053fd59c864846f880bd32bf8458d3dcf6b64509e67c6e5702b5156ad4ffaa801e19aa098418cd13b1567cf5da36a64d0ad7db01efa1d7b6500d40655a7190983dbcbeb6f76d6b035014e468caecf697e8070d9cb9ea37bf3b342e1c80ca23df1bcb9e23b2138f2ffd7fbf4cbdbb4ceb3d9a9c1c5f68cd591e796c343da05226ec92ad3d60",
+      "protobuf_size": 65,
+      "envelope_size": 167
+    },
+    {
+      "name": "point_update",
+      "author": "bob",
+      "lora": true,
+      "fields": {
+        "point": {
+          "event_id": "c7a1d6f20b1e4a579a3c5e2f8d4b6a90",
+          "object_id": "9a7b330aa7364f2a8f0e4c2f5d3b7e61",
+          "stamp_ms": 1796724060000,
+          "stamp_counter": 1,
+          "op": "UPDATE",
+          "symbol": "NATO_FRIEND_MEDICAL",
+          "name": "Aid post"
+        }
+      },
+      "protobuf": "123b0a10c7a1d6f20b1e4a579a3c5e2f8d4b6a9012109a7b330aa7364f2a8f0e4c2f5d3b7e6118e0dee5a8a534200128014013520841696420706f7374",
+      "header": "0101",
+      "nonce": "8af8b6293441e1e8695ed46d",
+      "signed": "010103396219237f75a6123b0a10c7a1d6f20b1e4a579a3c5e2f8d4b6a9012109a7b330aa7364f2a8f0e4c2f5d3b7e6118e0dee5a8a534200128014013520841696420706f7374",
+      "signature": "7dca7c775be334ff6b2db5b4442561367754c1d994bc6a2ed3825ed86585719f054ca6e0b7fa1faed6dbf81e9d4f0a0d46eb3763eb534dd84dd3bc5796473b03",
+      "body": "03396219237f75a6123b0a10c7a1d6f20b1e4a579a3c5e2f8d4b6a9012109a7b330aa7364f2a8f0e4c2f5d3b7e6118e0dee5a8a534200128014013520841696420706f73747dca7c775be334ff6b2db5b4442561367754c1d994bc6a2ed3825ed86585719f054ca6e0b7fa1faed6dbf81e9d4f0a0d46eb3763eb534dd84dd3bc5796473b03",
+      "envelope": "01018af8b6293441e1e8695ed46d6ce658a5a65f976e9d513b9d4531b6b1958cb98cd908450c0bef58566bf2f1cd7788afc006a7b8148676c5ae6bee28f82eae53d2412afe5ee7a871b4a6d1de67fdb0866f02e45c5a50a77c64eabdebb74997763ca9068de92729bff3a9ace8a3909817d2cecc8df56cedf1384e9db14f2835059a24645a904bfcef64f4c610e068fada9166b250739ffbe54efb0173e8a72eb62596",
+      "protobuf_size": 61,
+      "envelope_size": 163
+    },
+    {
+      "name": "text",
+      "author": "bob",
+      "lora": true,
+      "fields": {
+        "text": {
+          "event_id": "5f0c2a7e8d3b4c19b6a41e9d7f3a2c58",
+          "stamp_ms": 1796724090000,
+          "text": "At the bridge in 10 min"
+        }
+      },
+      "protobuf": "1a320a105f0c2a7e8d3b4c19b6a41e9d7f3a2c581090c9e7a8a53422174174207468652062726964676520696e203130206d696e",
+      "header": "0101",
+      "nonce": "f8f957570f3fc529d103dc0d",
+      "signed": "010103396219237f75a61a320a105f0c2a7e8d3b4c19b6a41e9d7f3a2c581090c9e7a8a53422174174207468652062726964676520696e203130206d696e",
+      "signature": "6832f8ed6f2b4c2a2727e553a240f69ae7cea39e51c322b502635a406404a89c901b7c99d2d11fb600daa83b4a2471275020e467d9d3bfc9ccf11e747ca1220f",
+      "body": "03396219237f75a61a320a105f0c2a7e8d3b4c19b6a41e9d7f3a2c581090c9e7a8a53422174174207468652062726964676520696e203130206d696e6832f8ed6f2b4c2a2727e553a240f69ae7cea39e51c322b502635a406404a89c901b7c99d2d11fb600daa83b4a2471275020e467d9d3bfc9ccf11e747ca1220f",
+      "envelope": "0101f8f957570f3fc529d103dc0d6a3c228942363d027390d86e97dbeda1fde8b0ee3f4f9202751a85ea582809bdd7a7269eb9d10c6e5f9141b7def8e5d3261088bc220dfa2476ab5c94f5e46715dc4a0e14a4e5ff1e27d75d1033ee29f1fdc8432efd4eba511991460ee11164d1ef64d0085339c50bbfeb9325a502104c9ada60a6498286904853fd69703d0ebaa32bd6f21b6000a34334f9e8",
+      "protobuf_size": 52,
+      "envelope_size": 154
+    },
+    {
+      "name": "alert_sos",
+      "author": "alice",
+      "lora": true,
+      "fields": {
+        "alert": {
+          "event_id": "e4b8c2d61f3a4e7b8c9d0a1b2c3d4e5f",
+          "stamp_ms": 1796724120000,
+          "lat_e7": 496116000,
+          "lon_e7": 61319000
+        }
+      },
+      "protobuf": "22230a10e4b8c2d61f3a4e7b8c9d0a1b2c3d4e5f10c0b3e9a8a5342d2021921d3558a7a703",
+      "header": "0101",
+      "nonce": "27d0c53d91b2cbd316b70ad5",
+      "signed": "010124f6ed6acbfe100922230a10e4b8c2d61f3a4e7b8c9d0a1b2c3d4e5f10c0b3e9a8a5342d2021921d3558a7a703",
+      "signature": "9cffaf9857e13049297e40dcadc8bd83722aafa036f4e25c9ba43ae5d2cf9b28862c772bf13ef3ea3148151d99fa34d473c21113729c8c7e20357a44205af00e",
+      "body": "24f6ed6acbfe100922230a10e4b8c2d61f3a4e7b8c9d0a1b2c3d4e5f10c0b3e9a8a5342d2021921d3558a7a7039cffaf9857e13049297e40dcadc8bd83722aafa036f4e25c9ba43ae5d2cf9b28862c772bf13ef3ea3148151d99fa34d473c21113729c8c7e20357a44205af00e",
+      "envelope": "010127d0c53d91b2cbd316b70ad56effa78ed8ba514cca6ed96e10d374274d5d543debb96a82681c42d7299c6c6764d3ec16171b42c34e434206c4c3190b774d8d7f105a3d159e0daa6116ccc5426c17ff60a18cd6e983121b1689c75f7f1a57caa3500befed4a9ec4011b94a32831eb12d19fbde2a39f8bd8dea6caf90cdd011f46628daab9de204a88ca",
+      "protobuf_size": 37,
+      "envelope_size": 139
+    },
+    {
+      "name": "alert_cancel",
+      "author": "alice",
+      "lora": true,
+      "fields": {
+        "alert": {
+          "event_id": "0d9e8f7a6b5c4d3ea2f1b0c9d8e7f6a5",
+          "stamp_ms": 1796724300000,
+          "kind": "CANCEL"
+        }
+      },
+      "protobuf": "221b0a100d9e8f7a6b5c4d3ea2f1b0c9d8e7f6a510e0b1f4a8a5342001",
+      "header": "0101",
+      "nonce": "a750a75fa5854e903907f2b1",
+      "signed": "010124f6ed6acbfe1009221b0a100d9e8f7a6b5c4d3ea2f1b0c9d8e7f6a510e0b1f4a8a5342001",
+      "signature": "58576c5bbd5d82e1500db13314d405dd6456f2828d97952c8b71951b3fa84520af8198ac04d09e166f872c3d94e77627d63cda2faf0cfdfcdf07df4aac093e02",
+      "body": "24f6ed6acbfe1009221b0a100d9e8f7a6b5c4d3ea2f1b0c9d8e7f6a510e0b1f4a8a534200158576c5bbd5d82e1500db13314d405dd6456f2828d97952c8b71951b3fa84520af8198ac04d09e166f872c3d94e77627d63cda2faf0cfdfcdf07df4aac093e02",
+      "envelope": "0101a750a75fa5854e903907f2b166bc5d0a9198b71ac409ad3fa95a6c180b315fc7e63f669e1eff89e50ccdefdd6df4357b159e2e9890ce17dfb6d56c9670429eff70d3284ff24d00a135ad2d58d7ba0c084411cc695ed8509385db7ba38462821e8d1ca8760af986b80d675e64611f66002ca71f942027165284edb9dff96e29a4aa",
+      "protobuf_size": 29,
+      "envelope_size": 131
+    },
+    {
+      "name": "event_delete",
+      "author": "alice",
+      "lora": true,
+      "fields": {
+        "event": {
+          "id": "a1b2c3d4e5f64a7b8c9d0e1f2a3b4c5d",
+          "stamp_ms": 1796724600000,
+          "type": "object.delete",
+          "object_id": "9a7b330aa7364f2a8f0e4c2f5d3b7e61"
+        }
+      },
+      "protobuf": "2a3a0a10a1b2c3d4e5f64a7b8c9d0e1f2a3b4c5d10c0d986a9a5342a0d6f626a6563742e64656c65746532109a7b330aa7364f2a8f0e4c2f5d3b7e61",
+      "header": "0101",
+      "nonce": "7dccf145657c7ffe2997ff43",
+      "signed": "010124f6ed6acbfe10092a3a0a10a1b2c3d4e5f64a7b8c9d0e1f2a3b4c5d10c0d986a9a5342a0d6f626a6563742e64656c65746532109a7b330aa7364f2a8f0e4c2f5d3b7e61",
+      "signature": "10d5feadea899db8cd0c144a72b827ae98b612942146e12e3aa28cce798175bc29bcaa797b472b994499a800d0f873e02b8a59dfee88c20a5b172489c364d703",
+      "body": "24f6ed6acbfe10092a3a0a10a1b2c3d4e5f64a7b8c9d0e1f2a3b4c5d10c0d986a9a5342a0d6f626a6563742e64656c65746532109a7b330aa7364f2a8f0e4c2f5d3b7e6110d5feadea899db8cd0c144a72b827ae98b612942146e12e3aa28cce798175bc29bcaa797b472b994499a800d0f873e02b8a59dfee88c20a5b172489c364d703",
+      "envelope": "01017dccf145657c7ffe2997ff430ca60bff02fdf9852371092fd97f43bf3d657ec4ed7ab7e8a65b3133a6b6512d6cc2a57eae03c2427e6be156a3cb251df8112386c4898eb124787016164e06f58d059a34d477626ba2936b380c7d5b7f0ae643e900d6e0d827c62bac99643811b92ee930783e65011f9a4a21531e9cb83fdecf53a1b31652402d63ff244c091afe0c143b272b0cf3a9f53544dc56d688c0f5ec39",
+      "protobuf_size": 60,
+      "envelope_size": 162
+    },
+    {
+      "name": "event_note",
+      "author": "alice",
+      "lora": false,
+      "fields": {
+        "event": {
+          "id": "f6e5d4c3b2a14f0e9d8c7b6a5f4e3d2c",
+          "stamp_ms": 1796724900000,
+          "stamp_counter": 2,
+          "author": "03396219237f75a6",
+          "type": "object.create",
+          "object_id": "2c3d4e5f6a7b4c8d9e0f1a2b3c4d5e6f",
+          "fields": {
+            "kind": "note",
+            "lat": "49.6116",
+            "lon": "6.1319",
+            "note": "Ford passable on foot, not by car. Water knee-deep on 08/12.",
+            "visibility": "shared"
+          }
+        }
+      },
+      "protobuf": "2acf010a10f6e5d4c3b2a14f0e9d8c7b6a5f4e3d2c10a08199a9a5341802220803396219237f75a62a0d6f626a6563742e63726561746532102c3d4e5f6a7b4c8d9e0f1a2b3c4d5e6f3a0c0a046b696e6412046e6f74653a0e0a036c6174120734392e363131363a0d0a036c6f6e1206362e313331393a440a046e6f7465123c466f7264207061737361626c65206f6e20666f6f742c206e6f74206279206361722e205761746572206b6e65652d64656570206f6e2030382f31322e3a140a0a7669736962696c6974791206736861726564",
+      "header": "0101",
+      "nonce": "7e0187616f91018eca8c6da2",
+      "signed": "010124f6ed6acbfe10092acf010a10f6e5d4c3b2a14f0e9d8c7b6a5f4e3d2c10a08199a9a5341802220803396219237f75a62a0d6f626a6563742e63726561746532102c3d4e5f6a7b4c8d9e0f1a2b3c4d5e6f3a0c0a046b696e6412046e6f74653a0e0a036c6174120734392e363131363a0d0a036c6f6e1206362e313331393a440a046e6f7465123c466f7264207061737361626c65206f6e20666f6f742c206e6f74206279206361722e205761746572206b6e65652d64656570206f6e2030382f31322e3a140a0a7669736962696c6974791206736861726564",
+      "signature": "277ea9fc431b598d89ace5e84f280c89a1fa05e282e2ff09c4f31b208c9f48a3b6b81495a2f50abb9c70a806f9b8bc8c8703d8e28bc6c42cc6786cc99b030a06",
+      "body": "24f6ed6acbfe10092acf010a10f6e5d4c3b2a14f0e9d8c7b6a5f4e3d2c10a08199a9a5341802220803396219237f75a62a0d6f626a6563742e63726561746532102c3d4e5f6a7b4c8d9e0f1a2b3c4d5e6f3a0c0a046b696e6412046e6f74653a0e0a036c6174120734392e363131363a0d0a036c6f6e1206362e313331393a440a046e6f7465123c466f7264207061737361626c65206f6e20666f6f742c206e6f74206279206361722e205761746572206b6e65652d64656570206f6e2030382f31322e3a140a0a7669736962696c6974791206736861726564277ea9fc431b598d89ace5e84f280c89a1fa05e282e2ff09c4f31b208c9f48a3b6b81495a2f50abb9c70a806f9b8bc8c8703d8e28bc6c42cc6786cc99b030a06",
+      "envelope": "01017e0187616f91018eca8c6da2a2da7c0acc02cfd6fe8427ce73febf59766ecabdbea9018d15df94594451d0113e58ee5a3ba23999ac91e12b438ea21a804e0de1ace4d7685e76e7965bfceaf0c604fe7259877d70a80f0846281f8d7b3475a65a484639b154b396b9bfa8b4dea1524ced68e33c51b93e4a32551631adf7c820d21c1074699520fb0bc356415f5fd59d224e100252321ae65f613e58ad1c8c8c66938ad3b221e840238714186b212c33bd0d4a1c017c759f1b924db786058093095bc1e8e39947b4d9c41eadcc6339ae4efe4bcbc6b476b9be6fc833f5e4a4c1183ded3b14e342f4cc33d33a07ed152b2634708c2d605f78eba5dc17aae8f330699934898e4a459735eb908a9bd00969eb3d37b861f08792b270799e75a7b1123047eb236678611790cf322e0614ef6875b14b0c22782e",
+      "protobuf_size": 210,
+      "envelope_size": 312
+    }
+  ],
+  "clear": [
+    {
+      "name": "clear_position",
+      "author": "alice",
+      "protobuf": "0a170d2021921d1558a7a7031d20d5176b20882728e702300c",
+      "header": "0102",
+      "signed": "010224f6ed6acbfe10090a170d2021921d1558a7a7031d20d5176b20882728e702300c",
+      "signature": "f7dc083bf837eddfc2834ddebaadbb8a33276f1bafcf955def6996daef3c26e673af7dd35ddcc19fdec44f1bd2e3b126be5b010299fe56f43bb02d1be18ec001",
+      "envelope": "010224f6ed6acbfe10090a170d2021921d1558a7a7031d20d5176b20882728e702300cf7dc083bf837eddfc2834ddebaadbb8a33276f1bafcf955def6996daef3c26e673af7dd35ddcc19fdec44f1bd2e3b126be5b010299fe56f43bb02d1be18ec001",
+      "envelope_size": 99
+    },
+    {
+      "name": "clear_text",
+      "author": "bob",
+      "protobuf": "1a320a105f0c2a7e8d3b4c19b6a41e9d7f3a2c581090c9e7a8a53422174174207468652062726964676520696e203130206d696e",
+      "header": "0102",
+      "signed": "010203396219237f75a61a320a105f0c2a7e8d3b4c19b6a41e9d7f3a2c581090c9e7a8a53422174174207468652062726964676520696e203130206d696e",
+      "signature": "3098e2f239757eb6b529ed60704549821560b92d14be898c934e08fbdaa40e8f53e7b0c5cd8e4710cdcddbd09a94ada24e8170dfac824fde9c01b781c0394f02",
+      "envelope": "010203396219237f75a61a320a105f0c2a7e8d3b4c19b6a41e9d7f3a2c581090c9e7a8a53422174174207468652062726964676520696e203130206d696e3098e2f239757eb6b529ed60704549821560b92d14be898c934e08fbdaa40e8f53e7b0c5cd8e4710cdcddbd09a94ada24e8170dfac824fde9c01b781c0394f02",
+      "envelope_size": 126
+    }
+  ],
+  "negative": [
+    {
+      "name": "nonce_bit_flipped",
+      "expect": "aead",
+      "note": "One bit changed in the nonce.",
+      "envelope": "0101cf416c4ca86cb9ef0042f192aa044ebc5772cb9d6ad2b0efcf8e396d717077eb2c7b03262a3ebbe10cac14d100e605fac33733ffa8df054180b8d532d9c47fe16b241776984437580613750074e3d8ee8e0bfdcfe1c9a887e8de1c0b15a59597652aa599ac950dbf9dc35f9592d034a5320beabe02ddd1d63fdc099e27"
+    },
+    {
+      "name": "ciphertext_bit_flipped",
+      "expect": "aead",
+      "note": "One bit changed in the ciphertext.",
+      "envelope": "0101ce416c4ca86cb9ef0042f192aa044ebc5773cb9d6ad2b0efcf8e396d717077eb2c7b03262a3ebbe10cac14d100e605fac33733ffa8df054180b8d532d9c47fe16b241776984437580613750074e3d8ee8e0bfdcfe1c9a887e8de1c0b15a59597652aa599ac950dbf9dc35f9592d034a5320beabe02ddd1d63fdc099e27"
+    },
+    {
+      "name": "tag_bit_flipped",
+      "expect": "aead",
+      "note": "One bit changed in the tag.",
+      "envelope": "0101ce416c4ca86cb9ef0042f192aa044ebc5772cb9d6ad2b0efcf8e396d717077eb2c7b03262a3ebbe10cac14d100e605fac33733ffa8df054180b8d532d9c47fe16b241776984437580613750074e3d8ee8e0bfdcfe1c9a887e8de1c0b15a59597652aa599ac950dbf9dc35f9592d034a5320beabe02ddd1d63fdc099ea7"
+    },
+    {
+      "name": "wrong_key",
+      "expect": "aead",
+      "note": "Sealed with another group's message key.",
+      "envelope": "0101853b58fe5eba18c5d297bb940dc5f5a05d57454706d76bbc3f871df03b21771797ddab53b3de1aff6ca1b2752625483f8dda0984cc1a04d087a016976b11e3fddb4de3f75502116317a6bad3fdd8f3d44ec54d5ae86e617dc129edff3d7b7aee09259f2cdc87b78b0d42df3ccb30eeffdc1d6a9fa9c86aa59af42e0e4d"
+    },
+    {
+      "name": "wrong_aad",
+      "expect": "aead",
+      "note": "Signed and sealed under the header 01 03, then sent with the header 01 01.",
+      "envelope": "010131e19787f920f6fb937fd8f70be913990c03aec1a1bc9c0197c149a5a5384e45b062fc6a3761bde329ba80a4feb894364bf7d0ac517941a84e94843e66dab21d6787b1fc9638f7d16e86307f96b09949e151b3695a9a97a7a5f7ef21c903133a6be27b57b646a834fe31567b7c361586f89cd8ace08f78d27610c4f718"
+    },
+    {
+      "name": "truncated",
+      "expect": "aead",
+      "note": "The last byte is missing.",
+      "envelope": "0101ce416c4ca86cb9ef0042f192aa044ebc5772cb9d6ad2b0efcf8e396d717077eb2c7b03262a3ebbe10cac14d100e605fac33733ffa8df054180b8d532d9c47fe16b241776984437580613750074e3d8ee8e0bfdcfe1c9a887e8de1c0b15a59597652aa599ac950dbf9dc35f9592d034a5320beabe02ddd1d63fdc099e"
+    },
+    {
+      "name": "too_short",
+      "expect": "length",
+      "note": "Shorter than the smallest possible sealed envelope.",
+      "envelope": "0101ce416c4ca86cb9ef0042f192aa044ebc5772cb9d6ad2b0efcf8e396d717077eb2c7b03262a3ebbe10cac14d100e605fac33733ffa8df054180b8d532d9c47fe16b241776984437580613750074e3d8ee8e0bfdcfe1c9a887e8de1c0b15a59597652aa5"
+    },
+    {
+      "name": "empty",
+      "expect": "length",
+      "note": "No bytes at all.",
+      "envelope": ""
+    },
+    {
+      "name": "unknown_version",
+      "expect": "version",
+      "note": "Version byte 02: ignored without trying to open.",
+      "envelope": "0201ce416c4ca86cb9ef0042f192aa044ebc5772cb9d6ad2b0efcf8e396d717077eb2c7b03262a3ebbe10cac14d100e605fac33733ffa8df054180b8d532d9c47fe16b241776984437580613750074e3d8ee8e0bfdcfe1c9a887e8de1c0b15a59597652aa599ac950dbf9dc35f9592d034a5320beabe02ddd1d63fdc099e27"
+    },
+    {
+      "name": "unknown_class",
+      "expect": "class",
+      "note": "Class byte 7f: ignored without trying to open.",
+      "envelope": "017fce416c4ca86cb9ef0042f192aa044ebc5772cb9d6ad2b0efcf8e396d717077eb2c7b03262a3ebbe10cac14d100e605fac33733ffa8df054180b8d532d9c47fe16b241776984437580613750074e3d8ee8e0bfdcfe1c9a887e8de1c0b15a59597652aa599ac950dbf9dc35f9592d034a5320beabe02ddd1d63fdc099e27"
+    },
+    {
+      "name": "wrong_signature",
+      "expect": "signature",
+      "note": "A valid envelope (the group key opens it) whose inner signature has one bit changed.",
+      "envelope": "0101667c0eab654ad82fbe8a6d8dc91780c0975dd35a9c16969a4db40ae4e166ed4ac4c4505ca5ce258df15569c00308d5242d228d47798b1f6b82f5bc8187cb9e0e6d2e1d2de00f2d7dc54f4b58a92e989d2ccb1bedc4050fdba8fbdc1164af44943ed43cc006f36483f59b7a0c6fb472c7617c8e003d9e02d5aff9d67cd3"
+    },
+    {
+      "name": "message_altered_before_sealing",
+      "expect": "signature",
+      "note": "A member changed one bit of Alice's message and sealed it again with the group key.",
+      "envelope": "010111dc771f7d986cb1dc66b5a4bb7bcb31a822b2d5deab4559f6731d3891c19f61dddcce5a1d4884402e8ece7657789335b68f4f9a8176e8899f9d831f1cb5d0a5ccbbd76298eef7c263324f4ad7b2d545a49df8bb43982e72013b0e292841701ae6856862c06421c483b2c82118abf02612afd1a9cabc4c76eae5d90d1b"
+    },
+    {
+      "name": "author_not_in_group",
+      "expect": "unknown_author",
+      "note": "Sealed with the group key and correctly signed, by a device key that is not on the roster.",
+      "envelope": "01014f7ed5d96dd02f20d78ad4f8b16532420c13a29239aef38493824da3b2a41430eb05e7262015b432bca1694b7f049998fb5bea7a3828d991f6068ad74fca7671b1092c46682f91f7e177b3c9781484cd71d182824f25ab281c53e950656ad53ac94b0cb153091f1e506c3f14162a829e0fc273bab106b5ba8180eeca86"
+    },
+    {
+      "name": "author_id_forged",
+      "expect": "signature",
+      "note": "Signed by Mallory's key but carrying Alice's key id.",
+      "envelope": "0101fc7a1680e8747f697a7515daf32b8ac0957491ff94fae05c9d32e86a31be429cf92514eedbbd722147abdd60d1ee141d3e13ea9953e47bdc553de805decc7b36c6a47ff1aedf5b3e77d1f33e62c7663b3384281b619bcd705934e18638404309f0baa01fcc4ff183c7e9762e3c65c3c221e9be56206e139af4e54d7815"
+    },
+    {
+      "name": "clear_message_altered",
+      "expect": "signature",
+      "note": "Clear mode, one bit changed.",
+      "envelope": "010224f6ed6acbfe10090a170d2121921d1558a7a7031d20d5176b20882728e702300cf7dc083bf837eddfc2834ddebaadbb8a33276f1bafcf955def6996daef3c26e673af7dd35ddcc19fdec44f1bd2e3b126be5b010299fe56f43bb02d1be18ec001"
+    },
+    {
+      "name": "clear_author_not_in_group",
+      "expect": "unknown_author",
+      "note": "Clear mode, correctly signed by a device key that is not on the roster.",
+      "envelope": "010268894d58f18f2c340a170d2021921d1558a7a7031d20d5176b20882728e702300c4c56b767ae262cc39248023efa35ed9dc6a733e6e19e22c31b6862f3eaf1396aea558bb0a29c77058178ddbd6a0e32c8080b255137856439700ea9fca634930d"
+    },
+    {
+      "name": "sealed_body_sent_in_clear",
+      "expect": "signature",
+      "note": "The opened body of a sealed message, sent again in clear: the signature covers the header.",
+      "envelope": "010224f6ed6acbfe10090a170d2021921d1558a7a7031d20d5176b20882728e702300c09a8a48de917c0d90090e862cd86405505b9104f90cf4f38de2f1cfd2b95926d580ea4e9f584249742d176f481a320aba976bf1155dafd175484d6b5c66f970a"
+    },
+    {
+      "name": "clear_too_short",
+      "expect": "length",
+      "note": "Clear mode, shorter than the smallest envelope.",
+      "envelope": "010224f6ed6acbfe10090a170d2021921d1558a7a7031d20d5176b20882728e702300cf7dc083bf837eddfc2834ddebaadbb8a33276f1bafcf955def6996daef3c26e673af7dd35ddc"
+    }
+  ],
+  "session_file": "{\"format\":\"ostie-session\",\"version\":\"1\",\"session\":\"7d9f1c1e-55a0-4b8e-9d51-0c2f3c1a4e10\"}\n{\"id\":\"3b241101-e2bb-4255-8caf-4136c566a962\",\"session\":\"7d9f1c1e-55a0-4b8e-9d51-0c2f3c1a4e10\",\"stamp\":\"1796724000000.0.c0ffee\",\"type\":\"object.create\",\"object\":\"9a7b330a-a736-4f2a-8f0e-4c2f5d3b7e61\",\"fields\":{\"kind\":\"poi\",\"visibility\":\"shared\",\"name\":\"Spring\",\"lat\":\"49.6116\",\"lon\":\"6.1319\"}}\n",
+  "exports": [
+    {
+      "name": "group",
+      "mode": "group",
+      "key": "47f9a69a0d7d3b9471e48f32ad888e6786f1ce1b99408690033a8c92d6009f41",
+      "header": "4f535449450103",
+      "nonce": "a77baad0604c092bc92dbf86",
+      "file": "4f535449450103a77baad0604c092bc92dbf863606160f878eb712f25d19f07dcadde5f6ec74a6d1ba092f2faa12bcaa7e1d51519f7912eb13794653f995b2b64882ff9e5ef571eb0a645d82ff1c20bdb352363ea0febe9755d97c7ceef84ba0ed5dfa4c21608ad5343b4c76140e2addca9b12cfa22ba7d597d12f5cb151c0ac61aecdb7c81c858e6324c4a6741ecfdc03415b86521adbf392f5b1ead574b404b0d22a1ec1c04d7f55aa5def6058b2ab7eeb5c2dbb5aded37f52b0fe9764274af0804f48c18cbe2944691512836452adf52d334ddd07f11114dcca63b2fbeeffba3dccc9c31dde2b6d03e01ec9509e5924e32c4044ea8ee74e47267b9624f623bc943368ddf2a1790f583a24a60beda6a909d954aad2814532325a2c14cfb3f0fa8bfdfec69f7345584745997a4a75abf6fd886b795bbb8b2d90e8faa5e4bf1b2f5d099ff05a9a1a653f4376a48ae78baff88d1315be4108f734812153e73c73d0fee33ccfa5a188ed9a3bf13c7e8f7b6d4a9940bd4c79804cebc787995ae58c7f1ffd7f0b1e394b95bfaf91f6264202d04463f67af24712548ab62c38e7fc14c6"
+    },
+    {
+      "name": "passphrase",
+      "mode": "passphrase",
+      "passphrase": "correct horse battery staple",
+      "passphrase_utf8": "636f727265637420686f727365206261747465727920737461706c65",
+      "salt": "7367553a7d08fb61d6b9bede961e0786",
+      "rounds": 600000,
+      "key": "e2fb11486784c871cb8d1af9cb46eb4dda88c52b6d8a2c80c91114e42d0ec0c8",
+      "header": "4f5354494501047367553a7d08fb61d6b9bede961e0786000927c0",
+      "nonce": "88f831d4a7270f006ae2793c",
+      "file": "4f5354494501047367553a7d08fb61d6b9bede961e0786000927c088f831d4a7270f006ae2793cdc889e8e17c22598a60bbd177af443c3190ad2a342d059d4438ab05985899c4c9dd44cfe6e40b0f872cdc26b52fd1e8307a51ef606fa1954a925c9b9c0a1302ecbeb2d9a0246b88bd041aeed70f9a84d0e0cd259af2f497538c96f74d56e74305f98d9373dcbac65d96645de48352c79b84e9a39e636d37957575290399e8aba50479bf44f07b4e47a74a5dbae60fad0407c04bc594146febdecee575b0054b9a516dd3a6ab0757261c7a52a10ec33d39f45cdef550883d69319e2e92502f77620209c6891dca1dfb6bf8233f49d3b2a1ef223ecd0e76f7a7e6e3b551d40bca7f5c86ec66a93f1c8bff1463c98ef64c3a8c718cc22d805b90eac45c06847476e6bcb3219d18f36d1d4624a965732524006136385eac0d33355b016c6c80a602765996f83a7ae0b294d5de80fc3b20bd475ebd2498c24e3df85feb659f652f727a667294c6ea24a04d6d2682bb3eaffd617595e280497902969f8914361769445bfb4f919de27e0235f4bdba879a788e96a9226430a7095bfd64b5e3b4fa95592dbf48d5f1d51fcdb47f52c58b51c"
+    },
+    {
+      "name": "passphrase_accents",
+      "mode": "passphrase",
+      "passphrase": "\u00c9clair sur la cr\u00eate 42",
+      "passphrase_utf8": "c389636c61697220737572206c61206372c3aa7465203432",
+      "salt": "967208c42c1f1b1a5ff42cb62c928c6a",
+      "rounds": 600000,
+      "key": "fbf67a59d5bbed3bf61e9da73bea10d3d6e0eafe2ab81321a6c7c61ec3efe2ea",
+      "header": "4f535449450104967208c42c1f1b1a5ff42cb62c928c6a000927c0",
+      "nonce": "1e8cfc7fb5f471ebe77361d1",
+      "file": "4f535449450104967208c42c1f1b1a5ff42cb62c928c6a000927c01e8cfc7fb5f471ebe77361d178efff928edb6e66da325fdeefce2717e64d65bf53a2d98a99d87aff8dd5fc50f00acef188f6b3a365cea7c6adf735592a4ba191b08157dd1584feaeb39fd9f10f8b1223fb025b1c33bdfd286cc96c65cdcae390333c9d2702981cf96b975ebe6866d84c0d5d627f06abce5bdfc4fab34170a6dcf9c84cb4cc7275b0ae11807d8d9798eb7ade62b7c93de30d69416b081dc172573074a1e3ce92d6fcdcacd765bcbfd9c87e2df18eb099edccd2a39aeaf017f8ff16c72bb8abc225c2c5e0e8dd1e2f6d861616a029272db12b10a29b8c43eba722ed5970289c1d516475536c038070002f35f4b27a65cba97e2c78d6bc699f5126c064f55f8c9a413b4512952c3fe19a9c23100edc8e3687829b6e67c5a79d9ac117401219f8c3e5dba60b698584a3db12af0b0f47f29405b866acb799edb4ef205be28af910ed95dab90316e7f7d544773ee99f51fa6919493358433e0fb6fdcf5d6269396e1a99c624834a13be5ef19ec885e3ec05d435a37f7f3eaee9eb2eb71c0b533f55140df0f07ca1c1af2e10e479773504b80450be2f85"
+    }
+  ],
+  "export_negative": [
+    {
+      "name": "export_wrong_passphrase",
+      "expect": "aead",
+      "note": "First letter in capitals.",
+      "file": "4f5354494501047367553a7d08fb61d6b9bede961e0786000927c088f831d4a7270f006ae2793cdc889e8e17c22598a60bbd177af443c3190ad2a342d059d4438ab05985899c4c9dd44cfe6e40b0f872cdc26b52fd1e8307a51ef606fa1954a925c9b9c0a1302ecbeb2d9a0246b88bd041aeed70f9a84d0e0cd259af2f497538c96f74d56e74305f98d9373dcbac65d96645de48352c79b84e9a39e636d37957575290399e8aba50479bf44f07b4e47a74a5dbae60fad0407c04bc594146febdecee575b0054b9a516dd3a6ab0757261c7a52a10ec33d39f45cdef550883d69319e2e92502f77620209c6891dca1dfb6bf8233f49d3b2a1ef223ecd0e76f7a7e6e3b551d40bca7f5c86ec66a93f1c8bff1463c98ef64c3a8c718cc22d805b90eac45c06847476e6bcb3219d18f36d1d4624a965732524006136385eac0d33355b016c6c80a602765996f83a7ae0b294d5de80fc3b20bd475ebd2498c24e3df85feb659f652f727a667294c6ea24a04d6d2682bb3eaffd617595e280497902969f8914361769445bfb4f919de27e0235f4bdba879a788e96a9226430a7095bfd64b5e3b4fa95592dbf48d5f1d51fcdb47f52c58b51c",
+      "passphrase": "Correct horse battery staple"
+    },
+    {
+      "name": "export_salt_bit_flipped",
+      "expect": "aead",
+      "note": "Salt changed.",
+      "file": "4f5354494501047267553a7d08fb61d6b9bede961e0786000927c088f831d4a7270f006ae2793cdc889e8e17c22598a60bbd177af443c3190ad2a342d059d4438ab05985899c4c9dd44cfe6e40b0f872cdc26b52fd1e8307a51ef606fa1954a925c9b9c0a1302ecbeb2d9a0246b88bd041aeed70f9a84d0e0cd259af2f497538c96f74d56e74305f98d9373dcbac65d96645de48352c79b84e9a39e636d37957575290399e8aba50479bf44f07b4e47a74a5dbae60fad0407c04bc594146febdecee575b0054b9a516dd3a6ab0757261c7a52a10ec33d39f45cdef550883d69319e2e92502f77620209c6891dca1dfb6bf8233f49d3b2a1ef223ecd0e76f7a7e6e3b551d40bca7f5c86ec66a93f1c8bff1463c98ef64c3a8c718cc22d805b90eac45c06847476e6bcb3219d18f36d1d4624a965732524006136385eac0d33355b016c6c80a602765996f83a7ae0b294d5de80fc3b20bd475ebd2498c24e3df85feb659f652f727a667294c6ea24a04d6d2682bb3eaffd617595e280497902969f8914361769445bfb4f919de27e0235f4bdba879a788e96a9226430a7095bfd64b5e3b4fa95592dbf48d5f1d51fcdb47f52c58b51c",
+      "passphrase": "correct horse battery staple"
+    },
+    {
+      "name": "export_ciphertext_bit_flipped",
+      "expect": "aead",
+      "note": "One bit changed in the ciphertext.",
+      "file": "4f5354494501047367553a7d08fb61d6b9bede961e0786000927c088f831d4a7270f006ae2793cdc889e8e17c22598a60bbd177af443c3190ad2a342d159d4438ab05985899c4c9dd44cfe6e40b0f872cdc26b52fd1e8307a51ef606fa1954a925c9b9c0a1302ecbeb2d9a0246b88bd041aeed70f9a84d0e0cd259af2f497538c96f74d56e74305f98d9373dcbac65d96645de48352c79b84e9a39e636d37957575290399e8aba50479bf44f07b4e47a74a5dbae60fad0407c04bc594146febdecee575b0054b9a516dd3a6ab0757261c7a52a10ec33d39f45cdef550883d69319e2e92502f77620209c6891dca1dfb6bf8233f49d3b2a1ef223ecd0e76f7a7e6e3b551d40bca7f5c86ec66a93f1c8bff1463c98ef64c3a8c718cc22d805b90eac45c06847476e6bcb3219d18f36d1d4624a965732524006136385eac0d33355b016c6c80a602765996f83a7ae0b294d5de80fc3b20bd475ebd2498c24e3df85feb659f652f727a667294c6ea24a04d6d2682bb3eaffd617595e280497902969f8914361769445bfb4f919de27e0235f4bdba879a788e96a9226430a7095bfd64b5e3b4fa95592dbf48d5f1d51fcdb47f52c58b51c",
+      "passphrase": "correct horse battery staple"
+    },
+    {
+      "name": "export_truncated",
+      "expect": "aead",
+      "note": "The last byte is missing.",
+      "file": "4f5354494501047367553a7d08fb61d6b9bede961e0786000927c088f831d4a7270f006ae2793cdc889e8e17c22598a60bbd177af443c3190ad2a342d059d4438ab05985899c4c9dd44cfe6e40b0f872cdc26b52fd1e8307a51ef606fa1954a925c9b9c0a1302ecbeb2d9a0246b88bd041aeed70f9a84d0e0cd259af2f497538c96f74d56e74305f98d9373dcbac65d96645de48352c79b84e9a39e636d37957575290399e8aba50479bf44f07b4e47a74a5dbae60fad0407c04bc594146febdecee575b0054b9a516dd3a6ab0757261c7a52a10ec33d39f45cdef550883d69319e2e92502f77620209c6891dca1dfb6bf8233f49d3b2a1ef223ecd0e76f7a7e6e3b551d40bca7f5c86ec66a93f1c8bff1463c98ef64c3a8c718cc22d805b90eac45c06847476e6bcb3219d18f36d1d4624a965732524006136385eac0d33355b016c6c80a602765996f83a7ae0b294d5de80fc3b20bd475ebd2498c24e3df85feb659f652f727a667294c6ea24a04d6d2682bb3eaffd617595e280497902969f8914361769445bfb4f919de27e0235f4bdba879a788e96a9226430a7095bfd64b5e3b4fa95592dbf48d5f1d51fcdb47f52c58b5",
+      "passphrase": "correct horse battery staple"
+    },
+    {
+      "name": "export_group_file_wrong_key",
+      "expect": "aead",
+      "note": "A group export of another group.",
+      "file": "4f535449450103a7deb6ce0a9879be34c898c1b47f1e3d965f0f290bcebfa2cdba2e976f99503f0f50a6e19a6809e7172000c847391b81dd9c2601650b0e85b272db6a39417f851e19d49b60930c68849dfaee12c2d2d9671be9d607e3e693503c39352b2daa7dbae67137cf7aecf286f85310c3b82ee252f84a32a7515233d59d0a31fb1ed28d42e2eea0b8dc83c6c53e3fa8a1faa56cbbf17e0e008e437589a01ca7fc3f68002e02cc6aad675b92b6433782dcf9e0086a88267f351ed6572ca64c4abaa47aed1ffa5d4f51c57f7751e7770efd5dbc2937f849e8c5cae8b99b1664b0945c118d6832e8d6c10708d514782b74b5cac093db2a240b93505549887e873356439ec75b3f353f095ced9febbf2bbb01fa7d3051ec47dddd66348b6332a19bdd07bd58d7a371769e92c796417bf4ec8b299a7378240f39dbba09b46a2d0aa106af6cdfcf524d0a69d57b947bebab51760f74670b010ff10fee45f6a998e117db43435eac83083e72c2b1b3b0d46dbc3ac6a11dc6c37d003bcd56c711f8a38c83083418720098138695f05bfdd27adbdf5489d451bc1d1db918b67a3f2d"
+    },
+    {
+      "name": "export_sealed_with_message_key",
+      "expect": "aead",
+      "note": "Sealed with the message key instead of the export key: the two keys are distinct.",
+      "file": "4f53544945010304d2d0093280a676ba0e5903c747f1b498b9edfb4fe15c5c1a094249278cd0369c56fb4f23ede1b7e372c94e39989eb1f9c894f9e4105704755f6a5e2db662144b2c336892f69ac25ee347bf2cbfb00a82db0f654c64afd6d0e3c1bc22cfa57e5f88397953e598e5a594e4c69c62940d37546266eb8ba6901eb0c0252bf15523dddf86bd6cf41046deae6ed9078e74358ebbc7338359dc2114ef6dafd04d0573d939b87b06c95d6f8c530b6490b5496b58f7af2bd0adf11b75fcc2bea14dfcd46e4fca8e426141da108b6fedc539d2db55354961ec6e8f8d1603befde37e6d933f9986aaae3b0a154fd8105f1b4e4727f46ddb8844463e6b9fdf8aecfec1d3a72272880ad15393a8e068486c6a996d05980234da43c8ad22de7ed99e8fa640815e01095e33185da5718d834fa48babf6e72a0ad752ce65b876f01f99ea4263529e2c16597a39ddd8714fbc05e49f7614f04738ec4d98fb5064986f90da2fd10e48570f6763df64fe2ef9472dde16098dae232c1f70e1c510feeb4e2e97d775513b78ade2ca55a6d96feac17f5a74eb49c1a35d78ad32172707ca"
+    }
+  ],
+  "sizes": {
+    "limit_lora": 172,
+    "limit_budget": 200,
+    "envelope_overhead_sealed": 102,
+    "envelope_overhead_clear": 74,
+    "text_room": {
+      "text": {
+        "172": 41,
+        "200": 69
+      },
+      "point_create_name": {
+        "172": 11,
+        "200": 39
+      }
+    }
+  }
+}
