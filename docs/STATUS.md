@@ -23,13 +23,15 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 | Task | State | What was done | How it was verified |
 | --- | --- | --- | --- |
 | 1. Contours on the map | **Done** (#37) | The catalogue's `contours` file is downloaded with the region and stored as `<map>.contours`; drawn by default, no switch, just above the hillshade and under the water; the size shown in **Y · Maps** now counts every file of the region. Only Luxembourg has contours (the only region with an elevation source) | Catalogue and style tests (layer order, nothing without the file); *Publish maps* run by hand: release `maps-20261208-2001` has `luxembourg.contours.pmtiles` (17 MB), its checksum matches the catalogue, its header says vector tiles, zooms 11 to 14. **Seen by Hugo on a Galaxy S7 on 08/12/2026:** the lines are clean and the map runs well |
+| M1. Release clean-up (`OSTIE-Maps` #6) | **Done** | *Publish maps* keeps the two releases published last | A CI test on three releases whose commit order and publication order differ |
+| M2. Contours every 5 m (`OSTIE-Maps` #7, D-49) | **Merged**, not published | A line every 5 m in the zoom-14 tiles for LiDAR and RGE ALTI regions; contours file version 2; zooms 11 to 13 and Copernicus regions unchanged | Format checks in CI; whole Luxembourg built: 25.5 MB (17.2 MB before), largest tile 26 kB; zooms 11 to 13 byte-identical to the files built before |
 
 ## Not verified
 
 - The iOS build of the core (CI runs it on demand only).
 - On a real phone only the contours were looked at (Galaxy S7, 08/12/2026). Not measured: the Galaxy S7 budgets, the navigation arrow against a compass, the memory taken by nine log pieces (about 11 MB at the busiest).
 - BD TOPO beyond one département; no BD TOPO region is published.
-- Contours every 5 m (D-49): the size of the file and how the Galaxy S7 draws it.
+- Contours every 5 m (D-49, `OSTIE-Maps` #7): built for the whole of Luxembourg on a GitHub runner, not yet in a release nor seen on the Galaxy S7. The publication of 08/12/2026 21:45 UTC failed (Geofabrik unreachable from the runner); a second run was started at 21:47.
 - RGE ALTI on a whole French region, and on sharp crests (the 5 m grid read up to 7 m low on two limestone crests).
 - The protocol on iOS (CryptoKit): only Python and Tink agree so far. An independent review is still required before the first group release (D-20).
 
@@ -43,7 +45,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 - **A monthly map release cannot be rebuilt later:** Protomaps keeps its daily builds about a week. It can only be checked against its catalogue checksums.
 - **Map files differ by a few header bytes between Python 3.12 and 3.13**, and names files between SQLite versions, for the same content (`digest.py` in `OSTIE-Maps` compares the content).
 
-- **The release clean-up of *Publish maps* removes the wrong release:** it sorts by `createdAt`, which is the date of the commit, not of the release. The 17/11 08:59 release (oldest commit) is always kept and the previous latest is deleted: this is what removed the 03/12 release, and the 17/11 13:38 one on 08/12. Harmless for the app (it reads the latest), but no previous release stays to go back to. Fix in `OSTIE-Maps/.github/workflows/publish.yml`: sort by `publishedAt`.
+- **The release clean-up of *Publish maps*** sorted by the date of the commit and removed the wrong release (the 03/12 one, then the 17/11 13:38 one). Fixed in `OSTIE-Maps` #6: it sorts by date of publication, with a test in CI. Not yet seen on a real publication.
 
 ## Open questions for Hugo
 
@@ -55,9 +57,8 @@ Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reac
 
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
-1. `OSTIE-Maps`, block M1: the release clean-up of *Publish maps* (see *Not verified*).
-2. `OSTIE-Maps`, block M2: contours every 5 m in the close view (D-49), then a run of *Publish maps*.
-3. Block 1: MGRS grid lines on the map (F-15), and a menu that lists every action (D-44).
+1. Hugo downloads Luxembourg again once the 5 m contours are published, and looks at them on the Galaxy S7.
+2. Block 1: MGRS grid lines on the map (F-15), a menu that lists every action (D-44), a stronger hillshade (D-49).
 
 Contours for the French regions wait for RGE ALTI to be tried on a whole region (see *Not verified*); Hugo chose on 08/12/2026 to keep Luxembourg alone for now.
 
