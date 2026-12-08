@@ -23,8 +23,8 @@ OSTIE (*Open Source Tactical and Informational Exchange*) is an open-source, del
 
 | Phase | Content | State |
 | --- | --- | --- |
-| 1. Now, no device needed | (a) reproducible, source-agnostic map pipeline: base map, contours, hillshade; (b) MGRS conversion and grid against published reference values; (c) data model of points and their sharing state; (d) session log format and its "full" behaviour; (e) encrypted protocol, spec and test vectors only | Open. Much exists already: see `STATUS.md` for the gaps. |
-| 2. Next, solo mode | Explore, mark, review, tested on the S7 and the emulator | A large part is already merged (pull requests #2 to #19); more is allowed when it moves things forward. |
+| 1. Now, no device needed | (a) reproducible, source-agnostic map pipeline: base map, contours, hillshade; (b) MGRS conversion and grid against published reference values; (c) data model of points and their sharing state; (d) session log format and its "full" behaviour; (e) encrypted protocol, spec and test vectors only | Done on 08/12/2026 (`STATUS.md`). |
+| 2. Next, solo mode | Explore, mark, review, tested on the S7 and the emulator | In progress: `PLAN-phase2.md` (D-46). Tested on a real phone after every block; the floor device is not chosen. |
 | 3. Later, team mode | Positions, push-to-talk, mesh, once two real devices and the Heltec boards are there | No code: what cannot be tested gets rewritten. |
 
 ## How we work
