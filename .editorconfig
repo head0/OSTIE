@@ -17,5 +17,5 @@ ktlint_function_naming_ignore_when_annotated_with = Composable
 indent_size = 2
 
 # Test names start with their requirement number, e.g. F17_privateObjectIsNeverSent (CONTRIBUTING, section 4).
-[**/{commonTest,test}/**.kt]
+[**/{commonTest,jvmTest,test}/**.kt]
 ktlint_standard_function-naming = disabled
