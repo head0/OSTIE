@@ -65,6 +65,8 @@ Spec and vectors only. Nothing is sent anywhere.
 
 ## What runs in parallel
 
+> **Changed by D-41 (08/12/2026):** nothing runs in parallel any more. The diagram below still gives the order inside each stream; the streams themselves are taken one at a time, one task per session, without a sub-agent per stream. The paragraph under the diagram is kept as history.
+
 ```
 step 0 ──┬── a1, a2 ── a3 ──┬── a4 ──┬── a6
          │                  └── a5 ──┘
