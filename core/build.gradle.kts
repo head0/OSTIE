@@ -18,9 +18,18 @@ kotlin {
         commonTest.dependencies {
             implementation(kotlin("test"))
         }
+        // The protocol test vectors are checked with the library the Android app will ship (D-32).
+        jvmTest.dependencies {
+            implementation(libs.tink)
+            implementation(libs.protobuf.java)
+        }
     }
 }
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // The vectors and the message descriptors are test inputs: a change there reruns the tests.
+    val protocolDir = rootProject.file("docs/protocol")
+    inputs.dir(protocolDir)
+    systemProperty("ostie.protocolDir", protocolDir.path)
 }

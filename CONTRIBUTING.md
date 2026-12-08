@@ -29,6 +29,9 @@ OSTIE must stay simple to use, simple to read and simple to take over. These rul
 | MapLibre Native Android | Offline map | Open source, PMTiles (D-09) |
 | Noto Sans glyphs (Protomaps basemaps-assets) | Map labels | SIL Open Font License, bundled for offline use (D-25); licence in `app/src/main/assets/fonts/OFL.txt` |
 | Meshtastic protobufs *(V0.3)* | Meshtastic format | Interoperability, GPL-3.0 |
+| Google Tink *(tests only for now; in the app with V0.2)* | Checks the protocol test vectors | The crypto library of the Android app (D-20, D-32); no Google services needed |
+| protobuf-java *(tests only)* | Decodes the messages of the test vectors | Google's reference implementation of Protocol Buffers (D-33) |
+| Python `cryptography`, `protobuf`, `grpcio-tools` *(vectors script only, `tools/protocol/`)* | Make the protocol test vectors | Reference Python libraries, unrelated to Tink; `grpcio-tools` brings the `protoc` compiler |
 | ktlint *(build only)* | Formatting | Kotlin standard style, checked in CI |
 
 MGRS: our own code, see D-17 and D-22.
