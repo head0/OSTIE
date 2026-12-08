@@ -36,6 +36,16 @@ class MapCatalogueTest {
     }
 
     @Test
+    fun D31_aRegionWithAContoursFileStillReads() {
+        // Listed since D-31; this version does not use it yet, and must not trip on it.
+        val json =
+            ""","contours":{"file":"a.contours.pmtiles","url":"https://example.org/a.contours.pmtiles",""" +
+                """"bytes":15000000,"sha256":"ef56"}}"""
+        val c = MapCatalogue.parse(catalogue("a").replaceFirst(""""maxzoom":15}""", """"maxzoom":15""" + json))
+        assertEquals("a.pmtiles", c.regions.single().file)
+    }
+
+    @Test
     fun D24_fileNamesThatLeaveTheirFolderAreRefused() {
         assertTrue(MapCatalogue.isPlainFileName("provence.relief.pmtiles"))
         val refused = listOf("", " ", "../maps/region.pmtiles", "a/b.pmtiles", "a\\b.pmtiles", "..", ".hidden", "a\nb")
