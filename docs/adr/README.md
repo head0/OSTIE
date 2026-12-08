@@ -1,0 +1,21 @@
+# Architecture decision records
+
+Longer records for decisions that are expensive to reverse: options, trade-offs, a pick. Each one is **proposed** until Hugo accepts it; once accepted it gets a one-line D-xx entry in [`../DECISIONS.md`](../DECISIONS.md) pointing here, so that file stays the single list. No code depends on a proposed record.
+
+## The four topics of the brief of 08/12/2026
+
+| Topic | Where it stands |
+| --- | --- |
+| Map renderer | **Already accepted:** MapLibre Native (D-09), in use since pull request #2. Not reopened. |
+| Package format | **Already accepted:** PMTiles files listed by a catalogue (D-09, D-23, `formats/map-catalogue.md`). What is still open is how the files are *built* from other sources and where contours go: [0001](0001-map-build-pipeline.md), [0002](0002-contours-and-elevation-sources.md). |
+| How the iOS-portable core is shared | **Already accepted:** Kotlin Multiplatform common code (D-17), compiled for iOS at every build. How Swift consumes it (framework packaging) is decided when the iPhone app starts, not now. |
+| Crypto library | **Accepted in principle:** Google Tink on Android, CryptoKit on iOS, behind core interfaces (D-20). What is still open is the exact envelope both must produce: [0003](0003-crypto-envelope.md), and how the message inside is encoded: [0004](0004-message-encoding.md). |
+
+## Proposed
+
+| No. | Decision | Pick |
+| --- | --- | --- |
+| [0001](0001-map-build-pipeline.md) | Building map files from any source | One tile schema (the Protomaps one the style already reads); Planetiler with one mapping file per source |
+| [0002](0002-contours-and-elevation-sources.md) | Contours and elevation sources | Contours built in advance as a vector file per region; GDAL for elevation; relief file format unchanged |
+| [0003](0003-crypto-envelope.md) | Crypto envelope | Sign, then seal: Ed25519 inside AES-256-GCM, random nonce, HKDF-SHA256 for sub-keys; byte layout both libraries produce natively |
+| [0004](0004-message-encoding.md) | Encoding of radio messages | Protocol Buffers (proto3) |
