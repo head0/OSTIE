@@ -56,6 +56,12 @@ object Fields {
 
     /** What a custom symbol draws: an emoji or a few letters. */
     const val GLYPH = "glyph"
+
+    /** The colour of a drawn line or area: one of [Colours]. */
+    const val COLOUR = "colour"
+
+    /** A point's photo: the SHA-256 of its JPEG file, see [PhotoRef]. Never the image itself. */
+    const val PHOTO = "photo"
 }
 
 /** Basic object kinds. */
@@ -64,6 +70,12 @@ object Kinds {
     const val NOTE = "note"
     const val TRACK = "track"
     const val MEASURE = "measure"
+
+    /** A line drawn by hand (F-20). Its points are kept like a track's, see [LinePath]. */
+    const val LINE = "line"
+
+    /** An area drawn by hand (F-20): a line whose last point joins the first. */
+    const val AREA = "area"
 }
 
 /** An object is private (never sent) or shared. Private by default (D-06). */

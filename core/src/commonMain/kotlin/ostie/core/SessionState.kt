@@ -12,6 +12,12 @@ data class MapObject(
     val name: String? get() = fields[Fields.NAME]
     val lat: Double? get() = fields[Fields.LAT]?.toDoubleOrNull()
     val lon: Double? get() = fields[Fields.LON]?.toDoubleOrNull()
+
+    /** Always one of [Colours]: the default when the field is absent or not known to this version. */
+    val colour: String get() = Colours.from(fields[Fields.COLOUR])
+
+    /** `null` when there is no photo, or when the value received is not a well-formed reference. */
+    val photo: String? get() = fields[Fields.PHOTO]?.takeIf(PhotoRef::isValid)
 }
 
 /**
