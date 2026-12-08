@@ -81,14 +81,22 @@ internal object MgrsGrid {
         u: Utm,
         lat: Double,
     ): Mgrs {
-        val col = floor(u.easting / 100_000).toInt()
-        val row = floor(u.northing / 100_000).toInt() % 20
-        val columnLetter = COLUMN_SETS[(u.zone - 1) % 3][col - 1]
-        val rowLetter = ROW_SETS[(u.zone - 1) % 2][row]
         val e = floor(u.easting % 100_000).toInt()
         val n = floor(u.northing % 100_000).toInt()
-        return Mgrs(u.zone, bandOf(lat), columnLetter, rowLetter, e, n)
+        return Mgrs(u.zone, bandOf(lat), columnLetter(u.zone, u.easting), rowLetter(u.zone, u.northing), e, n)
     }
+
+    /** Column letter of the 100 km square holding this UTM easting. */
+    fun columnLetter(
+        zone: Int,
+        easting: Double,
+    ): Char = COLUMN_SETS[(zone - 1) % 3][floor(easting / 100_000).toInt() - 1]
+
+    /** Row letter of the 100 km square holding this UTM northing. */
+    fun rowLetter(
+        zone: Int,
+        northing: Double,
+    ): Char = ROW_SETS[(zone - 1) % 2][floor(northing / 100_000).toInt() % 20]
 
     fun toUtm(m: Mgrs): Utm {
         val north = m.band >= 'N'

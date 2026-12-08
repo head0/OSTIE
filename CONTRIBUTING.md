@@ -30,8 +30,9 @@ OSTIE must stay simple to use, simple to read and simple to take over. These rul
 | Noto Sans glyphs (Protomaps basemaps-assets) | Map labels | SIL Open Font License, bundled for offline use (D-25); licence in `app/src/main/assets/fonts/OFL.txt` |
 | Meshtastic protobufs *(V0.3)* | Meshtastic format | Interoperability, GPL-3.0 |
 | ktlint *(build only)* | Formatting | Kotlin standard style, checked in CI |
+| `mgrs` 1.6.0 (NGA GEOTRANS) and GeographicLib `GeoConvert` *(reference table only, `tools/mgrs/`)* | The two independent sources our MGRS code is checked against | Not in the app or the build: only needed to regenerate the committed table |
 
-MGRS: our own code, see D-17 and D-22.
+MGRS: our own code, see D-17 and D-22; checked against the table of [tools/mgrs](tools/mgrs/README.md).
 
 ## 4. Tests
 
