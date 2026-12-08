@@ -250,3 +250,8 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Limit:** until backup exists, a lost phone loses its private objects.
 **Consequence:** the private or shared switch and several sessions come before export in phase 2. Before import exists, the app's delete action must check `Session.mayDecide` (backlog).
 **Refines** F-18 and D-20: a given file is not encrypted until the envelope is in the app; in a group it will be sealed with the group key.
+
+### D-48 — The grid is shown by default; one menu line hides it · accepted · 08/12/2026
+**Choice (Hugo):** the MGRS grid is drawn as soon as the app opens. One menu line hides it and shows it again; the choice is kept after a restart. It counts as one of the five settings of V0.1.
+**Why:** the grid is what makes a position sayable out loud (F-15), so it must be there without being asked for; but on a dense map, or when reading contours, one wants the map alone.
+**Rejected:** always shown, no way to hide it (unlike contours, the grid is not part of the terrain); hidden by default (a newcomer would never find it).
