@@ -33,8 +33,9 @@ OSTIE must stay simple to use, simple to read and simple to take over. These rul
 | protobuf-java *(tests only)* | Decodes the messages of the test vectors | Google's reference implementation of Protocol Buffers (D-33) |
 | Python `cryptography`, `protobuf`, `grpcio-tools` *(vectors script only, `tools/protocol/`)* | Make the protocol test vectors | Reference Python libraries, unrelated to Tink; `grpcio-tools` brings the `protoc` compiler |
 | ktlint *(build only)* | Formatting | Kotlin standard style, checked in CI |
+| `mgrs` 1.6.0 (NGA GEOTRANS) and GeographicLib `GeoConvert` *(reference table only, `tools/mgrs/`)* | The two independent sources our MGRS code is checked against | Not in the app or the build: only needed to regenerate the committed table |
 
-MGRS: our own code, see D-17 and D-22.
+MGRS: our own code, see D-17 and D-22; checked against the table of [tools/mgrs](tools/mgrs/README.md).
 
 ## 4. Tests
 

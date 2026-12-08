@@ -27,16 +27,12 @@ UTF-8 text, one JSON object per line ([JSON Lines](https://jsonlines.org/)). Bla
 | `object` | Id of the object concerned, or `null` for session-level events. |
 | `fields` | Text → text map. In an update, an empty value clears the field. |
 
-Common field names: `kind` (`poi`, `note`, `track`, `measure`), `visibility` (`private` or `shared`), `name`, `note`, `lat`, `lon` (WGS84 decimal degrees, written as text).
-
-A point may carry a `symbol`: `danger`, `rally`, `resource`, `vehicle`, `person`, `water`, `medical`, `observation`, a NATO ground unit `nato.<friend|hostile|neutral|unknown>.<unit|infantry|armour|medical>`, or `custom` with a `glyph` field holding what to draw (an emoji or a few letters). No `symbol`, or one the reader does not know, is a plain point.
-
-A line (a track) keeps its points in fields named `path.0`, `path.1`, `path.2`…, read in the order of their number. Each holds `lat,lon` pairs separated by spaces (`49.6116,6.1319 49.6117,6.132`). A line grows by adding a new `path.<n>` in an `object.update`, never by rewriting one.
+What goes in `fields` is described in [`objects.md`](objects.md): the kinds of objects (`poi`, `track`, `line`, `area`…), every field name and how its value is written, the symbols and colours, how a track or a line keeps its points in `path.<n>` chunks, and what private and shared mean.
 
 ## Rules
 
 - **Merging:** each field keeps the value with the highest stamp; a deletion is final. The order of the lines does not matter.
-- **Export:** a file meant for someone else contains only the events of shared objects and session-level events. A private object never appears in it (F-17).
+- **Export:** a file meant for someone else contains only the events of shared objects and session-level events. A private object never appears in it (F-17). What each change of visibility sends is in [`objects.md`](objects.md).
 - **Compatibility:** readers ignore keys they do not know, so a newer version can add keys without breaking older ones. Any other change makes a new version number, and older versions must stay readable (CONTRIBUTING, section 6).
 - **Encryption:** version 1 is plain text. Encrypted export (D-20) will be a new version.
 - **Encrypted export (added 08/12/2026):** the encrypted form is specified in [`docs/protocol/README.md`](../protocol/README.md), section 10. It wraps a plain session file as described on this page, unchanged, and starts with the bytes `OSTIE` instead of `{`. No code writes or reads it yet.
