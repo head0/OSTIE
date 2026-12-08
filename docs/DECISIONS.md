@@ -155,3 +155,23 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Refines F-24, F-25:** both move to V0.1, in the order of the list above. The warnings of F-25 shrink to the size estimate and the one line on terms of use.
 **Rejected:** a separate "OSTIE Maps" app (two apps on two platforms for one job); hosting a copy of the planet (not needed with sources by address, can come back if vector maps for any area are wanted).
 
+### D-30 — Maps are built from any source into one tile schema · accepted · 08/12/2026
+**Choice:** every source (OpenStreetMap, IGN BD TOPO, later others) is converted into the tile layers `style.json` already reads; Planetiler with one mapping file per source; OpenStreetMap regions keep the Protomaps extract. Luxembourg stays on OpenStreetMap.
+**Full record:** [`adr/0001-map-build-pipeline.md`](adr/0001-map-build-pipeline.md). **Refines** D-09, D-19, D-23.
+
+### D-31 — Contours are built in advance; elevation from the finest open source · accepted · 08/12/2026
+**Choice:** one vector contours file per region, listed in the catalogue; elevation through GDAL from the Luxembourg LiDAR, IGN RGE ALTI or Copernicus; the relief file format does not change. The hillshade is drawn on the phone from the relief file (this replaces "pre-rendered raster tiles" in D-19).
+**Full record:** [`adr/0002-contours-and-elevation-sources.md`](adr/0002-contours-and-elevation-sources.md). **Refines** D-19.
+
+### D-32 — Crypto envelope: sign, then seal · accepted · 08/12/2026
+**Choice:** Ed25519 signature inside AES-256-GCM, random 96-bit nonce, HKDF-SHA256 sub-keys from the invitation secret, PBKDF2 for a solo passphrase; Tink and CryptoKit through their raw primitives; test vectors checked in CI with Tink.
+**Full record:** [`adr/0003-crypto-envelope.md`](adr/0003-crypto-envelope.md). **Refines** D-20.
+
+### D-33 — Radio messages are Protocol Buffers · accepted · 08/12/2026
+**Choice:** proto3, one `ostie.proto` versioned with the protocol spec.
+**Full record:** [`adr/0004-message-encoding.md`](adr/0004-message-encoding.md). **Refines** D-15.
+
+### D-34 — Way of working from 08/12/2026 · accepted · 08/12/2026
+**Choice (Hugo):** work is planned in `docs/PLAN-*.md` and approved once; independent workstreams then run in parallel, each on its own branch and pull request with written acceptance tests. Claude reviews and merges when CI is green, and reports what changed. `docs/STATUS.md` is the current state (it takes over from `NEXT.md`, kept as history), `docs/BACKLOG.md` holds parked ideas, long decision records live in `docs/adr/` with a pointer here.
+**Replaces** the step-by-step validation and "Hugo merges" rules of `HANDOFF.md`. Decisions that are expensive to reverse still wait for Hugo's OK.
+**Also confirmed by Hugo on 08/12/2026:** D-22 stands (own MGRS code, now checked against two reference libraries); the name is *Exchange*; phase-1 gaps come first, and solo-mode app work is allowed when it moves things forward.
