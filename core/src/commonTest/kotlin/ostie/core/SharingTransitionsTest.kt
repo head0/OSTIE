@@ -370,7 +370,7 @@ class SharingTransitionsTest {
         val third = otherDevice(s, lea)
         third.receive(s.shareableEvents())
 
-        // Margaux cannot remove Hugo's point for everyone (D-41): the device refuses to write it…
+        // Margaux cannot remove Hugo's point for everyone (D-42): the device refuses to write it…
         assertFailsWith<IllegalArgumentException> { other.delete(o) }
         assertFalse(other.mayDecide(o))
         assertTrue(s.mayDecide(o))

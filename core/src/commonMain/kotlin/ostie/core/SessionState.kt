@@ -22,7 +22,7 @@ data class MapObject(
 
 /**
  * Who has authority over an object, that is who may share it, take it back (D-36) or delete it
- * (D-41): its creator, the author of its creation event. `creator` is `null` as long as that event
+ * (D-42): its creator, the author of its creation event. `creator` is `null` as long as that event
  * has not arrived: nobody has authority then, the object stays private and cannot be deleted.
  *
  * The one place to extend when groups get roles: "or `author` is the leader of the group".
@@ -39,7 +39,7 @@ internal fun hasAuthority(
  * - each field keeps the value of the most recent event ([Stamp]);
  * - except `visibility`: only what the object's creator wrote counts ([hasAuthority]), the rest is ignored;
  * - an object its creator has taken back (private again) is not shown on the other devices (D-35);
- * - a deletion is final, but only the object's creator deletes it: any other deletion is ignored (D-41);
+ * - a deletion is final, but only the object's creator deletes it: any other deletion is ignored (D-42);
  * - an unknown event type is counted but ignored (it stays in the journal and is relayed).
  */
 class SessionState private constructor(
