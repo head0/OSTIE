@@ -2,7 +2,7 @@
 
 **Status:** written 08/12/2026 for phase 1 (plan, stream e). A specification and its test vectors: no transport code exists yet and nothing is sent anywhere. An independent review is required before the first group release (D-20).
 
-This page says, byte by byte, what an OSTIE device sends to its group and how the bytes are protected. Any implementation that follows it and passes the test vectors interoperates with OSTIE (D-17). It fills in the details of two accepted decisions: the crypto envelope (D-32, [ADR 0003](../adr/0003-crypto-envelope.md)) and the message encoding (D-33, [ADR 0004](../adr/0004-message-encoding.md)).
+This page says, byte by byte, what an OSTIE device sends to its group and how the bytes are protected. Any implementation that follows it and passes the test vectors interoperates with OSTIE (D-17). It fills in the details of two accepted decisions: the crypto envelope (D-32 as amended by D-39, [ADR 0003](../adr/0003-crypto-envelope.md)) and the message encoding (D-33, [ADR 0004](../adr/0004-message-encoding.md)).
 
 Files beside this page:
 
@@ -21,7 +21,7 @@ Notation: `‖` joins bytes end to end. Bytes are written in hexadecimal. Sizes 
 envelope = header (2) ‖ nonce (12) ‖ ciphertext ‖ tag (16)
 header   = version (1) ‖ class (1)
 body     = author key id (8) ‖ message ‖ signature (64)        the body is what is encrypted
-signed   = header ‖ author key id ‖ message                    what the signature covers
+signed   = header ‖ group tag (16) ‖ author key id ‖ message   what the signature covers; the tag is not sent
 ```
 
 - The message is a Protocol Buffers `Message` (section 6).
@@ -95,7 +95,7 @@ Three values are derived with HKDF-SHA256. Input key material: the 32-byte secre
 
 ### 3.3 The public group tag
 
-The group tag is not a key and is not secret. It is never inside the envelope. A channel that must sort traffic by group without being able to read it (a relay server) carries the tag beside the envelope; the LoRa channels do not carry it, to save 16 bytes. Knowing the tag gives nothing about the secret or the other keys.
+The group tag is not a key and is not secret. It is never inside the envelope; it is part of what every message's signature covers (section 4.3), so both sides must derive it. A channel that must sort traffic by group without being able to read it (a relay server) carries the tag beside the envelope; the LoRa channels do not carry it, to save 16 bytes. Knowing the tag gives nothing about the secret or the other keys.
 
 A device in several groups finds the right key by the tag when the channel gives one, and otherwise by trying each of its message keys: a wrong key fails at once on the tag check of AES-GCM.
 
@@ -147,14 +147,16 @@ The classes `03` and `04` exist only in export files (section 10) and never star
 | 8 | n | Message: the encoded `Message` (section 6) |
 | 8 + n | 64 | Ed25519 signature |
 
-The signature is made with the author's private key over `header ‖ author ‖ message`: the 2 header bytes, the 8 bytes of the key id, then the n bytes of the message, exactly as they are sent. The first two parts have a fixed size, so the three cannot be confused.
+The signature is made with the author's private key over `header ‖ group tag ‖ author ‖ message`: the 2 header bytes, the 16 bytes of the group tag (section 3.3), the 8 bytes of the key id, then the n bytes of the message. The header, the author and the message are exactly the bytes that are sent; the group tag is not sent, each side takes its own. The first three parts have a fixed size, so the four cannot be confused.
+
+*Why the group tag is signed (D-39):* without it, the signature would say "this device wrote this message" but not "for this group". Someone who is in two groups with the same person could open that person's message in one group and seal it again, signature untouched, with the key of the other; a clear message could simply be copied. This is the known weakness of plain sign-then-encrypt (D. Davis, "Defective Sign & Encrypt in S/MIME, PKCS#7, MOSS, PEM, PGP, and XML", USENIX 2001; An, Dodis, Rabin, "On the Security of Joint Signature and Encryption", Eurocrypt 2002). With the tag signed, such a message fails the signature check in any other group (vectors `resealed_from_other_group`, `clear_copied_from_other_group`), and it costs no byte on the air. The tag changes with the secret, so a signature is also tied to the secret it was made under (section 9).
 
 A receiver checks the signature over the bytes it received. It never decodes a message and encodes it again before checking: two encoders may write the same message differently.
 
 ### 4.4 Sending
 
 1. Encode the `Message`.
-2. `signed = header ‖ author ‖ message`; `signature = Ed25519-sign(device private key, signed)`.
+2. `signed = header ‖ group tag ‖ author ‖ message`; `signature = Ed25519-sign(device private key, signed)`.
 3. `body = author ‖ message ‖ signature`.
 4. Draw a 12-byte random nonce; `envelope = header ‖ nonce ‖ AES-256-GCM(message key, nonce, body, aad = header)`.
 
@@ -168,10 +170,10 @@ In this order. Each failure drops the bytes silently; the name in brackets is th
    Class `02`: section 5. Any other class: ignore [`class`].
 4. Split the body: first 8 bytes the author, last 64 the signature, the rest the message.
 5. Find the author's public key in the roster. Not there: drop [`unknown_author`].
-6. Check the signature over `header ‖ author ‖ message`. Wrong: drop [`signature`].
+6. Check the signature over `header ‖ group tag ‖ author ‖ message`, with the tag of the group whose key opened the envelope (in clear mode: the group of the channel). Wrong: drop [`signature`].
 7. Decode the message and apply it (sections 6 and 8).
 
-Steps 3 and 6 are both needed. The seal proves the sender holds the group secret; the signature proves which member wrote the message.
+Steps 3 and 6 are both needed. The seal proves the sender holds the group secret; the signature proves which member wrote the message, and that it was written for this group.
 
 ### 4.6 Worked example
 
@@ -180,11 +182,12 @@ Vector `position` of `vectors.json`: Alice (key id `24f6ed6acbfe1009`) reports 4
 ```
 message   0a170d2021921d1558a7a7031d20d5176b20882728e702300c                  25 bytes
 header    0101
-signed    0101 24f6ed6acbfe1009 0a17...300c                                   35 bytes
-signature 09a8a48de917c0d90090e862cd86405505b9104f90cf4f38de2f1cfd2b95926d
-          580ea4e9f584249742d176f481a320aba976bf1155dafd175484d6b5c66f970a    64 bytes
+group tag 931dc0193d0dbe402977b4fd1fb01882                                    signed, not sent
+signed    0101 931dc0193d0dbe402977b4fd1fb01882 24f6ed6acbfe1009 0a17...300c  51 bytes
+signature 38f483251d22b451c8863cd89171089dca77c580cb4609f8e66ff3501eac4a8c
+          18bd3b9bc800ff3e82cbf303be9235707897c4845b2db4326619ddc134be380b    64 bytes
 nonce     ce416c4ca86cb9ef0042f192
-envelope  0101 ce416c4ca86cb9ef0042f192 aa044ebc...(97 bytes)... 34a5320beabe02ddd1d63fdc099e27
+envelope  0101 ce416c4ca86cb9ef0042f192 aa044ebc...(97 bytes)... d5ecfe9d202b091baea6c46e1f3a2a
           = 2 + 12 + 97 + 16 = 127 bytes
 ```
 
@@ -194,7 +197,7 @@ Encryption is not allowed on amateur radio bands (D-20). When the user puts a ch
 
 ```
 envelope = header (01 02) ‖ author key id (8) ‖ message ‖ signature (64)
-signed   = header ‖ author key id ‖ message          (the same rule as section 4.3, with the header 01 02)
+signed   = header ‖ group tag ‖ author key id ‖ message      (the same rule as section 4.3, with the header 01 02)
 ```
 
 That is the body of section 4.3 with the header in front and no AES-GCM layer: 74 bytes around the message.
@@ -206,6 +209,7 @@ Rules:
 - A receiver drops an envelope shorter than 74 bytes [`length`], then applies steps 4 to 7 of section 4.5. The signature is kept: a clear message still cannot be forged or changed.
 - Everyone who listens reads the content and the author's key id. The app shows received clear messages as such.
 - Because the signature covers the header, the body of a sealed message cannot be sent again in clear by someone else, and the reverse: the check fails (vector `sealed_body_sent_in_clear`).
+- Because the signature covers the group tag, a clear message heard on the air and sent again to another group fails there (vector `clear_copied_from_other_group`). The tag itself is still not sent: a clear channel belongs to one group, and its devices know their tag.
 
 Identifying the station (call sign) as radio rules require is the operator's and the transport's matter, outside this page.
 
@@ -279,6 +283,7 @@ A listener can delay a message, but cannot change its stamp: an old position sho
 - A device that has the new secret seals only with the new message key, removes the departed device's public key from its roster, and ignores what still arrives sealed with the old key.
 - A device that has not yet received the new invitation is cut off from those who have, until it gets it.
 - What was sealed with the old secret stays readable by whoever held it (section 2.2).
+- The group tag changes too, so a message signed under the old secret does not pass the signature check under the new one, even sealed again by a member who holds both.
 
 There is no other mechanism in version 1: no automatic re-keying, no key agreement.
 
@@ -342,7 +347,7 @@ What the file holds:
 | `exports`, `export_negative` | Encrypted session files, by group key and by passphrase, and files that must fail to open |
 | `sizes` | The limits, the fixed costs and the room left for text |
 
-The negative vectors: one bit changed in the nonce, in the ciphertext, in the tag; another group's key; another AAD; a truncated envelope; one too short; an unknown version and class; a valid envelope whose inner signature is wrong; a message changed by a member and sealed again; a correct signature by a key that is not on the roster; one device's signature under another's key id; and the same kinds in clear mode.
+The negative vectors: one bit changed in the nonce, in the ciphertext, in the tag; another group's key; another AAD; a truncated envelope; one too short; an unknown version and class; a valid envelope whose inner signature is wrong; a message changed by a member and sealed again; a correct signature by a key that is not on the roster; one device's signature under another's key id; a message validly signed for another group and sealed again with this group's key; and the same kinds in clear mode. `other_group` holds that second group and the two envelopes as they are valid there.
 
 The vectors are checked by a second, unrelated implementation: `core/src/jvmTest/.../ProtocolVectorsTest.kt` opens every vector with Google Tink (`AesGcmJce`, `Ed25519Sign`, `Ed25519Verify`, `Hkdf`), PBKDF2 from the JDK, and decodes the messages with `protobuf-java` from `ostie.desc`. Both libraries are test-only dependencies. A real sender uses random nonces; the fixed nonces exist only in the vectors.
 
@@ -358,6 +363,7 @@ Where the two ADRs left a detail open, the simplest sound option was taken. The 
 | Author inside the body | An 8-byte key id (start of the SHA-256 of the public key), not the 32-byte key | 3.4 |
 | HKDF | No salt; labels `OSTIE v1 message key`, `OSTIE v1 export key`, `OSTIE v1 group tag`; sizes 32, 32, 16 | 3.2 |
 | Group tag | 16 bytes, carried beside the envelope by the channels that need it, never inside | 3.3 |
+| Signed bytes | `header ‖ group tag ‖ author ‖ message`: the signature names the group (D-39, amending ADR 0003) | 4.3 |
 | Clear mode | Defined, not just reserved: the same body, signed, without the AES-GCM layer | 5 |
 | Coordinates and time | Fixed 4-byte integers at 10⁻⁷ degree; position time in seconds | 6 |
 | Point symbol | A number (enum) on the radio, not the journal's text | `ostie.proto` |
@@ -365,14 +371,13 @@ Where the two ADRs left a detail open, the simplest sound option was taken. The 
 
 ## 14. Open concerns
 
-These are not changed here because the ADRs are accepted. They are for the maintainers and for the independent review.
+These are not changed here because the ADRs are accepted. They are for the maintainers and for the independent review. (A first concern, that the signature did not name the group, was accepted and fixed on 08/12/2026 as D-39: see section 4.3.)
 
-1. **The signature does not name the group.** The signed bytes are `header ‖ author ‖ message`. Someone who is in two groups with the same person can open that person's message in group A and seal it again, signature untouched, with the key of group B: the members of B see a correctly signed message that its author never sent to them. The same holds for a clear message, which anyone can copy. This is the known weakness of plain sign-then-encrypt (D. Davis, "Defective Sign & Encrypt in S/MIME, PKCS#7, MOSS, PEM, PGP, and XML", USENIX 2001; An, Dodis, Rabin, "On the Security of Joint Signature and Encryption", Eurocrypt 2002). The effect is limited (a real point or position of that person appears in the wrong group; event ids make it appear once), but it is a gap in "signed by the sender" as a reader would understand it. *Proposed fix, no extra byte on the air:* sign `header ‖ group tag ‖ author ‖ message`, the tag being known to both sides and not sent. It changes the signed bytes of ADR 0003, so it needs a decision, and the vectors regenerated.
-2. **PBKDF2 is the weak point of a passphrase export**, as ADR 0003 says itself. 600,000 rounds of HMAC-SHA256 is the current OWASP figure, but the function is not memory-hard: an attacker with graphics cards tests many passphrases per second. The file gives them all they need to try offline. Argon2id (RFC 9106) would be the stronger choice if a maintained implementation on both platforms is ever accepted.
-3. **One long-lived secret, shown as a QR code.** No forward secrecy and no protection once the secret leaks (section 2.3). This follows from D-20 (group key in the invitation) and is accepted there; it is listed so the review sees it stated.
-4. **A member's clock is trusted.** A member (or a stolen phone) can send a position or an event stamped far in the future; it then hides that author's real positions and wins every merge on the fields it touches. D-20 does not cover dishonest members; a bound on how far ahead a stamp may be would be a journal rule, not an envelope rule.
-5. **Ed25519 libraries differ on unusual signatures** (Chalkias, Garillot, Nikolaenko, "Taming the many EdDSAs", 2020): a few malformed signatures are accepted by some libraries and refused by others. Honest signatures are never affected and the roster only holds members' keys, so the risk is two phones disagreeing on a message forged by a member. The vectors do not cover these cases; the review should check Tink and CryptoKit against that paper's vectors.
-6. **The 172-byte figure is not confirmed** (D-28). If the real MeshCore payload is smaller, a new point is the first message to stop fitting (167 bytes with a 6-letter name).
+1. **PBKDF2 is the weak point of a passphrase export**, as ADR 0003 says itself. 600,000 rounds of HMAC-SHA256 is the current OWASP figure, but the function is not memory-hard: an attacker with graphics cards tests many passphrases per second. The file gives them all they need to try offline. Argon2id (RFC 9106) would be the stronger choice if a maintained implementation on both platforms is ever accepted.
+2. **One long-lived secret, shown as a QR code.** No forward secrecy and no protection once the secret leaks (section 2.3). This follows from D-20 (group key in the invitation) and is accepted there; it is listed so the review sees it stated.
+3. **A member's clock is trusted.** A member (or a stolen phone) can send a position or an event stamped far in the future; it then hides that author's real positions and wins every merge on the fields it touches. D-20 does not cover dishonest members; a bound on how far ahead a stamp may be would be a journal rule, not an envelope rule.
+4. **Ed25519 libraries differ on unusual signatures** (Chalkias, Garillot, Nikolaenko, "Taming the many EdDSAs", 2020): a few malformed signatures are accepted by some libraries and refused by others. Honest signatures are never affected and the roster only holds members' keys, so the risk is two phones disagreeing on a message forged by a member. The vectors do not cover these cases; the review should check Tink and CryptoKit against that paper's vectors.
+5. **The 172-byte figure is not confirmed** (D-28). If the real MeshCore payload is smaller, a new point is the first message to stop fitting (167 bytes with a 6-letter name).
 
 ## 15. Not defined in version 1
 
@@ -389,7 +394,7 @@ These are not changed here because the ADRs are accepted. They are for the maint
 | Claim of D-20 | Fulfilled in |
 | --- | --- |
 | Every message is end-to-end encrypted with the group key using AES-256-GCM (encryption plus tamper detection) | 4.2; key in 3.2; vectors `nonce_bit_flipped`, `ciphertext_bit_flipped`, `tag_bit_flipped`, `wrong_key`, `truncated` |
-| … and signed by the sender's device key (Ed25519) | 4.3, 3.4; vectors `wrong_signature`, `author_id_forged`, `author_not_in_group` |
+| … and signed by the sender's device key (Ed25519) | 4.3, 3.4; vectors `wrong_signature`, `author_id_forged`, `author_not_in_group`, `resealed_from_other_group` |
 | An interceptor sees that data passes, its size and timing, but not its content or author | 2.1; the author and signature are inside the sealed body (4.3); the type is inside too (4.1) |
 | Applied on every channel, on top of whatever the channel already does | 4 (one envelope for all transports), 7 (it fits the smallest packet) |
 | At rest: sessions in the app's private storage, protected by the phone | Not a protocol matter: nothing on this page writes outside an export |
@@ -402,12 +407,13 @@ These are not changed here because the ADRs are accepted. They are for the maint
 | Limit: traffic analysis is not hidden | 2.1, 2.3 |
 | Limit: no encryption on amateur radio bands; the talkie transport can send in clear, with a visible warning | 5 |
 
-### D-32, Crypto envelope (ADR 0003)
+### D-32, Crypto envelope (ADR 0003), as amended by D-39
 
 | Claim | Fulfilled in |
 | --- | --- |
 | Ed25519 signature inside AES-256-GCM: sign, then seal | 1, 4.3, 4.4 |
-| `nonce (12) ‖ ciphertext ‖ tag (16)`; body = author key id, message, signature over `aad ‖ author ‖ message`; `aad` = version, class | 4.1 to 4.3 |
+| `nonce (12) ‖ ciphertext ‖ tag (16)`; body = author key id, message, signature; `aad` = version, class | 4.1 to 4.3 |
+| D-39: the signature names the group: it covers `aad ‖ group tag ‖ author ‖ message` (ADR 0003 first said `aad ‖ author ‖ message`) | 4.3; vectors `resealed_from_other_group`, `clear_copied_from_other_group`; test `F11_aMessageSignedForAnotherGroupIsRefusedHere` |
 | Random 96-bit nonce; 2³² messages per key | 4.2 |
 | HKDF-SHA256 sub-keys from the invitation secret, distinct labels: message key, export key, public group tag | 3.2, 3.3 |
 | PBKDF2-HMAC-SHA256, 600,000 rounds, random salt, for a solo passphrase | 10 |
