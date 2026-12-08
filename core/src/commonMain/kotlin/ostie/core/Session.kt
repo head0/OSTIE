@@ -28,6 +28,7 @@ class Session(
         fields: Map<String, String> = emptyMap(),
         visibility: Visibility = Visibility.PRIVATE,
     ): ObjectId {
+        checkValues(fields)
         val id = ObjectId.new()
         append(EventTypes.CREATE, id, fields + mapOf(Fields.KIND to kind, Fields.VISIBILITY to visibility.code))
         return id
@@ -39,6 +40,7 @@ class Session(
         fields: Map<String, String>,
     ) {
         require(Fields.KIND !in fields) { "The kind of an object never changes" }
+        checkValues(fields)
         append(EventTypes.UPDATE, id, fields)
     }
 
@@ -90,6 +92,12 @@ class Session(
             val objectId = e.objectId
             objectId == null || state.visibilityOf(objectId) == Visibility.SHARED
         }
+    }
+
+    /** Refuses what this device must never write itself. What others send is read leniently instead. */
+    private fun checkValues(fields: Map<String, String>) {
+        val photo = fields[Fields.PHOTO]
+        require(photo.isNullOrEmpty() || PhotoRef.isValid(photo)) { "A photo reference is 64 lowercase hex digits" }
     }
 
     private fun append(

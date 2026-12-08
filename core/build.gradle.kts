@@ -23,4 +23,6 @@ kotlin {
 
 tasks.withType<Test>().configureEach {
     useJUnitPlatform()
+    // ObjectsFormatDocTest reads this page: a change to it alone must run the tests again.
+    inputs.file(rootProject.file("docs/formats/objects.md")).withPathSensitivity(PathSensitivity.RELATIVE)
 }
