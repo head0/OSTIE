@@ -12,7 +12,7 @@ An object is not stored as such. It is what remains once every event about it ha
 - `object.update` gives new values for some fields; an empty value removes the field;
 - `object.delete` removes the object for good.
 
-For each field the value of the most recent event wins (the event with the highest stamp), whoever wrote it. Every value is text. A field or a kind a reader does not know is kept and passed on untouched, so a module or a newer version can add its own.
+For each field the value of the most recent event wins (the event with the highest stamp), whoever wrote it. The one exception is `visibility`, which only the creator of the object decides (see "Who decides"). Every value is text. A field or a kind a reader does not know is kept and passed on untouched, so a module or a newer version can add its own.
 
 ## Kinds
 
@@ -34,7 +34,7 @@ Every kind also carries `kind` and `visibility`.
 | Field | Meaning | How the value is written |
 | --- | --- | --- |
 | `kind` | What the object is. | One of the kinds above, or a kind owned by a module. |
-| `visibility` | Whether the object may leave the device. | `private` or `shared`, see below. Absent or unknown reads as `private`. |
+| `visibility` | Whether the object may leave the device. | `private` or `shared`, see below. Absent or unknown reads as `private`. Only the value written by the object's creator counts. |
 | `name` | The one line of text shown with the object (the "one line of text" of F-03, the name of F-20). | Free text, UTF-8. One line by convention; the format does not forbid a line break. |
 | `note` | A longer free text. | Free text, UTF-8. |
 | `lat` | Latitude of a point. | WGS84 decimal degrees as text, `.` as the decimal mark, south negative: `49.6116`. |
@@ -135,40 +135,67 @@ Not defined in version 1: in which folder the files are kept, and how a file rea
 | `private` | The object never leaves the device: no event about it is sent or exported, whatever the channel (F-17). The default (D-06). |
 | `shared` | Every event about the object may be sent to the members of the session and written in an export. |
 
-How the rule is applied (`Session.shareableEvents()`, which `SessionFile.export` and every transport go through):
+### Who decides
+
+Only the **creator** of an object decides its visibility (D-36). The creator is the author of its `object.create` event.
+
+- `visibility` is the one field that does not follow "the most recent value wins, whoever wrote it": only the values written by the creator count, and among them the most recent wins. A `visibility` written by anyone else stays in the journal and has no effect.
+- A device refuses to write the visibility of an object it did not create.
+- As long as the `object.create` event of an object has not arrived, nobody decides: the object is private, is not shown and is not passed on.
+- If two `object.create` events exist for one object, the creator is the author of the earlier one.
+- **Leader (not built yet):** D-36 also lets the leader of a group take any shared object back, for everyone. Groups and their roles do not exist in version 1. The rule will be added in one place, the function `decidesVisibility` of `SessionState.kt`: "or the author is the leader".
+
+### Taking an object back
+
+When the creator makes a shared object private again, the others are told and the object disappears from their devices; the creator keeps it (D-35).
+
+- The `object.update` that holds `visibility: private` and nothing else is the **withdrawal**. It is the only event of a private object that may ever leave a device, and only for an object its creator had shared before.
+- A device writes a change of visibility in an event of its own, apart from any other field changed at the same time, so that a withdrawal never carries anything else.
+- On every device but the creator's, a private object is **withdrawn**: it is not shown and nothing of it is passed on, except the withdrawal itself, so that devices out of the creator's reach learn it too.
+- The events received earlier stay in the journal of the others, and in their backups. What has been sent cannot be taken back; the withdrawal only stops it from being shown and passed on by devices that follow this page.
+- Sharing the object again sends its whole history, and it comes back on the other devices.
+
+### What is sendable
+
+`Session.shareableEvents()`, which `SessionFile.export` and every transport go through:
 
 - The visibility looked at is the **current** one of the object, not the one it had when each event was written.
 - If it is `shared`, every event of the object is sendable, from its creation on.
-- If it is `private`, none is.
+- If it is `private`, none is, except the withdrawal described above.
 - Events that concern no object (the session's name, events of a module without an object) are always sendable.
 - A full backup (`SessionFile.backup`) holds everything, private objects included. It is for oneself only.
 
-What has been sent cannot be taken back: the other devices keep it.
-
 ### What each transition sends
 
-"Sendable" is what `shareableEvents()` contains about the object right after the transition. One test per row, in `SharingTransitionsTest`.
+"Sendable" is what `shareableEvents()` contains about the object right after the transition. "Owner" is the creator's device, "the others" every other device. One test per row, in `SharingTransitionsTest`.
 
-| # | Transition | Sendable events of the object afterwards | What the other side ends up with |
+| # | Transition | Sendable events of the object afterwards | What the others end up with |
 | --- | --- | --- | --- |
 | 1 | Created private | None | Nothing. |
 | 2 | Created shared | Its creation | The object. |
 | 3 | Private → shared | The whole history: creation, every edit made while private, the change of visibility | The object as it is now, and all it has been. What was written while private leaves too. |
-| 4 | Shared → private | None, not even the change of visibility | It keeps the object as it last received it, still marked shared, and is not told. |
-| 5 | Edit while private | None | Nothing. |
+| 4 | Shared → private | The withdrawal only | The object disappears. The owner keeps it. |
+| 5 | Edit while private (never shared) | None | Nothing. |
 | 6 | Edit while shared | The whole history, the edit included | The edit. |
 | 7 | Delete while shared | The whole history and the deletion | The object is removed there too. |
-| 8 | Delete while private (never shared) | None | Nothing. It never had the object. |
-| 9 | Delete after shared → private | None | It keeps the object for ever. See open question 1. |
-| 10 | Shared → private, then another device writes `visibility: shared` later | The whole history, edits made while private included | Everything. See open question 2. |
+| 8 | Delete while private (never shared) | None | Nothing. They never had the object. |
+| 9 | Edit after shared → private | The withdrawal only | Nothing of the edit. |
+| 10 | Delete after shared → private | The withdrawal only; the deletion is not sent | Nothing more is needed: the object is already gone there. A device that missed the withdrawal can still get it. |
+| 11 | Shared → private → shared again | The whole history, edits made while private included | The object comes back, as it is now. |
+| 12 | Someone else writes the visibility of the object | Unchanged: that event has no effect | Unchanged. Nobody but the creator shares an object or takes it back. |
+| 13 | A withdrawal received by another device | That device passes on the withdrawal only | Devices that never hear the owner directly lose the object too. |
+| 14 | A withdrawal reaching a device that never had the object | None from that device | Nothing shown. It learns that an object it never saw was taken back, by whom and when; no content. |
+| 15 | Events arriving in any order, the creation last | None from the receiving device as long as the creation is missing | The same result whatever the order. If the withdrawal is lost, they keep the object. |
+| 16 | Taken back and edited in one go | The withdrawal only: the visibility is written apart from the edit | The object disappears; nothing of the edit. |
+| 17 | `private` written again on an object never shared | None | Nothing: no withdrawal for what was never shared. |
 
-### Open questions
+### Limits of version 1
 
-These rows are tested as they behave today. They are written here because the behaviour may not be the one wanted; nothing has been decided.
-
-1. **A deletion after shared → private is never sent (rows 4 and 9).** Once an object is private again, nothing about it leaves, so the others neither learn that it was withdrawn nor that it was deleted: their copy stays, marked shared, and they go on relaying it.
-2. **Anyone can make a shared object shared again (row 10).** Visibility is merged like any field: the most recent value wins, whoever wrote it. A device that still holds the object as shared and writes its visibility again, after the owner made it private, turns it back to shared on the owner's device, and what the owner wrote in between becomes sendable.
+- **Authors are not checked yet.** The author of an event is what the event says. Until events are signed (D-20), a device that lies about the author, or forges an earlier `object.create`, gets around the rule "only the creator decides". The rule protects against devices that are honest but not up to date.
+- **A backup opened under another device identity.** The creator is a device id. Private objects of a backup opened on a device with a new id are made by "someone else": they are not shown, and their visibility can no longer be changed. A backup must be restored together with its identity.
+- **Deletion is not covered by D-36.** Any member can delete a shared object for everyone, for good.
 
 ## Changes
 
+- **Version 1, sharing rules (D-35, D-36):** only the creator's `visibility` counts; taking a shared object back sends a withdrawal and the object disappears from the other devices. The layout and the field values are unchanged. The two open questions of the first text of this page are closed by these decisions.
 - **Version 1:** first version of this page. Kinds `line` and `area`, fields `colour` and `photo` added; the rest was described in `session-file.md` until then.

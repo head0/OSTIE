@@ -31,8 +31,8 @@ What goes in `fields` is described in [`objects.md`](objects.md): the kinds of o
 
 ## Rules
 
-- **Merging:** each field keeps the value with the highest stamp; a deletion is final. The order of the lines does not matter.
-- **Export:** a file meant for someone else contains only the events of shared objects and session-level events. A private object never appears in it (F-17). What each change of visibility sends is in [`objects.md`](objects.md).
+- **Merging:** each field keeps the value with the highest stamp; a deletion is final. One exception: for `visibility`, only the values written by the object's creator count (D-36, see [`objects.md`](objects.md)). The order of the lines does not matter.
+- **Export:** a file meant for someone else contains only the events of shared objects and session-level events. A private object never appears in it (F-17), with one exception: for an object that was shared and has been taken back, the one event that says so, which holds nothing but `visibility: private` (D-35). What each change of visibility sends is in [`objects.md`](objects.md).
 - **Compatibility:** readers ignore keys they do not know, so a newer version can add keys without breaking older ones. Any other change makes a new version number, and older versions must stay readable (CONTRIBUTING, section 6).
 - **Encryption:** version 1 is plain text. Encrypted export (D-20) will be a new version.
 - **Encrypted export (added 08/12/2026):** the encrypted form is specified in [`docs/protocol/README.md`](../protocol/README.md), section 10. It wraps a plain session file as described on this page, unchanged, and starts with the bytes `OSTIE` instead of `{`. No code writes or reads it yet.
