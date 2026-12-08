@@ -27,7 +27,13 @@ data class CatalogueEntry(
     val names: CatalogueFile? = null,
     /** Elevation of the region, for the hillshade and the terrain tools (D-19). Absent in older catalogues. */
     val relief: CatalogueFile? = null,
-)
+    /** Contour lines of the region (D-31). Absent in older catalogues and for regions without an elevation source. */
+    val contours: CatalogueFile? = null,
+) {
+    /** Everything downloaded with the map, as shown before downloading. */
+    val downloadBytes: Long
+        get() = bytes + listOfNotNull(names, relief, contours).sumOf { it.bytes }
+}
 
 /** The list of ready-made maps the app offers (D-23). */
 @Serializable
@@ -54,7 +60,7 @@ object MapCatalogue {
     /**
      * Reads `catalogue.json`. Throws [IllegalArgumentException] if it is not a version 1 catalogue.
      * A catalogue can come from any address (D-24): a region whose map file name is not a plain
-     * name is left out, and a names or relief file with such a name is ignored.
+     * name is left out, and a names, relief or contours file with such a name is ignored.
      */
     fun parse(text: String): Catalogue {
         val catalogue = json.decodeFromString(Catalogue.serializer(), text)
@@ -67,6 +73,7 @@ object MapCatalogue {
                     region.copy(
                         names = region.names?.takeIf { isPlainFileName(it.file) },
                         relief = region.relief?.takeIf { isPlainFileName(it.file) },
+                        contours = region.contours?.takeIf { isPlainFileName(it.file) },
                     )
                 }
         return catalogue.copy(regions = regions, world = catalogue.world?.takeIf { isPlainFileName(it.file) })

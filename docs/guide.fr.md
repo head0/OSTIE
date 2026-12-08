@@ -10,7 +10,7 @@ OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fo
 2. Au premier lancement, elle te propose des régions. Choisis-en une et télécharge-la, en Wi-Fi de préférence : une région pèse entre 70 et 400 Mo.
 3. C'est tout. La carte reste sur le téléphone et n'expire jamais.
 
-Pas de réseau, ou une carte faite ailleurs ? Sur l'écran **Y · Cartes**, la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux ni son relief.
+Pas de réseau, ou une carte faite ailleurs ? Sur l'écran **Y · Cartes**, la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux, son relief ni ses courbes de niveau.
 
 Pour changer de carte plus tard : bouton **Y · Cartes**. Une seule carte à la fois pour l'instant : la nouvelle remplace l'ancienne.
 
@@ -141,4 +141,5 @@ Tout se fait sans toucher l'écran, sauf taper du texte.
 | « Pas de connexion » dans Cartes | Le téléchargement d'une région a besoin de réseau, une seule fois. Tout le reste marche sans. |
 | La recherche ne trouve pas mon adresse | Tous les numéros de maison ne sont pas dans les données, surtout en France. Cherche la rue seule. |
 | Pas d'altitude ni d'ombrage du relief | Le relief est un fichier téléchargé avec la région. Retélécharge ta région (**Y · Cartes**). |
+| Pas de courbes de niveau | Elles s'affichent à partir du zoom 11, seulement pour les régions qui en ont (le Luxembourg pour l'instant), et viennent avec une région téléchargée depuis décembre 2026. Retélécharge ta région (**Y · Cartes**). |
 | La flèche part dans tous les sens | Éloigne le téléphone du métal et des aimants (coque aimantée, voiture) et tiens-le à plat. |

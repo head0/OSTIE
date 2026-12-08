@@ -188,9 +188,11 @@ class MainActivity : ComponentActivity() {
         val (style, regionInfo) =
             withContext(Dispatchers.IO) {
                 val template = assets.open("map/style.json").bufferedReader().use { it.readText() }
+                val contoursLayers = assets.open("map/contours-layers.json").bufferedReader().use { it.readText() }
                 val world = maps.world()
                 val region = maps.region()
                 val shade = maps.relief()
+                val contours = maps.contours()
                 // The altitudes are read from the same file the hillshade is drawn from.
                 relief?.close()
                 relief = shade?.let { ReliefFile.open(it) }
@@ -199,7 +201,7 @@ class MainActivity : ComponentActivity() {
                     if (world == null && region == null) {
                         null
                     } else {
-                        MapStyle.compose(template, world, region, shade, regionVector = info?.vector ?: true)
+                        MapStyle.compose(template, world, region, shade, info?.vector ?: true, contours, contoursLayers)
                     }
                 style to info
             }

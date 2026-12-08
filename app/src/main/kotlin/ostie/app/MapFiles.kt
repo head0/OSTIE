@@ -43,6 +43,12 @@ class MapFiles(
     /** Puts a downloaded relief file next to the region map. */
     fun installRelief(file: File) = beside(RELIEF)?.let { move(file, it) }
 
+    /** The contour lines of the region map (D-31), if they came with it. */
+    fun contours(): File? = beside(CONTOURS)?.takeIf { it.exists() }
+
+    /** Puts a downloaded contours file next to the region map. */
+    fun installContours(file: File) = beside(CONTOURS)?.let { move(file, it) }
+
     /**
      * Deletes the files of the maps that were replaced. Called once the new map is the one on
      * screen: until then MapLibre still reads the previous files.
@@ -50,7 +56,7 @@ class MapFiles(
     fun removeReplaced() {
         val current = region()?.nameWithoutExtension ?: return
         mapsDir
-            .listFiles { f -> f.nameWithoutExtension != current && f.extension in setOf(MAP, NAMES, RELIEF) }
+            .listFiles { f -> f.nameWithoutExtension != current && f.extension in setOf(MAP, NAMES, RELIEF, CONTOURS) }
             ?.forEach { it.delete() }
     }
 
@@ -156,10 +162,11 @@ class MapFiles(
         const val WORLD = "world.pmtiles"
 
         // Endings of the files of the maps folder: "<name>.pmtiles" is a region map, and
-        // "<name>.names" and "<name>.relief" go with it. The relief is a PMTiles file too, but
-        // must not be taken for a map.
+        // "<name>.names", "<name>.relief" and "<name>.contours" go with it. The relief and the
+        // contours are PMTiles files too, but must not be taken for a map.
         const val MAP = "pmtiles"
         const val NAMES = "names"
         const val RELIEF = "relief"
+        const val CONTOURS = "contours"
     }
 }

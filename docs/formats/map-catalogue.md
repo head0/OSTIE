@@ -39,7 +39,7 @@ A fork can publish its own catalogue in the same format and point its app to it.
 | `attribution` | Credit to show with the maps. |
 | `regions` | The maps offered. `id` is stable across builds; `name` is shown to the user. |
 | `url` | Where to download the file: points to one release, so the catalogue and its files always match. |
-| `bytes` | File size, shown before downloading. |
+| `bytes` | File size. Before downloading, the app shows the size of the map and of every file downloaded with it (`names`, `relief`, `contours`) added up. |
 | `sha256` | Checksum of the file. The app checks it after downloading and keeps the file only if it matches. |
 | `bbox` | Area covered: min longitude, min latitude, max longitude, max latitude (WGS84). |
 | `maxzoom` | Most detailed zoom level in the file (15 ≈ 1:20,000). |

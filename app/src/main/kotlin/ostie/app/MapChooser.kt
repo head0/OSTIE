@@ -147,7 +147,9 @@ private fun Browsing(
         ) {
             val (label, detail) =
                 when (row) {
-                    is MapRow.Region -> row.entry.name to stringResource(R.string.size_mb, row.entry.bytes / 1_000_000)
+                    is MapRow.Region ->
+                        row.entry.name to
+                            stringResource(R.string.size_mb, row.entry.downloadBytes / 1_000_000)
                     is MapRow.Source -> row.source.name to stringResource(R.string.source_cut_here)
                     MapRow.Import -> stringResource(R.string.import_file) to ""
                     MapRow.AddSource -> stringResource(R.string.source_add) to ""

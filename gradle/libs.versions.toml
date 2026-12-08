@@ -12,6 +12,8 @@ ktlint-cli = "1.5.0"
 # Test only: the independent check of the protocol test vectors (D-32).
 tink = "1.24.0"
 protobuf-java = "4.36.2"
+# Test only: Android's org.json is a stub in JVM unit tests (the map style is built with it).
+org-json = "20250517"
 
 [libraries]
 kotlin-test-junit = { module = "org.jetbrains.kotlin:kotlin-test-junit", version.ref = "kotlin" }
@@ -22,6 +24,7 @@ androidx-compose-foundation = { module = "androidx.compose.foundation:foundation
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "activity-compose" }
 tink = { module = "com.google.crypto.tink:tink", version.ref = "tink" }
 protobuf-java = { module = "com.google.protobuf:protobuf-java", version.ref = "protobuf-java" }
+org-json = { module = "org.json:json", version.ref = "org-json" }
 
 [plugins]
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
