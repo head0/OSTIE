@@ -118,6 +118,7 @@ private data class Opened(
 private fun openEnvelope(
     envelope: ByteArray,
     sealer: Sealer,
+    groupTag: ByteArray,
     roster: Map<String, ByteArray>,
 ): Opened {
     if (envelope.size < 2) return Opened("length")
@@ -139,7 +140,8 @@ private fun openEnvelope(
     val message = body.copyOfRange(KEY_ID_SIZE, body.size - SIGNATURE_SIZE)
     val signature = body.copyOfRange(body.size - SIGNATURE_SIZE, body.size)
     val publicKey = roster[author.hex()] ?: return Opened("unknown_author")
-    if (!TinkVerifier.verify(publicKey, header + author + message, signature)) return Opened("signature")
+    // The signature names the group through its tag, which is never sent (D-39).
+    if (!TinkVerifier.verify(publicKey, header + groupTag + author + message, signature)) return Opened("signature")
     return Opened("ok", message)
 }
 
@@ -221,6 +223,7 @@ class ProtocolVectorsTest {
     private val secret = keys.text("secret").unhex()
     private val messageKey = derived("message_key")
     private val exportKey = derived("export_key")
+    private val groupTag = derived("group_tag")
     private val devices = vectors.getValue("devices").jsonObject.mapValues { it.value.jsonObject }
     private val roster: Map<String, ByteArray> =
         devices.values
@@ -283,13 +286,13 @@ class ProtocolVectorsTest {
             val header = vector.text("header").unhex()
             val envelope = vector.text("envelope").unhex()
 
-            val opened = openEnvelope(envelope, sealer, roster)
+            val opened = openEnvelope(envelope, sealer, groupTag, roster)
             assertEquals("ok", opened.outcome, name)
             assertContentEquals(encoded, opened.message, name)
             assertEquals(vector.getValue("fields"), plain(DynamicMessage.parseFrom(messageType, encoded)), name)
 
             // Ed25519 is deterministic: Tink must produce the very signature of the vector.
-            val signed = header + keyId(signer.publicKey) + encoded
+            val signed = header + groupTag + keyId(signer.publicKey) + encoded
             assertEquals(vector.text("signed"), signed.hex(), name)
             assertEquals(vector.text("signature"), signer.sign(signed).hex(), name)
 
@@ -299,7 +302,7 @@ class ProtocolVectorsTest {
             assertEquals(vector.text("body"), body.hex(), name)
             val sealedByTink = header + sealer.seal(body, header)
             assertEquals(envelope.size, sealedByTink.size, name)
-            assertContentEquals(encoded, openEnvelope(sealedByTink, sealer, roster).message, name)
+            assertContentEquals(encoded, openEnvelope(sealedByTink, sealer, groupTag, roster).message, name)
         }
     }
 
@@ -314,7 +317,7 @@ class ProtocolVectorsTest {
             val envelope = vector.text("envelope").unhex()
             assertEquals(CLASS_CLEAR, envelope[1].toInt(), name)
 
-            val opened = openEnvelope(envelope, sealer, roster)
+            val opened = openEnvelope(envelope, sealer, groupTag, roster)
             assertEquals("ok", opened.outcome, name)
             assertContentEquals(encoded, opened.message, name)
             assertEquals(vector.text("signature"), signer.sign(vector.text("signed").unhex()).hex(), name)
@@ -329,9 +332,48 @@ class ProtocolVectorsTest {
         val expected = setOf("length", "version", "class", "aead", "unknown_author", "signature")
         assertEquals(expected, negative.map { it.text("expect") }.toSet(), "every kind of failure has a vector")
         for (vector in negative) {
-            val opened = openEnvelope(vector.text("envelope").unhex(), sealer, roster)
+            val opened = openEnvelope(vector.text("envelope").unhex(), sealer, groupTag, roster)
             assertEquals(vector.text("expect"), opened.outcome, vector.text("name"))
         }
+    }
+
+    @Test
+    fun F11_aMessageSignedForAnotherGroupIsRefusedHere() {
+        // Someone in two groups holds both keys; the author's device is on both rosters (D-39).
+        val other = vectors.getValue("other_group").jsonObject
+        val otherSecret = other.text("secret").unhex()
+        val otherKey =
+            Hkdf.computeHkdf(
+                "HMACSHA256",
+                otherSecret,
+                ByteArray(0),
+                "OSTIE v1 message key".toByteArray(),
+                32,
+            )
+        val otherTag = Hkdf.computeHkdf("HMACSHA256", otherSecret, ByteArray(0), "OSTIE v1 group tag".toByteArray(), 16)
+        assertEquals(other.text("message_key"), otherKey.hex())
+        assertEquals(other.text("group_tag"), otherTag.hex())
+        val otherSealer = TinkSealer(otherKey)
+
+        // Sealed: valid in the other group; its body sealed again with this group's key fails on the signature.
+        val original = other.text("sealed_envelope").unhex()
+        assertEquals("ok", openEnvelope(original, otherSealer, otherTag, roster).outcome)
+        val header = original.copyOf(2)
+        val body = otherSealer.open(original.copyOfRange(2, original.size), header)!!
+        val resealed = header + sealer.seal(body, header)
+        assertEquals("signature", openEnvelope(resealed, sealer, groupTag, roster).outcome)
+        val vector = list("negative").single { it.text("name") == "resealed_from_other_group" }
+        assertContentEquals(
+            body,
+            sealer.open(vector.text("envelope").unhex().let { it.copyOfRange(2, it.size) }, header),
+        )
+
+        // Clear: valid in the other group, refused here, byte for byte the same envelope.
+        val clear = other.text("clear_envelope").unhex()
+        assertEquals("ok", openEnvelope(clear, otherSealer, otherTag, roster).outcome)
+        assertEquals("signature", openEnvelope(clear, sealer, groupTag, roster).outcome)
+        val clearVector = list("negative").single { it.text("name") == "clear_copied_from_other_group" }
+        assertEquals(other.text("clear_envelope"), clearVector.text("envelope"))
     }
 
     @Test

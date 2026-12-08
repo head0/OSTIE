@@ -191,10 +191,11 @@ def header(message_class: int, version: int = VERSION) -> bytes:
     return bytes([version, message_class])
 
 
-def make_body(head: bytes, seed: bytes, message: bytes) -> tuple[bytes, bytes, bytes]:
-    """(signed bytes, signature, body) for a message written by the device `seed`."""
+def make_body(head: bytes, group_tag: bytes, seed: bytes, message: bytes) -> tuple[bytes, bytes, bytes]:
+    """(signed bytes, signature, body) for a message written by the device `seed` for the group `group_tag`."""
     author = key_id(public_key(seed))
-    signed = head + author + message
+    # The group tag is signed but not sent: a message cannot be moved to another group (D-39).
+    signed = head + group_tag + author + message
     signature = sign(seed, signed)
     return signed, signature, author + message + signature
 
@@ -208,7 +209,9 @@ def fixed_nonce(name: str) -> bytes:
     return hashlib.sha256(b"OSTIE vector nonce: " + name.encode()).digest()[:NONCE_SIZE]
 
 
-def open_envelope(envelope: bytes, message_key: bytes, roster: dict[bytes, bytes]) -> tuple[str, bytes | None]:
+def open_envelope(
+    envelope: bytes, message_key: bytes, group_tag: bytes, roster: dict[bytes, bytes]
+) -> tuple[str, bytes | None]:
     """What a receiver does, in the order of README.md section 4.5: ("ok", message) or (failure, None)."""
     if len(envelope) < 2:
         return "length", None
@@ -232,7 +235,7 @@ def open_envelope(envelope: bytes, message_key: bytes, roster: dict[bytes, bytes
     if author not in roster:
         return "unknown_author", None
     try:
-        Ed25519PublicKey.from_public_bytes(roster[author]).verify(signature, head + author + message)
+        Ed25519PublicKey.from_public_bytes(roster[author]).verify(signature, head + group_tag + author + message)
     except InvalidSignature:
         return "signature", None
     return "ok", message
@@ -424,6 +427,7 @@ def build() -> tuple[bytes, bytes]:
     export_key = hkdf(SECRET, LABEL_EXPORT_KEY, 32)
     group_tag = hkdf(SECRET, LABEL_GROUP_TAG, 16)
     other_message_key = hkdf(OTHER_SECRET, LABEL_MESSAGE_KEY, 32)
+    other_group_tag = hkdf(OTHER_SECRET, LABEL_GROUP_TAG, 16)
 
     invitation = Invitation(version=VERSION, secret=SECRET, name=GROUP_NAME)
 
@@ -445,9 +449,9 @@ def build() -> tuple[bytes, bytes]:
     for item in build_messages(Message):
         encoded = encode(item["message"])
         nonce = fixed_nonce(item["name"])
-        signed, signature, body = make_body(sealed_head, SEEDS[item["author"]], encoded)
+        signed, signature, body = make_body(sealed_head, group_tag, SEEDS[item["author"]], encoded)
         envelope = seal(message_key, sealed_head, nonce, body)
-        assert open_envelope(envelope, message_key, roster) == ("ok", encoded)
+        assert open_envelope(envelope, message_key, group_tag, roster) == ("ok", encoded)
         assert len(envelope) == MIN_SEALED + len(encoded)
         by_name[item["name"]] = {"encoded": encoded, "body": body, "envelope": envelope}
         messages.append(
@@ -473,9 +477,9 @@ def build() -> tuple[bytes, bytes]:
     clear = []
     for name, author in [("position", "alice"), ("text", "bob")]:
         encoded = by_name[name]["encoded"]
-        signed, signature, body = make_body(clear_head, SEEDS[author], encoded)
+        signed, signature, body = make_body(clear_head, group_tag, SEEDS[author], encoded)
         envelope = clear_head + body
-        assert open_envelope(envelope, message_key, roster) == ("ok", encoded)
+        assert open_envelope(envelope, message_key, group_tag, roster) == ("ok", encoded)
         by_name["clear_" + name] = {"encoded": encoded, "body": body, "envelope": envelope}
         clear.append(
             {
@@ -501,16 +505,25 @@ def build() -> tuple[bytes, bytes]:
 
     def sealed_by(seed_name: str, key: bytes = message_key, head: bytes = sealed_head, claim: str | None = None):
         nonce = fixed_nonce(f"negative {seed_name} {h(key[:2])} {h(head)} {claim}")
-        signed, signature, body = make_body(head, SEEDS[seed_name], encoded)
+        signed, signature, body = make_body(head, group_tag, SEEDS[seed_name], encoded)
         if claim:
             body = key_id(public_key(SEEDS[claim])) + body[KEY_ID_SIZE:]
         return seal(key, head, nonce, body)
 
-    _, signature, body = make_body(sealed_head, SEEDS["alice"], encoded)
+    _, signature, body = make_body(sealed_head, group_tag, SEEDS["alice"], encoded)
     bad_signature_body = body[:-SIGNATURE_SIZE] + flipped(signature, 0)
     altered_message_body = flipped(body, KEY_ID_SIZE + 3)
     clear_good = by_name["clear_position"]["envelope"]
-    _, _, mallory_clear_body = make_body(clear_head, SEEDS["mallory"], encoded)
+    _, _, mallory_clear_body = make_body(clear_head, group_tag, SEEDS["mallory"], encoded)
+
+    # The same message written by Alice for another group, of which she is also a member.
+    # Someone who is in both groups holds both keys and tries to move it here (D-39).
+    _, _, other_body = make_body(sealed_head, other_group_tag, SEEDS["alice"], encoded)
+    other_sealed = seal(other_message_key, sealed_head, fixed_nonce("other group sealed"), other_body)
+    _, _, other_clear_body = make_body(clear_head, other_group_tag, SEEDS["alice"], encoded)
+    other_clear = clear_head + other_clear_body
+    for envelope in (other_sealed, other_clear):
+        assert open_envelope(envelope, other_message_key, other_group_tag, roster) == ("ok", encoded)
 
     negative_inputs = [
         ("nonce_bit_flipped", flipped(good, 2), "aead", "One bit changed in the nonce."),
@@ -565,11 +578,23 @@ def build() -> tuple[bytes, bytes]:
             "signature",
             "The opened body of a sealed message, sent again in clear: the signature covers the header.",
         ),
+        (
+            "resealed_from_other_group",
+            seal(message_key, sealed_head, fixed_nonce("negative resealed"), other_body),
+            "signature",
+            "Signed by Alice and sealed for another group, then sealed again with this group's key, signature untouched.",
+        ),
+        (
+            "clear_copied_from_other_group",
+            other_clear,
+            "signature",
+            "Clear mode: signed by Alice for another group and sent, unchanged, to this one.",
+        ),
         ("clear_too_short", clear_good[: MIN_CLEAR - 1], "length", "Clear mode, shorter than the smallest envelope."),
     ]
     negative = []
     for name, envelope, expect, note in negative_inputs:
-        got, _ = open_envelope(envelope, message_key, roster)
+        got, _ = open_envelope(envelope, message_key, group_tag, roster)
         assert got == expect, f"{name}: expected {expect}, got {got}"
         negative.append({"name": name, "expect": expect, "note": note, "envelope": h(envelope)})
 
@@ -687,6 +712,14 @@ def build() -> tuple[bytes, bytes]:
         "messages": messages,
         "clear": clear,
         "negative": negative,
+        "other_group": {
+            "note": "A second group with the same roster. Its two envelopes are valid there and must fail here.",
+            "secret": h(OTHER_SECRET),
+            "message_key": h(other_message_key),
+            "group_tag": h(other_group_tag),
+            "sealed_envelope": h(other_sealed),
+            "clear_envelope": h(other_clear),
+        },
         "session_file": SESSION_FILE,
         "exports": exports,
         "export_negative": export_negative,
