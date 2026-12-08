@@ -20,6 +20,15 @@ On 08/12/2026 five parallel agents on the largest model used up Hugo's plan limi
 - Keep answers short. Do not recap what the diff already shows.
 - If the session runs on the largest model at a high effort level and the task is routine implementation, say so once at the start, so that Hugo can switch.
 
+## Sessions and branches
+
+Each Claude Code session works on its own clone and its own branch, and does not see the other sessions. `main` and `docs/STATUS.md` on `main` are the only shared state.
+
+- **At the start**, list the open pull requests (`gh api repos/head0/OSTIE/pulls`). If one touches the files of your task, tell Hugo before writing anything: another session may be on it.
+- **A `claude/*` branch is not open work by itself.** Pull requests are squash-merged, so a merged branch still shows commits "ahead" of `main`. Before calling a branch unfinished, compare its files with `main` (`git diff main <branch> -- <its files>`); if they match, it is done.
+- **The `docs/STATUS.md` update goes in the pull request of the task**, not on a separate branch. A STATUS change that never reaches `main` is invisible to the next session.
+- **After merging, delete the branch** (`gh api -X DELETE repos/head0/OSTIE/git/refs/heads/<branch>`), so that the branch list shows only what is really open.
+
 ## Scope
 
 - Every task ends in something Hugo can verify: a passing test, a map package that opens in a viewer, a conversion matching reference values.
