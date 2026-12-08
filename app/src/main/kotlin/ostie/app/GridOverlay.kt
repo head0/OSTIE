@@ -78,7 +78,7 @@ private const val MARGIN = 0.25
 
 /** The empty grid layers: added before the points, so it is drawn under them. */
 fun Style.addGrid() {
-    for ((id, width, opacity) in listOf(Triple(SUB_GRID_SOURCE, 0.7f, 0.4f), Triple(GRID_SOURCE, 1.2f, 0.65f))) {
+    for ((id, width, opacity) in listOf(Triple(SUB_GRID_SOURCE, 0.8f, 0.5f), Triple(GRID_SOURCE, 1.2f, 0.65f))) {
         addSource(GeoJsonSource(id))
         addLayer(
             LineLayer("$id-layer", id).withProperties(

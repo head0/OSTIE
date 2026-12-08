@@ -1,6 +1,6 @@
 # OSTIE pour les nuls
 
-*Version française du [guide en anglais](guide.md). État du 15/11/2026 : ce guide décrit ce que l'appli fait aujourd'hui, pas ce qui est prévu.*
+*Version française du [guide en anglais](guide.md). État du 08/12/2026 : ce guide décrit ce que l'appli fait aujourd'hui, pas ce qui est prévu.*
 
 OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fois ; ensuite tu peux te repérer, poser des points, mesurer et enregistrer ton trajet en mode avion. Rien ne sort du téléphone.
 
@@ -38,6 +38,7 @@ Bon à savoir :
 | En haut à gauche | La **position du réticule**, en MGRS. La deuxième ligne (« 92 99-6 ») est la version courte, facile à dire à la voix. En dessous, l'**altitude** du sol à cet endroit (« alt. 524 m »). |
 | En bas à droite | Les **boutons**. La lettre devant chaque bouton est celle de la manette qui fait la même chose. |
 | En bas à gauche | Le crédit de la carte (OpenStreetMap). |
+| Sur la carte | La **grille** : des traits sombres fins avec des numéros (voir plus bas). |
 
 Tu déplaces la carte avec un doigt et tu zoomes avec deux, comme partout.
 
@@ -49,7 +50,21 @@ Tu déplaces la carte avec un doigt et tu zoomes avec deux, comme partout.
 | Poser un point | Mets le réticule à l'endroit voulu, puis appuie sur **Volume +**. |
 | Trouver un endroit | **X · Chercher**, puis tape un nom, une adresse ou des coordonnées. Touche un résultat : la carte s'y rend. |
 | Aller quelque part | Mets le réticule sur la destination, puis **B · Y aller**. Une flèche, un cap et une distance s'affichent. **B** à nouveau pour arrêter. |
-| Tout le reste | **START · Menu**. |
+| Tout, y compris ce qui précède | **START · Menu** : chaque action y a sa ligne. Les flèches pour choisir, **A** pour faire, **B** pour fermer. |
+
+## La grille
+
+C'est la grille MGRS, celle dans laquelle est écrite la position en haut à gauche. Ce qu'elle montre dépend du zoom :
+
+| Vue | Traits |
+| --- | --- |
+| Large | Tous les 10 km. Très large : tous les 100 km, marqués des lettres des carrés. De plus loin encore : pas de grille. |
+| Moyenne | Des carrés de 1 km, numérotés comme la position courte : dans « 92 99-6 », le carré est à droite du trait **92** et au-dessus du trait **99**. |
+| Proche | La même chose, et chaque carré coupé en neuf par des traits plus fins. Ils se numérotent comme un pavé de chiffres : 1 2 3 en bas, 7 8 9 en haut. Le « -6 » de la position dit lequel. |
+
+Pour la cacher ou la remontrer : **START · Menu** → **Masquer la grille** / **Afficher la grille**. L'appli retient ton choix.
+
+Sur le méridien 6° E (et à toute autre limite entre deux zones UTM), les traits changent de direction : c'est normal.
 
 ## 4. Chercher
 
@@ -68,7 +83,7 @@ Les lieux et adresses viennent d'un fichier téléchargé avec la région. Si la
 
 ## 5. Les points et leurs symboles
 
-**Volume +** pose un point simple, d'un seul appui.
+**Volume +** pose un point simple, d'un seul appui (ou **START · Menu** → **Poser un point**).
 
 Pour un point avec un symbole : **START · Menu** → **Point avec un symbole…**, choisis, puis **A · Poser**.
 
@@ -128,7 +143,7 @@ Tout se fait sans toucher l'écran, sauf taper du texte.
 | B | Y aller / Arrêter ; dans un panneau : fermer |
 | X | Chercher |
 | Y | Cartes |
-| START | Menu |
+| START | Menu (toutes les actions y sont) |
 | SELECT | Formats de position |
 | Flèches | Se déplacer dans un panneau |
 

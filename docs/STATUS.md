@@ -1,6 +1,6 @@
 # Status
 
-*Updated 08/12/2026, phase 2 started. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
+*Updated 08/12/2026, block 1 of phase 2 merged. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
 
 ## Phase 1: where each stream stands
 
@@ -25,11 +25,13 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 | 1. Contours on the map | **Done** (#37) | The catalogue's `contours` file is downloaded with the region and stored as `<map>.contours`; drawn by default, no switch, just above the hillshade and under the water; the size shown in **Y · Maps** now counts every file of the region. Only Luxembourg has contours (the only region with an elevation source) | Catalogue and style tests (layer order, nothing without the file); *Publish maps* run by hand: release `maps-20261208-2001` has `luxembourg.contours.pmtiles` (17 MB), its checksum matches the catalogue, its header says vector tiles, zooms 11 to 14. **Seen by Hugo on a Galaxy S7 on 08/12/2026:** the lines are clean and the map runs well |
 | M1. Release clean-up (`OSTIE-Maps` #6) | **Done** | *Publish maps* keeps the two releases published last | A CI test on three releases whose commit order and publication order differ |
 | M2. Contours every 5 m (`OSTIE-Maps` #7, D-49) | **Merged**, not published | A line every 5 m in the zoom-14 tiles for LiDAR and RGE ALTI regions; contours file version 2; zooms 11 to 13 and Copernicus regions unchanged | Format checks in CI; whole Luxembourg built: 25.5 MB (17.2 MB before), largest tile 26 kB; zooms 11 to 13 byte-identical to the files built before |
+| 1. Grid, menu, hillshade (F-15, D-44, D-48, D-49) | **Merged**, not seen on the S7 | MGRS grid drawn when the map stops, under the points: 10 km lines, then 1 km squares, then each square in nine (100 km lines from 250 km of width, none beyond 1,500 km). A menu line hides it, kept after a restart. The menu, now in two columns, also has My position, Go there / Stop navigating, Search, Maps and Drop a point. Hillshade exaggeration 0.6 | Tests for the step at each zoom, the cut at 6° E, the numbers against the short reference, the keypad lines, a menu line for every bound action, the hidden grid after a restart. On an emulator set to the S7 screen size, with an old small map: the four zoom levels, the 6° E limit, the menu with buttons, hide, restart, show, search opened from the menu |
 
 ## Not verified
 
 - The iOS build of the core (CI runs it on demand only).
 - On a real phone only the contours were looked at (Galaxy S7, 08/12/2026). Not measured: the Galaxy S7 budgets, the navigation arrow against a compass, the memory taken by nine log pieces (about 11 MB at the busiest).
+- Block 1 on a real phone: legibility of the grid on the topo map, smoothness while dragging, the hillshade at 0.6 on Luxembourg.
 - BD TOPO beyond one département; no BD TOPO region is published.
 - Contours every 5 m (D-49, `OSTIE-Maps` #7): built for the whole of Luxembourg on a GitHub runner, not yet in a release nor seen on the Galaxy S7. The publication of 08/12/2026 21:45 UTC failed (Geofabrik unreachable from the runner); a second run was started at 21:47.
 - RGE ALTI on a whole French region, and on sharp crests (the 5 m grid read up to 7 m low on two limestone crests).
@@ -49,6 +51,8 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 ## Open questions for Hugo
 
+- Is 0.6 the right hillshade? (D-49: tuned on the phone.)
+
 - The floor device: D-18 names the Galaxy S7, which is to be replaced (`NEXT.md`). Not chosen on 08/12/2026 (D-46): the phase-2 blocks are tested on Hugo's Galaxy S7, and the budgets of D-18 stay unmeasured.
 
 Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reach everything (D-44); no "area around me" at first launch (D-45); order of phase 2 and a real phone after every block (D-46); export split into giving and backup (D-47).
@@ -58,7 +62,8 @@ Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reac
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
 1. Hugo downloads Luxembourg again once the 5 m contours are published, and looks at them on the Galaxy S7.
-2. Block 1: MGRS grid lines on the map (F-15), a menu that lists every action (D-44), a stronger hillshade (D-49).
+2. Hugo checks block 1 on the Galaxy S7 (see its line in the plan).
+3. Block 2: the track is recorded with the screen off (F-02).
 
 Contours for the French regions wait for RGE ALTI to be tried on a whole region (see *Not verified*); Hugo chose on 08/12/2026 to keep Luxembourg alone for now.
 

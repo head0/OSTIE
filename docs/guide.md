@@ -1,6 +1,6 @@
 # OSTIE for beginners
 
-*[Version française](guide.fr.md). As of 2026-11-15: this guide describes what the app does today, not what is planned. Button names are the English ones; the app shows French names on a phone set to French.*
+*[Version française](guide.fr.md). As of 2026-12-08: this guide describes what the app does today, not what is planned. Button names are the English ones; the app shows French names on a phone set to French.*
 
 OSTIE is a map that works without a network. You download a region once; after that you can find your way, drop points, measure and record your track in airplane mode. Nothing leaves the phone.
 
@@ -38,6 +38,7 @@ Good to know:
 | Top left | The **position of the crosshair**, in MGRS. The second line ("92 99-6") is the short form, easy to say aloud. Under it, the **altitude** of the ground there ("alt. 524 m"). |
 | Bottom right | The **buttons**. The letter before each one is the gamepad button that does the same. |
 | Bottom left | The map credit (OpenStreetMap). |
+| On the map | The **grid**: thin dark lines with numbers (see below). |
 
 Move the map with one finger and zoom with two, as everywhere.
 
@@ -49,7 +50,21 @@ Move the map with one finger and zoom with two, as everywhere.
 | Drop a point | Put the crosshair on the place, then press **Volume +**. |
 | Find a place | **X · Search**, then type a name, an address or coordinates. Touch a result: the map goes there. |
 | Go somewhere | Put the crosshair on the destination, then **B · Go there**. An arrow, a bearing and a distance appear. **B** again to stop. |
-| Everything else | **START · Menu**. |
+| Everything, these included | **START · Menu**: every action is a line there. Arrows to choose, **A** to do it, **B** to close. |
+
+## The grid
+
+The grid is the MGRS grid, the one the position at the top left is written in. What it shows depends on the zoom:
+
+| View | Lines |
+| --- | --- |
+| Wide | Every 10 km. Very wide: every 100 km, marked with the letters of the squares. From farther still: no grid. |
+| Medium | 1 km squares, numbered like the short position: in "92 99-6", the square is right of line **92** and above line **99**. |
+| Close | The same, and each square cut in nine by thinner lines. They are numbered like a phone keypad upside down: 1 2 3 at the bottom, 7 8 9 at the top. The "-6" of the position says which one. |
+
+To hide it, or show it again: **START · Menu** → **Hide the grid** / **Show the grid**. The app remembers your choice.
+
+On the 6° E meridian (and every other limit between two UTM zones) the lines change direction: that is normal.
 
 ## 4. Searching
 
@@ -68,7 +83,7 @@ Places and addresses come from a file downloaded with the region. If the search 
 
 ## 5. Points and their symbols
 
-**Volume +** drops a plain point, in one press.
+**Volume +** drops a plain point, in one press (or **START · Menu** → **Drop a point**).
 
 For a point with a symbol: **START · Menu** → **Point with a symbol…**, choose, then **A · Drop**.
 
@@ -128,7 +143,7 @@ Everything can be done without touching the screen, except typing text.
 | B | Go there / Stop; in a panel: close |
 | X | Search |
 | Y | Maps |
-| START | Menu |
+| START | Menu (every action is in it) |
 | SELECT | Position formats |
 | Arrows | Move in a panel |
 
