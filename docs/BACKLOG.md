@@ -20,3 +20,7 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 | Protocol, not defined in version 1: how keys enter the roster, how a new secret reaches members after a removal, fragmentation, acknowledgements | Group mode | Protocol spec, section 15 |
 | Worked examples from the NGA standard as cited MGRS test rows | NGA's site is not reachable from the build session | MGRS, 08/12/2026 |
 | Time PBKDF2 (600,000 rounds) on the floor device before freezing the number | Needs the device | ADR 0003 |
+| **Blocker for import (F-18):** a backup opened on a new install hides its private objects, because the creator is the device's identity (D-36) | Not reachable until import exists | Sharing rules, 08/12/2026 |
+| A sentence in the guide on what taking a point back does and does not do (the others keep the data) | No sharing screen yet | Sharing rules, 08/12/2026 |
+| The compact radio encoding needs a case for "taken back" (an update holding only `visibility: private`) | Group mode | Sharing rules, 08/12/2026 |
+| Session log: keep only the open piece in memory and the others on disk, if nine pieces (about 11 MB) are too much for the floor device | Needs the device | Session log, 08/12/2026 |
