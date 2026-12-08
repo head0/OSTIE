@@ -5,7 +5,7 @@ Read `docs/STATUS.md` first: current state, what is next, open questions. Then r
 ## Where things are written
 
 - Project rules: `CONTRIBUTING.md`. Decisions: `docs/DECISIONS.md` (a decision is only changed by a new entry). Requirements: `docs/specification.md`.
-- One-page brief: `docs/BRIEF.md`. Plan: `docs/PLAN-phase1.md`. Parked ideas: `docs/BACKLOG.md`, never in code.
+- One-page brief: `docs/BRIEF.md`. Plans: `docs/PLAN-phase1.md` (done), `docs/PLAN-phase2.md` (current). Parked ideas: `docs/BACKLOG.md`, never in code.
 - Maps are built in `head0/OSTIE-Maps`.
 
 ## Budget (D-41)
@@ -22,7 +22,7 @@ On 08/12/2026 five parallel agents on the largest model used up Hugo's plan limi
 
 ## Sessions and branches
 
-Each Claude Code session works on its own clone and its own branch, and does not see the other sessions. `main` and `docs/STATUS.md` on `main` are the only shared state.
+Each Claude Code session works on its own branch and does not see the other sessions. Hugo's folder can be open in several sessions at once: do not switch branch in it. Work in your own worktree (`git worktree add ../OSTIE-<task> -b claude/<task> origin/main`), remove it when the pull request is merged, and check `git branch --show-current` before every commit (on 08/12/2026 a commit landed on another session's pull request). `main` and `docs/STATUS.md` on `main` are the only shared state.
 
 - **At the start**, list the open pull requests (`gh api repos/head0/OSTIE/pulls`). If one touches the files of your task, tell Hugo before writing anything: another session may be on it.
 - **A `claude/*` branch is not open work by itself.** Pull requests are squash-merged, so a merged branch still shows commits "ahead" of `main`. Before calling a branch unfinished, compare its files with `main` (`git diff main <branch> -- <its files>`); if they match, it is done.

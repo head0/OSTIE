@@ -47,18 +47,17 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 ## Open questions for Hugo
 
-- The four-button rule against today's eight bound actions.
-- D-16 rejects elevation profile and line of sight; both shipped in pull request #14. Which one gives way?
-- The Galaxy S7 is to be replaced as the reference phone (`NEXT.md`); D-18 still names it.
+- The floor device: D-18 names the Galaxy S7, which is to be replaced (`NEXT.md`). Not chosen on 08/12/2026 (D-46): the phase-2 blocks are tested on the phone Hugo has, and the budgets of D-18 stay unmeasured.
+
+Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reach everything (D-44); no "area around me" at first launch (D-45); order of phase 2 and a real phone after every block (D-46); export split into giving and backup (D-47).
 
 ## Next
 
-Phase 2, solo mode in the app, can now pick up what phase 1 built. Suggested order, each ending in an APK to test:
+The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
-1. MGRS grid lines on the map (F-15), from `GridLines`.
-2. Private or shared switch on a point (F-17), with the sentence on what taking a point back does.
-3. Session log screen and its files (F-22).
-4. Lines and areas (F-20).
+1. Hugo's phone check of the contours APK (#37).
+2. `OSTIE-Maps`, block M1: the release clean-up of *Publish maps* (see *Not verified*).
+3. Block 1: MGRS grid lines on the map (F-15), and a menu that lists every action (D-44).
 
 Contours for the French regions wait for RGE ALTI to be tried on a whole region (see *Not verified*); Hugo chose on 08/12/2026 to keep Luxembourg alone for now.
 

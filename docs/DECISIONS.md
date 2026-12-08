@@ -219,3 +219,34 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Why:** before, any member could delete a shared object for everyone, for good: more power than the leader's own (D-36). Same rule for sharing and for deleting: "my point, my choice", and the leader above everyone.
 **Consequence:** a member cannot remove someone else's shared point from their own map; hiding it on one's own phone would be a separate, local thing (backlog).
 **Now and later:** the creator rule is built in the core now; the leader part comes with group roles, like D-36.
+
+### D-43 — Elevation profile and line of sight stay, inside Measure · accepted · 08/12/2026
+**Choice (Hugo):** the profile, the height gain and loss and the line of sight shipped in pull request #14 stay, as lines of the Measure panel. No screen of their own, no 3D, no visibility computed over an area.
+**Why:** they cost one panel and no setting, they come from the relief file the region already carries, and they answer a field question ("can I be seen from there?").
+**Refines** D-16, whose rejected list named line of sight and elevation profiles. The rest of D-16 stands.
+
+### D-44 — Four commands reach everything; the other buttons are shortcuts · accepted · 08/12/2026
+**Choice (Hugo):** every action of the app is a line of the menu, and the menu is driven with four commands: arrows, confirm, close, menu. Any other bound button (Volume +, X, Y, SELECT…) is a shortcut to something the menu also offers, never the only way.
+**Why:** this is the "four-button rule" `STATUS.md` asked about, which was written nowhere. A phone in a sleeve with four controls can do everything; a gamepad only goes faster. A new feature adds a menu line, not a button.
+**Consequence:** on 08/12/2026 the menu lacks My position, Go to, Search and Maps; they are added in block 1 of `PLAN-phase2.md`. Typing text still needs touch (D-27).
+**Refines** F-05.
+
+### D-45 — First launch offers the catalogue regions only · accepted · 08/12/2026
+**Choice (Hugo):** the fourth way of D-29 (offering the area around the user at first launch) is dropped. At first launch the app offers the regions of the catalogue, as it does today.
+**Why:** no source can serve it. D-23 rejected cutting on the fly from Protomaps' daily builds, and there is no server of our own (D-04). Outside the published regions the three other ways remain: a file, a region, a source added by address.
+**Replaces** way 4 of D-29. The rest of D-29 stands.
+
+### D-46 — Phase 2: the order, and a real phone after every block · accepted · 08/12/2026
+**Choice (Hugo):** phase 2 (solo mode in the app) runs in this order, one block per session: MGRS grid lines; track recorded with the screen off; several maps on the phone at once; private or shared switch; session log screen; lines and areas; several sessions (F-16); export and import. Each block ends with the CI APK installed by Hugo on a real phone, starting with the contours APK.
+**Why:** what serves alone in the field comes before what prepares sharing. A track that stops in the pocket and a cut area that erases the region are the two traps of today's app. Nothing has run on a real phone yet, and eight blocks should not rest on a defect a phone would have shown.
+**Not decided:** the floor device. D-18 stands; until Hugo chooses, the tests are made on the phone he has and the budgets of D-18 stay unmeasured.
+**Plan:** [`PLAN-phase2.md`](PLAN-phase2.md).
+
+### D-47 — Export is two things: giving first, backup later · accepted · 08/12/2026
+**Choice (Hugo):** F-18 is split in two.
+- *Giving:* a session file holding the shared objects only, plus GPX, KML and GeoJSON. Built in phase 2. The file is in clear: what is shared is meant to be given, and GPX and KML cannot be sealed anyway.
+- *Backup:* everything, private objects included, with the identity of the device so that the creator rules (D-36, D-42) still hold after a restore, sealed with a passphrase (D-20, D-32). It waits for the crypto envelope to exist in the app.
+**Why:** in solo everything is private by default, so "the shared objects" and "a copy of all my work" are two different needs. The second one needs encryption and the identity to travel (the import blocker of `STATUS.md`); the first needs neither.
+**Limit:** until backup exists, a lost phone loses its private objects.
+**Consequence:** the private or shared switch and several sessions come before export in phase 2. Before import exists, the app's delete action must check `Session.mayDecide` (backlog).
+**Refines** F-18 and D-20: a given file is not encrypted until the envelope is in the app; in a group it will be sealed with the group key.
