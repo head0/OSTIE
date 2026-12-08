@@ -39,3 +39,4 @@ A line (a track) keeps its points in fields named `path.0`, `path.1`, `path.2`â€
 - **Export:** a file meant for someone else contains only the events of shared objects and session-level events. A private object never appears in it (F-17).
 - **Compatibility:** readers ignore keys they do not know, so a newer version can add keys without breaking older ones. Any other change makes a new version number, and older versions must stay readable (CONTRIBUTING, section 6).
 - **Encryption:** version 1 is plain text. Encrypted export (D-20) will be a new version.
+- **Encrypted export (added 08/12/2026):** the encrypted form is specified in [`docs/protocol/README.md`](../protocol/README.md), section 10. It wraps a plain session file as described on this page, unchanged, and starts with the bytes `OSTIE` instead of `{`. No code writes or reads it yet.
