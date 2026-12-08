@@ -55,8 +55,8 @@ Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reac
 
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
-1. `OSTIE-Maps`, block M2, after M1: contours every 5 m in the close view (D-49), then a run of *Publish maps*.
-2. `OSTIE-Maps`, block M1: the release clean-up of *Publish maps* (see *Not verified*).
+1. `OSTIE-Maps`, block M1: the release clean-up of *Publish maps* (see *Not verified*).
+2. `OSTIE-Maps`, block M2: contours every 5 m in the close view (D-49), then a run of *Publish maps*.
 3. Block 1: MGRS grid lines on the map (F-15), and a menu that lists every action (D-44).
 
 Contours for the French regions wait for RGE ALTI to be tried on a whole region (see *Not verified*); Hugo chose on 08/12/2026 to keep Luxembourg alone for now.
