@@ -24,6 +24,13 @@ jobs:
       - name: Core and transport tests, common code compiled for every target
         run: ./gradlew :core:build :transport:build
 
+      # The protocol test vectors must be exactly what their script makes (docs/protocol/).
+      - name: Protocol test vectors match their script
+        run: |
+          python3 -m venv "$RUNNER_TEMP/vectors"
+          "$RUNNER_TEMP/vectors/bin/pip" install --quiet -r tools/protocol/requirements.txt
+          "$RUNNER_TEMP/vectors/bin/python" tools/protocol/make_vectors.py --check
+
       # The light world map ships inside the app (D-23). Rebuilt once a month, kept in the cache otherwise.
       - name: Month of the world map
         id: month
