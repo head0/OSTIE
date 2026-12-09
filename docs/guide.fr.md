@@ -23,6 +23,10 @@ Là où deux cartes couvrent le même endroit, **une seule est dessinée** : cel
 - Une région téléchargée de nouveau remplace sa propre copie, et rien d'autre. Une carte ouverte depuis un fichier, ou découpée sur un serveur de cartes, est une carte de plus, nommée d'après sa date.
 - La recherche lit les noms de lieux de toutes les cartes (un lieu présent dans deux cartes n'est listé qu'une fois). L'altitude, le profil et la ligne de vue viennent de la carte du dessus qui couvre le point et qui a un relief.
 - Une carte qui était déjà sur ton téléphone avant cette version reste, listée sous sa date.
+- Chaque carte montre ce que pèsent ses fichiers sur le téléphone, et le haut de l'écran donne la place libre.
+- **Un téléchargement qui ne s'est pas terminé** (tu as quitté l'écran, le Wi-Fi a coupé) : la carte est là, et sa ligne dit ce qui manque, par exemple *Manque : les courbes de niveau*, même sans réseau. Avec une connexion, **Y · Récupérer ce qui manque** ne télécharge que ces fichiers, pas la carte une seconde fois ; le poids en Mo est annoncé avant.
+- **Mise à jour disponible :** quand tu ouvres l'écran avec une connexion, une région dont les fichiers ont changé au catalogue le dit. **Y · Mettre à jour** télécharge la région de nouveau (le poids est sur le bouton) et remplace sa propre copie. Rien n'est jamais téléchargé sans que tu appuies.
+- Une carte qui était sur ton téléphone avant cette version, ou que tu as ouverte depuis un fichier ou découpée toi-même, ne dit jamais *manque* ni *mise à jour disponible* : l'app ne sait pas d'où elle vient. Télécharge sa région une fois de nouveau et elle le saura.
 - La carte du monde est sous toutes les autres et n'est pas dans la liste.
 
 ### Une carte venue d'un autre serveur
@@ -166,6 +170,6 @@ Tout se fait sans toucher l'écran, sauf taper du texte.
 | La carte est floue quand je zoome | Tu es en dehors de la région téléchargée : il ne reste que la carte du monde, peu détaillée. |
 | « Pas de connexion » dans Cartes | Le téléchargement d'une région a besoin de réseau, une seule fois. Tout le reste marche sans. |
 | La recherche ne trouve pas mon adresse | Tous les numéros de maison ne sont pas dans les données, surtout en France. Cherche la rue seule. |
-| Pas d'altitude ni d'ombrage du relief | Le relief est un fichier téléchargé avec la région. Retélécharge ta région (**Y · Cartes**). |
+| Pas d'altitude ni d'ombrage du relief | Le relief est un fichier téléchargé avec la région. Retélécharge ta région (**Y · Cartes**), ou appuie sur **Y · Récupérer ce qui manque** si la ligne de la carte dit que le relief manque. |
 | Pas de courbes de niveau | Elles s'affichent à partir du zoom 11, seulement pour les régions qui en ont (le Luxembourg pour l'instant), et viennent avec une région téléchargée depuis décembre 2026. Retélécharge ta région (**Y · Cartes**). |
 | La flèche part dans tous les sens | Éloigne le téléphone du métal et des aimants (coque aimantée, voiture) et tiens-le à plat. |
