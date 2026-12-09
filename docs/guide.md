@@ -47,6 +47,12 @@ Good to know:
 - More than 20,000 tiles at once is refused: ask for less detail, or a smaller area.
 - **X · Forget** removes a source from the list. Maps already cut from it stay.
 
+### Keep OSTIE usable over the lock screen
+
+Also for experts: it only works while expert mode is on. **START · Menu** → **Over lock screen: off** (A) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart.
+
+When it is on, the screen still switches off as usual, and when you wake the phone you find OSTIE at once, without typing the password. **Whoever wakes the phone sees your map, your position and your points without the password.** The phone stays locked for everything else: pressing Home or opening another app asks for the password. Turn expert mode off and OSTIE goes back behind the lock screen at once; the choice comes back when you turn expert mode on again. Importing a map file opens the phone's file picker, which asks for the password first.
+
 ## 2. The screen
 
 | Where | What |

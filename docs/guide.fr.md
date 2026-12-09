@@ -47,6 +47,12 @@ Bon à savoir :
 - Plus de 20 000 tuiles d'un coup, c'est refusé : demande moins de détail, ou une zone plus petite.
 - **X · Oublier** retire une source de la liste. Les cartes déjà découpées restent.
 
+### Garder OSTIE utilisable par-dessus l'écran de verrouillage
+
+Aussi pour les experts : ça ne marche que si le mode expert est allumé. **START · Menu** → **Sur l'écran verrouillé : désactivé** (A) l'allume ; la même ligne l'éteint. C'est éteint au départ et le choix est gardé après un redémarrage.
+
+Quand c'est allumé, l'écran s'éteint comme d'habitude, et en rallumant le téléphone tu retrouves OSTIE tout de suite, sans taper le mot de passe. **Quiconque rallume le téléphone voit ta carte, ta position et tes points sans le mot de passe.** Le téléphone reste verrouillé pour tout le reste : la touche Accueil ou une autre application demande le mot de passe. Si tu éteins le mode expert, OSTIE repasse tout de suite derrière l'écran de verrouillage ; le choix revient quand tu rallumes le mode expert. Importer un fichier carte ouvre le sélecteur de fichiers du téléphone, qui demande d'abord le mot de passe.
+
 ## 2. L'écran
 
 | Où | Quoi |
