@@ -15,7 +15,7 @@ internal object Look {
     val PANEL = Color(0xB3000000)
 
     /** The menu and the search, position formats, symbols and maps panels. */
-    val SHEET = Color(0xE6000000)
+    val SHEET = Color(0xF2000000)
 
     val TEXT = Color.White
 
