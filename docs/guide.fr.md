@@ -25,6 +25,7 @@ Là où deux cartes couvrent le même endroit, **une seule est dessinée** : cel
 - Une carte qui était déjà sur ton téléphone avant cette version reste, listée sous sa date.
 - Chaque carte montre ce que pèsent ses fichiers sur le téléphone, et le haut de l'écran donne la place libre.
 - **Un téléchargement qui ne s'est pas terminé** (tu as quitté l'écran, le Wi-Fi a coupé) : la carte est là, et sa ligne dit ce qui manque, par exemple *Manque : les courbes de niveau*, même sans réseau. Avec une connexion, **Y · Récupérer ce qui manque** ne télécharge que ces fichiers, pas la carte une seconde fois ; le poids en Mo est annoncé avant.
+- **L'écran s'éteint pendant un téléchargement** (téléphone dans la poche) : Android continue le transfert ; OSTIE attend et ne touche pas à la carte tant que tu ne rallumes pas. Il installe alors la carte, l'affiche et le dit. Les noms, le relief et les courbes de niveau d'une région viennent après sa carte : si la carte est arrivée écran éteint, ils sont récupérés une fois l'écran rallumé.
 - **Mise à jour disponible :** quand tu ouvres l'écran avec une connexion, une région dont les fichiers ont changé au catalogue le dit. **Y · Mettre à jour** télécharge la région de nouveau (le poids est sur le bouton) et remplace sa propre copie. Rien n'est jamais téléchargé sans que tu appuies.
 - Une carte qui était sur ton téléphone avant cette version, ou que tu as ouverte depuis un fichier ou découpée toi-même, ne dit jamais *manque* ni *mise à jour disponible* : l'app ne sait pas d'où elle vient. Télécharge sa région une fois de nouveau et elle le saura.
 - La carte du monde est sous toutes les autres et n'est pas dans la liste.
@@ -132,6 +133,7 @@ Bon à savoir :
 
 - **Volume +** pose toujours un point simple : un symbole se choisit toujours exprès, dans le panneau. Le panneau s'ouvre sur le dernier symbole choisi, pour poser vite dix points du même type.
 - **Changer ou supprimer un point** : mets le réticule dessus, ouvre le même menu. Le panneau affiche le nom du point, avec **A · Changer** et **X · Supprimer**.
+- **Enregistré tout de suite :** un point posé, changé ou supprimé est écrit dans le téléphone aussitôt. Si OSTIE ou le téléphone s'arrête, il est là au démarrage suivant.
 
 ## 6. Mesurer
 

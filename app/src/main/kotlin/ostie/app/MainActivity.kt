@@ -14,6 +14,7 @@ import android.location.LocationListener
 import android.location.LocationManager
 import android.net.Uri
 import android.os.Bundle
+import android.util.Log
 import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
@@ -48,6 +49,7 @@ import ostie.core.HybridClock
 import ostie.core.Kinds
 import ostie.core.MapObject
 import ostie.core.ObjectId
+import ostie.core.PointEdits
 import ostie.core.PointSymbols
 import ostie.core.Session
 import ostie.core.grid.CoordinateFormat
@@ -64,7 +66,6 @@ import ostie.core.search.Hit
 import ostie.core.search.Place
 import ostie.core.search.Search
 import java.io.File
-import java.io.IOException
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
@@ -90,6 +91,9 @@ class MainActivity : ComponentActivity() {
 
     /** Where the top of the screen points, in degrees from magnetic north; `null` without a compass. */
     private var heading by mutableStateOf<Int?>(null)
+
+    /** Map work waits for OSTIE to be on screen (audit, finding 4); its waits are logged for the S7. */
+    private val onScreen = OnScreen { Log.i(TAG, it) }
 
     private val sessions by lazy { SessionStore(File(filesDir, "sessions").apply { mkdirs() }, me, clock) }
     private val maps by lazy { MapFiles(this) }
@@ -130,6 +134,13 @@ class MainActivity : ComponentActivity() {
         mapView = MapView(this)
         mapView.onCreate(savedInstanceState)
         lifecycle.addObserver(MapViewLifecycle(mapView))
+        lifecycle.addObserver(
+            object : DefaultLifecycleObserver {
+                override fun onStart(owner: LifecycleOwner) = onScreen.set(true)
+
+                override fun onStop(owner: LifecycleOwner) = onScreen.set(false)
+            },
+        )
         mapView.getMapAsync(::onMapReady)
 
         gamepad = gamepadConnected()
@@ -221,6 +232,7 @@ class MainActivity : ComponentActivity() {
      * the user left it.
      */
     private suspend fun loadStyle(moveToMap: Boolean) {
+        onScreen.await("Drawing the maps")
         val m = map ?: return
         drawnLater?.cancel()
         val style =
@@ -239,6 +251,8 @@ class MainActivity : ComponentActivity() {
                     MapStyle.compose(template, world, installed, contoursLayers)
                 }
             }
+        // The screen may have gone off while the files were read.
+        onScreen.await("Drawing the maps")
         if (style == null) toast(getString(R.string.no_map_found))
         m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE)) {
             it.addGrid()
@@ -359,6 +373,7 @@ class MainActivity : ComponentActivity() {
             },
             onChanged = { loadStyle(moveToMap = false) },
             expert = { expertSetting.on },
+            onScreen = onScreen,
         )
     }
 
@@ -766,7 +781,7 @@ class MainActivity : ComponentActivity() {
             dropPointAtCenter(symbolFields(symbol, glyph))
         } else {
             val plain = symbol == PointSymbols.POINT
-            session.update(state.target, mapOf(Fields.SYMBOL to if (plain) "" else symbol, Fields.GLYPH to glyph))
+            points.update(state.target, mapOf(Fields.SYMBOL to if (plain) "" else symbol, Fields.GLYPH to glyph))
             refreshPoints()
         }
     }
@@ -774,7 +789,7 @@ class MainActivity : ComponentActivity() {
     private fun deletePoint() {
         val target = symbols?.target ?: return
         symbols = null
-        session.delete(target)
+        points.delete(target)
         refreshPoints()
         toast(getString(R.string.point_deleted))
     }
@@ -887,8 +902,7 @@ class MainActivity : ComponentActivity() {
                 .state()
                 .objects.values
                 .count { it.kind == Kinds.POI } + 1
-        session.createObject(
-            Kinds.POI,
+        points.drop(
             mapOf(
                 Fields.NAME to getString(R.string.point_name, count),
                 Fields.LAT to target.latitude.toString(),
@@ -1005,12 +1019,12 @@ class MainActivity : ComponentActivity() {
         return loaded.session ?: Session.create(getString(R.string.default_session_name), me, clock)
     }
 
+    /** Every change the user makes to a point is saved at once (audit, finding 3). */
+    private val points by lazy { PointEdits({ session }, ::saveSession) }
+
+    /** Queues a save: the file is written off the main thread, saves one after the other. */
     private fun saveSession() {
-        try {
-            sessions.save(session)
-        } catch (e: IOException) {
-            toast(getString(R.string.session_save_failed))
-        }
+        sessions.save(session) { runOnUiThread { toast(getString(R.string.session_save_failed)) } }
     }
 
     private fun toast(
@@ -1058,6 +1072,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private companion object {
+        const val TAG = "OSTIE"
         const val POINTS_SOURCE = "ostie-points"
         const val POINT_REACH_DP = 24
         const val MAX_GLYPH = 8

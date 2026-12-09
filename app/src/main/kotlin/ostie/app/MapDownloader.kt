@@ -5,7 +5,6 @@ import android.content.Context
 import android.net.Uri
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import ostie.core.map.Catalogue
 import ostie.core.map.CatalogueEntry
@@ -27,6 +26,8 @@ import java.security.MessageDigest
 class MapDownloader(
     private val context: Context,
     private val maps: MapFiles,
+    /** Android is asked how a download goes only while OSTIE is on screen (audit, finding 4). */
+    private val onScreen: OnScreen,
 ) {
     enum class Result { INSTALLED, FAILED, CHECKSUM_MISMATCH, CANCELLED }
 
@@ -119,21 +120,24 @@ class MapDownloader(
                 .setDestinationInExternalFilesDir(context, null, relativePath)
                 .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE)
         val id = manager.enqueue(request)
+        var failure: Result? = null
         try {
-            while (true) {
-                delay(POLL_MS)
-                val status =
-                    withContext(Dispatchers.IO) { status(manager, id) } ?: return Fetched(target, Result.CANCELLED)
-                when (status.state) {
-                    DownloadManager.STATUS_SUCCESSFUL -> break
-                    DownloadManager.STATUS_FAILED -> return Fetched(target, Result.FAILED)
+            // Stopped, OSTIE asks nothing; back on screen, it looks where the download is and goes on.
+            onScreen.poll(POLL_MS, "Download of $fileName") {
+                val status = withContext(Dispatchers.IO) { status(manager, id) }
+                when (status?.state) {
+                    null -> failure = Result.CANCELLED
+                    DownloadManager.STATUS_FAILED -> failure = Result.FAILED
+                    DownloadManager.STATUS_SUCCESSFUL -> {}
                     else -> onProgress(if (status.total > 0) status.done.toFloat() / status.total else null)
                 }
+                failure != null || status?.state == DownloadManager.STATUS_SUCCESSFUL
             }
         } catch (e: CancellationException) {
             manager.remove(id)
             throw e
         }
+        failure?.let { return Fetched(target, it) }
         onProgress(null)
         return withContext(Dispatchers.IO) {
             if (checksum(target).equals(sha256, ignoreCase = true)) {

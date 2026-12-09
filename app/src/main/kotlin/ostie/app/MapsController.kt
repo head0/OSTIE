@@ -39,11 +39,13 @@ class MapsController(
     private val onChanged: suspend () -> Unit,
     /** Expert mode (D-51): read each time the list opens. */
     private val expert: () -> Boolean,
+    /** A download that ends while OSTIE is stopped is shown when it comes back (audit, finding 4). */
+    private val onScreen: OnScreen,
 ) {
     var state by mutableStateOf<ChooserState?>(null)
         private set
 
-    private val downloader = MapDownloader(activity, maps)
+    private val downloader = MapDownloader(activity, maps, onScreen)
     private val cutter = AreaCutter(activity, maps)
     private val sources = SourceStore(activity)
     private val own = SeeThroughOwnSetting(activity.filesDir)
@@ -273,6 +275,7 @@ class MapsController(
         job =
             activity.lifecycleScope.launch {
                 val outcome = downloader.download(entry) { state = ChooserState.Downloading(entry.name, it) }
+                onScreen.await("Map ${entry.name}")
                 when (outcome.result) {
                     MapDownloader.Result.INSTALLED -> {
                         if (outcome.missing.isEmpty()) {
@@ -311,6 +314,7 @@ class MapsController(
                         downloader.fetchParts(entry.name, row.map.stem, row.fetch) {
                             state = ChooserState.Downloading(entry.name, it)
                         }
+                    onScreen.await("Map ${entry.name}")
                     // The style reads the files that came: draw again, without moving the view.
                     onChanged()
                     open(if (still.isEmpty()) null else text(R.string.map_partial, partNames(still)))
@@ -358,6 +362,7 @@ class MapsController(
                         state =
                             ChooserState.Downloading(name, it.coerceAtMost(1f))
                     }
+                onScreen.await("Map $name")
                 when (result) {
                     AreaCutter.Result.INSTALLED -> installed()
                     AreaCutter.Result.NOTHING -> state = cutting.copy(message = text(R.string.source_no_answer))

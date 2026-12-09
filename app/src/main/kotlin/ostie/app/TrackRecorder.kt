@@ -36,6 +36,7 @@ class TrackRecorder(
         here: LatLon?,
     ) {
         id = session().createObject(Kinds.TRACK, mapOf(Fields.NAME to name))
+        save()
         chunk = 0
         last = null
         here?.let(::record)
