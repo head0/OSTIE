@@ -322,3 +322,17 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 - Nothing is built for Google, and OSTIE still ships and names no Google address (D-29 stands).
 **Why built before Hugo's answer:** C7a and C7b are small, sit behind the expert switch, are easy to remove, and stay inside D-29 and D-50. Each is still judged by Hugo on the phone.
 **Open:** whether the guide may name the open addresses as examples (D-24, D-29).
+
+### D-55 — Two maps can be superposed: an image map seen through, a drawn map as lines only · accepted · 09/12/2026
+**Context:** aerial photos carry no names, paths or contours, and the drawn map does not show the real ground. Hugo wants both at once, with one layer over another and not ATAK's layer manager.
+**Choice (Hugo):**
+- No layer manager. The list of installed maps of D-53 stays, and a map gets one display setting.
+- **An image map** (aerial photos) can be see-through, so that the map under it shows: three fixed steps, and a fourth whose value the user sets in the settings, kept as a fallback when none of the three suits.
+- **A drawn map** can be shown as lines only: roads, paths, contours, names and grid, without its ground colours, so that the photo under it shows. No true transparency for a drawn map.
+- When lines only is built, it is looked at on the phone over different grounds (bare ground, Central European forest): what must be made stronger or weaker for the lines to stand out is tuned then.
+- Expert mode only (D-51).
+- One layer over another and no more: nothing is built for stacks of see-through maps. The points stay above everything.
+**Why:** a drawn map is some sixty layers, and the map engine makes each one transparent on its own, not the whole: the result is muddy. Lines only is what the "hybrid" view of other map apps does. (The engine's limit is the orchestrator's knowledge of MapLibre; the block confirms it.)
+**The orchestrator's defaults, which Hugo may change:** the fixed steps are opaque, 60 % and 30 %, tuned on the phone; lines only also drops the hillshade, since a photo has its own shadows; the block is C2c and runs after C6, which brings the expert switch it sits behind.
+**Parked:** choosing the step from a wheel shown while two maps are superposed, and a wheel for the menus in general (backlog, to discuss).
+**Refines** D-53: the upper map no longer always hides the lower one.
