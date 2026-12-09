@@ -43,6 +43,8 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 - **Sharing rules hold against honest phones only** until events are signed (group mode).
 - **The others keep what they received:** a point taken back is hidden on their phones, not erased from their storage. The guide must say so when sharing gets a screen.
 - **BD TOPO maps:** commune limits drawn twice, fewer place names, nothing across the border.
+- **A region can end up without its contours** (or names, or relief): on 09/12/2026 Hugo left his Wi-Fi while a region was downloading; after a restart the map had no contours. The four files are fetched one after the other and a missing one is not reported (backlog). Downloading the region again brings them back.
+- **The Galaxy S7 froze once** on 09/12/2026, in a pocket, around that same download: black screen showing only the clock, forced restart needed. Cause unknown, not reproduced.
 - **Copernicus contours** follow treetops, so woods look like plateaus: a fallback only.
 - **A monthly map release cannot be rebuilt later:** Protomaps keeps its daily builds about a week. It can only be checked against its catalogue checksums.
 - **Map files differ by a few header bytes between Python 3.12 and 3.13**, and names files between SQLite versions, for the same content (`digest.py` in `OSTIE-Maps` compares the content).
