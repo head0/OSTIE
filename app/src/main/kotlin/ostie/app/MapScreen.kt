@@ -21,6 +21,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.layout.boundsInRoot
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
@@ -29,6 +32,9 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.maps.MapView
 import ostie.core.grid.CoordinateFormat
+
+// The space left between the panels and the grid numbers that start after them (D-58).
+private val PANELS_GAP = 6.dp
 
 /** Position under the crosshair: full MGRS, and the short reference when it is unambiguous (F-15). */
 data class MapPosition(
@@ -78,8 +84,11 @@ fun MapScreen(
     onChooseSymbol: () -> Unit,
     onDeletePoint: () -> Unit,
     onCloseSymbols: () -> Unit,
+    /** Right and bottom edge of the panels at the top left, in pixels from the screen's corner (D-58). */
+    onPanelsMeasured: (right: Int, bottom: Int) -> Unit,
 ) {
     val chooser = maps.state
+    val gap = with(LocalDensity.current) { PANELS_GAP.toPx() }
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
         Crosshair(Modifier.align(Alignment.Center))
@@ -88,7 +97,17 @@ fun MapScreen(
         // OpenStreetMap credit bottom-left (must stay visible, ODbL), buttons bottom-right.
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Column(
-                Modifier.align(Alignment.TopStart).padding(8.dp),
+                Modifier.align(Alignment.TopStart).padding(8.dp).onGloballyPositioned {
+                    // The grid numbers keep clear of this stack; nothing shown means nothing to keep clear of.
+                    val b = it.boundsInRoot()
+                    if (it.size.width ==
+                        0
+                    ) {
+                        onPanelsMeasured(0, 0)
+                    } else {
+                        onPanelsMeasured((b.right + gap).toInt(), (b.bottom + gap).toInt())
+                    }
+                },
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 // Touching the position opens its formats (F-23).

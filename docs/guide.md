@@ -98,7 +98,7 @@ The grid is the MGRS grid, the one the position at the top left is written in. W
 
 To hide it, or show it again: **START · Menu** → **Hide the grid** / **Show the grid**. The app remembers your choice.
 
-The **thick line** marks the junction of two UTM zones (the 6° E meridian passes through Luxembourg, near Useldange). On either side the grids lean opposite ways, the lines stop at the thick line and the numbers change: that is normal, as on a paper map. Each line is numbered at the top edge of the screen (vertical lines) or the left edge (horizontal ones); a horizontal line that stops at the thick line is numbered there.
+The **thick line** marks the junction of two UTM zones (the 6° E meridian passes through Luxembourg, near Useldange). On either side the grids lean opposite ways, the lines stop at the thick line and the numbers change: that is normal, as on a paper map. Each line is numbered at the top edge of the screen (vertical lines) or the left edge (horizontal ones); a horizontal line that stops at the thick line is numbered there. The panels at the top left (position, navigation, measure) never hide a number: a number that would fall under them is written just past them, to their right for a horizontal line and below them for a vertical one.
 
 ## 4. Searching
 

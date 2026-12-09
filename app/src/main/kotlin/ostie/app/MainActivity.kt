@@ -139,6 +139,7 @@ class MainActivity : ComponentActivity() {
                 onChooseSymbol = ::chooseSymbol,
                 onDeletePoint = ::deletePoint,
                 onCloseSymbols = { symbols = null },
+                onPanelsMeasured = ::panelsMeasured,
             )
         }
         // After setContent, which replaces whatever the window held.
@@ -592,8 +593,22 @@ class MainActivity : ComponentActivity() {
     /** Applies D-56 to the window now. No keep-screen-on flag: the screen still switches off. */
     private fun applyLockScreen() = setShowWhenLocked(overLockScreen(expertSetting.on, lockScreenSetting.on))
 
+    // The corner of the screen the panels cover; the grid numbers keep out of it (D-58).
+    private var panelsRight = 0
+    private var panelsBottom = 0
+
+    private fun panelsMeasured(
+        right: Int,
+        bottom: Int,
+    ) {
+        if (right == panelsRight && bottom == panelsBottom) return
+        panelsRight = right
+        panelsBottom = bottom
+        updateGrid()
+    }
+
     private fun updateGrid() {
-        map?.drawGrid(mapView.width, mapView.height, gridSetting.shown)
+        map?.drawGrid(mapView.width, mapView.height, gridSetting.shown, panelsRight, panelsBottom)
     }
 
     private fun toggleGrid() {
