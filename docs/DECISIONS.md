@@ -284,3 +284,13 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Why:** a newcomer should meet one choice and one list (manifesto, point 1), and what D-50 adds for advanced maps needs a place that does not clutter that. A mode screen at every start would put a step before the map.
 **When:** the expert switch comes with the maps chapter. The solo or team choice waits for phase 3: no team code before two real devices (`BRIEF.md`).
 **Refines** D-29 (the ways other than the catalogue move behind the expert switch) and D-45 (the first launch gains the team choice). The expert switch counts as a setting (see D-48).
+
+### D-52 — BD TOPO is the base map in France; the style moves towards the 1:25,000 map · accepted · 09/12/2026
+**Choice (Hugo, after seeing the Thionville – Metz trial on the Galaxy S7):**
+- The French regions are drawn from BD TOPO. It is precise, and smooth enough on the Galaxy S7.
+- The style moves towards the 1:25,000 topographic map he is used to (reference: the QGIS render of geotribu.fr, 28/05/2021): black buildings, tracks and paths as black dashes, light green woods, place names in black and bolder, contours in brown.
+**Consequences:**
+- There is one style for every map (D-19, D-30), so the maps drawn from OpenStreetMap change with it, Luxembourg included.
+- A French region covers several départements, and a region across a border needs BD TOPO on one side and OpenStreetMap on the other: neither is built yet (backlog). Until then only Thionville – Metz is drawn from BD TOPO.
+- The credit line of a BD TOPO map must name IGN (backlog) before such regions are offered more widely.
+**Confirms** D-09 and D-19, which named BD TOPO for France before any region was built from it. **Settles** the third point of D-50.
