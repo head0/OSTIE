@@ -164,30 +164,6 @@
       "reads": {}
     },
     {
-      "id": "paths",
-      "layer": "roads",
-      "geometry": [],
-      "minzoom": 0,
-      "maxzoom": 24,
-      "reads": {
-        "kind": [
-          "path"
-        ]
-      }
-    },
-    {
-      "id": "rail",
-      "layer": "roads",
-      "geometry": [],
-      "minzoom": 0,
-      "maxzoom": 24,
-      "reads": {
-        "kind": [
-          "rail"
-        ]
-      }
-    },
-    {
       "id": "roads-minor-casing",
       "layer": "roads",
       "geometry": [],
@@ -306,6 +282,42 @@
       "reads": {
         "kind": [
           "highway"
+        ]
+      }
+    },
+    {
+      "id": "rail",
+      "layer": "roads",
+      "geometry": [],
+      "minzoom": 0,
+      "maxzoom": 24,
+      "reads": {
+        "kind": [
+          "rail"
+        ]
+      }
+    },
+    {
+      "id": "paths-halo",
+      "layer": "roads",
+      "geometry": [],
+      "minzoom": 0,
+      "maxzoom": 24,
+      "reads": {
+        "kind": [
+          "path"
+        ]
+      }
+    },
+    {
+      "id": "paths",
+      "layer": "roads",
+      "geometry": [],
+      "minzoom": 0,
+      "maxzoom": 24,
+      "reads": {
+        "kind": [
+          "path"
         ]
       }
     },

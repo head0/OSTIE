@@ -14,7 +14,7 @@ What a base map file must hold so that the app's one style (`app/src/main/assets
 | `landcover` | areas | `kind` = `forest` | Light green wood (`forest`). In Protomaps files it only exists up to zoom 7. |
 | `landuse` | areas | `kind` = `wood`, `forest`, `park`, `nature_reserve` | Light green wood, same colour (`landuse`). |
 | `water` | areas and lines | `name` (optional) | Blue lakes and wide rivers with a darker blue outline (`water`), streams and river axes (`waterways`); names in blue italics, of areas from zoom 10 (`water-names`), of lines from zoom 12 (`waterway-names`). |
-| `buildings` | areas | none | Buildings from zoom 14 (`buildings`): light grey at zoom 14, black from zoom 16, so that a town does not become a black block when seen from afar. |
+| `buildings` | areas | none | Buildings from zoom 14 (`buildings`): light grey at zoom 14, black while small on screen (zoom 15 and 16), then medium grey with a darker thin outline from zoom 17.5, so that neither a town seen from afar nor a village seen close is a black block. |
 | `roads` | lines | `kind`, `kind_detail`, `name` (optional) | See below. Names from zoom 15 (`road-names`). |
 | `boundaries` | lines (areas are drawn by their outline) | none | Administrative limits: one thin pale line (`boundaries`). BD TOPO draws each commune limit twice (once for each side), so the line must stay discreet and solid. |
 | `places` | points | `kind` = `locality`, `region`, `country`; `name`; `population_rank` (optional, 0 when absent) | Place names: `locality` at every zoom, black with a white halo, bigger and first when `population_rank` is higher (2 = 11 px, 6 = 16 px, 12 = 28 px; the app has no bold font, so size and halo do the work); `region` from zoom 5 to 8; `country` up to zoom 7. |
@@ -23,11 +23,11 @@ What a base map file must hold so that the app's one style (`app/src/main/assets
 
 | `kind` | `kind_detail` | Drawn as |
 | --- | --- | --- |
-| `highway` | any | Motorway, red with a dark edge (`highways`, `highways-casing`). |
-| `major_road` | `secondary`, `secondary_link`, `tertiary`, `tertiary_link` | Yellow road with a dark edge (`roads-yellow`, `roads-yellow-casing`). |
-| `major_road` | anything else (`trunk`, `primary`…) | Orange road with a dark edge (`roads-orange`, `roads-orange-casing`). |
-| `minor_road`, `other` | any | White street with a thin dark edge (`roads-minor`, `roads-minor-casing`). |
-| `path` | any (tracks, footpaths, steps) | Thin black dashes (`paths`). One pattern for every path: the tile files do not say a track from a footpath (backlog). |
+| `highway` | any | Motorway, pale red with a thin grey edge (`highways`, `highways-casing`). |
+| `major_road` | `secondary`, `secondary_link`, `tertiary`, `tertiary_link` | Pale yellow road with a thin grey edge (`roads-yellow`, `roads-yellow-casing`). |
+| `major_road` | anything else (`trunk`, `primary`…) | Pale orange road with a thin grey edge (`roads-orange`, `roads-orange-casing`). |
+| `minor_road`, `other` | any | White street with a thin grey edge (`roads-minor`, `roads-minor-casing`). |
+| `path` | any (tracks, footpaths, steps) | Black dashes (`paths`) over a pale halo (`paths-halo`), drawn above every road: the paths are the main thing on this map. One pattern for every path: the tile files do not say a track from a footpath (backlog). |
 | `rail` | any | Dark dashed line, heavier than a path (`rail`). |
 
 A feature with another `kind`, or in another layer, is not drawn.
