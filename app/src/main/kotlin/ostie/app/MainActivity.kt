@@ -126,7 +126,7 @@ class MainActivity : ComponentActivity() {
                 onCloseFormats = { formats = null },
                 measure = measure,
                 terrain = terrain,
-                menuItems = menu?.let { menuItems().map { item -> item.first } },
+                menuItems = menu?.let { MENU_ACTIONS.map(::menuLabel) },
                 menuSelected = menu ?: 0,
                 onOpenMenu = ::openMenu,
                 onChooseMenu = ::chooseMenu,
@@ -207,6 +207,8 @@ class MainActivity : ComponentActivity() {
             }
         if (style == null) toast(getString(R.string.no_map_found))
         m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE)) {
+            it.addGrid()
+            updateGrid()
             it.addPoints(POINTS_SOURCE, pois(), resources.displayMetrics.density)
             it.addLine(TRACKS_SOURCE, "#1E6FD9", 3f, lineFeatures(track.lines()))
             it.addLine(MEASURE_SOURCE, "#A3154F", 2.5f)
@@ -553,18 +555,40 @@ class MainActivity : ComponentActivity() {
         map?.style?.getSourceAs<GeoJsonSource>(TRACKS_SOURCE)?.setGeoJson(lineFeatures(track.lines()))
     }
 
-    // --- Menu: the actions that have no button of their own (F-05) ---
+    // --- Menu: every action of the app (F-05, D-44) ---
 
     /** The selected line, or `null` while the menu is closed. */
     private var menu by mutableStateOf<Int?>(null)
 
-    private fun menuItems(): List<Pair<String, () -> Unit>> =
-        listOf(
-            getString(R.string.point_symbol) to ::openSymbols,
-            getString(if (measureFrom == null) R.string.measure else R.string.stop_measure) to ::toggleMeasure,
-            getString(if (track.recording) R.string.stop_track else R.string.record_track) to ::toggleTrack,
-            getString(R.string.position_formats) to ::openFormats,
+    private fun menuLabel(actionId: String): String =
+        getString(
+            when (actionId) {
+                BuiltinModules.RECENTER -> R.string.my_position
+                BuiltinModules.NAVIGATE -> if (navTarget == null) R.string.go_there else R.string.stop_navigation
+                BuiltinModules.SEARCH -> R.string.search_button
+                BuiltinModules.CHOOSE_MAP -> R.string.maps_button
+                BuiltinModules.GRID -> if (gridSetting.shown) R.string.hide_grid else R.string.show_grid
+                BuiltinModules.DROP_POINT -> R.string.drop_point
+                BuiltinModules.POINT_SYMBOL -> R.string.point_symbol
+                BuiltinModules.MEASURE -> if (measureFrom == null) R.string.measure else R.string.stop_measure
+                BuiltinModules.TRACK -> if (track.recording) R.string.stop_track else R.string.record_track
+                BuiltinModules.POSITION_FORMATS -> R.string.position_formats
+                else -> error("No menu label for $actionId")
+            },
         )
+
+    // --- Grid (F-15, D-48) ---
+
+    private val gridSetting by lazy { GridSetting(filesDir) }
+
+    private fun updateGrid() {
+        map?.drawGrid(mapView.width, mapView.height, gridSetting.shown)
+    }
+
+    private fun toggleGrid() {
+        gridSetting.shown = !gridSetting.shown
+        updateGrid()
+    }
 
     private fun openMenu() {
         closePanels()
@@ -662,15 +686,18 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun chooseMenu(index: Int) {
-        val action = menuItems().getOrNull(index)?.second ?: return
+        val action = MENU_ACTIONS.getOrNull(index) ?: return
         menu = null
-        action()
+        perform(action)
     }
 
     private fun handleMenuKey(keyCode: Int): Boolean {
         val selected = menu ?: return false
-        val last = menuItems().lastIndex
+        val last = MENU_ACTIONS.lastIndex
+        val column = menuRows(MENU_ACTIONS.size)
         when (keyCode) {
+            KeyEvent.KEYCODE_DPAD_LEFT -> menu = (selected - column).coerceAtLeast(0)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> menu = (selected + column).coerceAtMost(last)
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_VOLUME_UP -> menu = (selected - 1).coerceAtLeast(0)
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN -> menu = (selected + 1).coerceAtMost(last)
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> chooseMenu(selected)
@@ -722,6 +749,7 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.TRACK -> toggleTrack()
             BuiltinModules.POINT_SYMBOL -> openSymbols()
             BuiltinModules.MENU -> openMenu()
+            BuiltinModules.GRID -> toggleGrid()
             else -> toast(getString(R.string.coming_action, actionId))
         }
     }
@@ -805,6 +833,8 @@ class MainActivity : ComponentActivity() {
         m.addOnCameraMoveListener(::updatePosition)
         m.addOnCameraIdleListener(::updatePosition)
         m.addOnCameraIdleListener(::updateTerrain)
+        // When the map stops, not at every frame of a drag.
+        m.addOnCameraIdleListener(::updateGrid)
         lifecycleScope.launch {
             loadStyle(moveToMap = true)
             // First launch, or no region map yet: offer one right away (D-23).

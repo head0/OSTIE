@@ -31,6 +31,7 @@ object BuiltinModules {
                 Action(NAVIGATE, "Navigate to the crosshair, or stop", Button.B),
                 Action(POSITION_FORMATS, "Position: formats and copy", Button.FN),
                 Action(MEASURE, "Measure from the crosshair, or stop"),
+                Action(GRID, "Show or hide the grid"),
                 // There are more actions than buttons: the others are in a menu.
                 Action(MENU, "More actions", Button.HOME),
             )
@@ -67,6 +68,7 @@ object BuiltinModules {
     const val POSITION_FORMATS = "navigation.position-formats"
     const val MEASURE = "navigation.measure"
     const val MENU = "navigation.menu"
+    const val GRID = "navigation.grid"
     const val TRACK = "notebook.track"
     const val POINT_SYMBOL = "notebook.point-symbol"
     const val SOS_TRIGGER = "sos.trigger"
