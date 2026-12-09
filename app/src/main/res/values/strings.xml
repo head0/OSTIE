@@ -100,6 +100,8 @@
     <string name="stop_navigation">Stop navigating</string>
     <string name="show_grid">Show the grid</string>
     <string name="hide_grid">Hide the grid</string>
+    <string name="expert_mode_on">Expert mode: on</string>
+    <string name="expert_mode_off">Expert mode: off</string>
     <string name="drop_point">Drop a point</string>
     <string name="maps_installed">On the phone, the upper map first</string>
     <string name="maps_available">Ready-made regions</string>

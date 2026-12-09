@@ -36,6 +36,8 @@ class MapsController(
     private val onInstalled: suspend () -> Unit,
     /** The order of the maps changed or one was deleted: draw again, without moving the view. */
     private val onChanged: suspend () -> Unit,
+    /** Expert mode (D-51): read each time the list opens. */
+    private val expert: () -> Boolean,
 ) {
     var state by mutableStateOf<ChooserState?>(null)
         private set
@@ -64,6 +66,7 @@ class MapsController(
                 selected = 0,
                 message = notice,
                 freeBytes = maps.freeBytes(),
+                expert = expert(),
             )
         job =
             activity.lifecycleScope.launch {
@@ -97,14 +100,15 @@ class MapsController(
 
     fun select(index: Int) {
         val browsing = state as? ChooserState.Browsing ?: return
-        state = browsing.copy(selected = index.coerceIn(0, browsing.rows.lastIndex), message = null)
+        state = browsing.copy(selected = index.coerceIn(0, maxOf(0, browsing.rows.lastIndex)), message = null)
     }
 
     /** A, or the main button: what it does depends on the line selected, or on the step. */
     fun confirm() {
         when (val now = state) {
             is ChooserState.Browsing -> {
-                when (val row = now.rows[now.selected]) {
+                when (val row = now.current) {
+                    null -> Unit
                     is MapRow.Installed -> putOnTop(now, row.map)
                     is MapRow.Region -> download(now, row.entry)
                     is MapRow.Source -> startCut(now, row.source)
@@ -191,7 +195,7 @@ class MapsController(
     /** X: on a source of the list, forget it (maps already cut from it stay); on a map, ask to delete it. */
     fun removeSelected() {
         val browsing = state as? ChooserState.Browsing ?: return
-        val row = browsing.rows[browsing.selected]
+        val row = browsing.current
         if (row is MapRow.Installed) {
             state = ChooserState.ConfirmDelete(row.map, browsing)
             return
@@ -256,7 +260,7 @@ class MapsController(
     /** Y: on a map with a newer version, download the region again; on one with files missing, fetch only those. */
     fun fixSelected() {
         val browsing = state as? ChooserState.Browsing ?: return
-        val row = browsing.rows[browsing.selected] as? MapRow.Installed ?: return
+        val row = browsing.current as? MapRow.Installed ?: return
         val entry = row.entry ?: return
         if (row.update) {
             download(browsing, entry)

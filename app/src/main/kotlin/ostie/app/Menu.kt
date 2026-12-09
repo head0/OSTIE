@@ -13,6 +13,7 @@ val MENU_ACTIONS =
         BuiltinModules.SEARCH,
         BuiltinModules.CHOOSE_MAP,
         BuiltinModules.GRID,
+        BuiltinModules.EXPERT_MODE,
         BuiltinModules.DROP_POINT,
         BuiltinModules.POINT_SYMBOL,
         BuiltinModules.MEASURE,

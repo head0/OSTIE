@@ -106,7 +106,12 @@ sealed interface ChooserState {
         val offline: Boolean = false,
         /** Why the last try did not work, if it did not. */
         val message: String? = null,
+        /** Expert mode (D-51): without it the list is the maps on the phone and the regions, nothing else. */
+        val expert: Boolean = false,
     ) : ChooserState {
+        /** The selected line; `null` when the list is empty (no map yet, catalogue not answered, expert off). */
+        val current: MapRow? get() = rows.getOrNull(selected)
+
         val rows: List<MapRow>
             get() =
                 installed.mapIndexed { i, p ->
@@ -121,8 +126,9 @@ sealed interface ChooserState {
                         fetch = p.map.toFetch(p.present, entry),
                     )
                 } +
-                    regions.orEmpty().map(MapRow::Region) + sources.map(MapRow::Source) + MapRow.Import +
-                    MapRow.AddSource
+                    regions.orEmpty().map(MapRow::Region) +
+                    // The sources stay stored while expert mode is off; they come back when it is on again.
+                    if (expert) sources.map(MapRow::Source) + MapRow.Import + MapRow.AddSource else emptyList()
     }
 
     /** Asked before a map is deleted: it cannot be got back without downloading it again. */
@@ -274,21 +280,23 @@ private fun ColumnScope.Browsing(
         }
         state.message?.let { BasicText(it, style = ERROR) }
     }
+    val current = state.current
     val action =
-        when (val row = state.rows[state.selected]) {
-            is MapRow.Installed -> if (row.top) null else R.string.put_on_top
+        when (current) {
+            is MapRow.Installed -> if (current.top) null else R.string.put_on_top
             is MapRow.Region -> R.string.download
             is MapRow.Source -> R.string.source_cut
             MapRow.Import -> R.string.choose
             MapRow.AddSource -> R.string.choose
+            null -> null
         }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         if (action != null) PanelButton("A · " + stringResource(action), primary = true, maps::confirm)
-        when (state.rows[state.selected]) {
+        when (current) {
             is MapRow.Source ->
                 PanelButton("X · " + stringResource(R.string.source_forget), primary = false, maps::removeSelected)
             is MapRow.Installed -> {
-                val row = state.rows[state.selected] as MapRow.Installed
+                val row = current
                 // Y: the region again if the catalogue has a newer one, else only the files it lacks; the weight comes first.
                 val fix =
                     when {
