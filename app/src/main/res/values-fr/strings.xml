@@ -107,6 +107,11 @@
     <string name="drop_point">Poser un point</string>
     <string name="maps_installed">Sur le téléphone, la carte du dessus en premier</string>
     <string name="maps_available">Régions toutes faites</string>
+    <string name="look">Aspect : %1$s</string>
+    <string name="look_complete">complet</string>
+    <string name="look_lines_only">traits seuls</string>
+    <string name="look_opaque">opaque</string>
+    <string name="look_percent">%1$d %%</string>
     <string name="map_on_top">Au-dessus</string>
     <string name="map_installed_mark">Installée</string>
     <string name="put_on_top">Passer au-dessus</string>

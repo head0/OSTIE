@@ -2,6 +2,9 @@ package ostie.app
 
 import org.json.JSONObject
 import ostie.core.grid.LatLon
+import ostie.core.map.InstalledMap
+import ostie.core.map.MapLook
+import ostie.core.map.SeeThrough
 import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -144,5 +147,147 @@ class MapStyleTest {
             )
         val ids = layerIds(MapStyle.compose(template, null, listOf(lower, images), contoursLayers))
         assertEquals(listOf("region2-cover", "region2-images"), ids.takeLast(2))
+    }
+
+    // --- D-55: an image map seen through, a drawn map as lines only ---
+
+    private val corner = LatLon(49.0, 5.5) to LatLon(50.0, 6.5)
+
+    private fun images(look: MapLook = MapLook()) =
+        StyleMap(
+            File("/maps/c.pmtiles"),
+            vector = false,
+            southWest = corner.first,
+            northEast = corner.second,
+            look = look,
+        )
+
+    private fun layers(style: String): Map<String, JSONObject> {
+        val all = JSONObject(style).getJSONArray("layers")
+        return (0 until all.length()).map(all::getJSONObject).associateBy { it.getString("id") }
+    }
+
+    @Test
+    fun D55_aSeeThroughImageMapHasItsOpacityAndNoGroundRectangleUnderIt() {
+        val style = MapStyle.compose(template, null, listOf(lower, images(MapLook(opacity = 0.6))), contoursLayers)
+        val ids = layerIds(style)
+        assertFalse("region2-cover" in ids)
+        assertFalse(JSONObject(style).getJSONObject("sources").has("region2-area"))
+        assertEquals(0.6, layers(style).getValue("region2-images").getJSONObject("paint").getDouble("raster-opacity"))
+        assertEquals("region2-images", ids.last())
+    }
+
+    @Test
+    fun D55_anOpaqueImageMapKeepsItsRectangleAndHasNoOpacityKey() {
+        val style = MapStyle.compose(template, null, listOf(lower, images()), contoursLayers)
+        assertEquals(listOf("region2-cover", "region2-images"), layerIds(style).takeLast(2))
+        assertFalse(layers(style).getValue("region2-images").has("paint"))
+    }
+
+    private val reliefAndContours =
+        StyleMap(
+            File("/maps/d.pmtiles"),
+            relief = File("/maps/d.relief"),
+            contours = File("/maps/d.contours"),
+            southWest = corner.first,
+            northEast = corner.second,
+            minZoom = 4,
+            look = MapLook(linesOnly = true),
+        )
+
+    @Test
+    fun D55_aDrawnMapAsLinesOnlyAboveAnImageMapHasNoGroundNoShadeAndNoRectangle() {
+        val style = MapStyle.compose(template, null, listOf(images(), reliefAndContours), contoursLayers)
+        val ids = layerIds(style)
+        val sources = JSONObject(style).getJSONObject("sources")
+        for (gone in listOf(
+            "region2-cover",
+            "region2-earth",
+            "region2-forest",
+            "region2-landuse",
+            "relief-hillshade2",
+        )) {
+            assertFalse(gone in ids, gone)
+        }
+        assertFalse(sources.has("region2-area") || sources.has("relief2"))
+        // The lines, the contours, the names and the buildings are there, above the photo.
+        for (kept in listOf(
+            "paths",
+            "roads-minor",
+            "buildings",
+            "waterways",
+            "water",
+            "places-locality",
+            "road-names",
+        )) {
+            assertTrue("region2-$kept" in ids, kept)
+        }
+        assertTrue("contours-index2" in ids && "contours-labels2" in ids)
+        assertTrue(ids.indexOf("region2-paths") > ids.indexOf("region-images"))
+        // A lake keeps its edge, as a line.
+        assertEquals("line", layers(style).getValue("region2-water").getString("type"))
+    }
+
+    @Test
+    fun D55_linesOnlyGivesTheContoursAPaleHaloSoTheyReadOverADarkForest() {
+        val ids = layerIds(MapStyle.compose(template, null, listOf(images(), reliefAndContours), contoursLayers))
+        assertTrue(ids.indexOf("contours-halo2") < ids.indexOf("contours2"))
+        assertTrue(ids.indexOf("contours-index-halo2") < ids.indexOf("contours-index2"))
+    }
+
+    @Test
+    fun D55_aDrawnMapNotAsLinesOnlyAndAnImageMapIgnoreTheOtherSetting() {
+        val plain = MapStyle.compose(template, null, listOf(lower, upper), contoursLayers)
+        val ignored =
+            MapStyle.compose(
+                template,
+                null,
+                listOf(lower.withLook(MapLook(opacity = 0.3)), upper.withLook(MapLook(opacity = 0.3))),
+                contoursLayers,
+            )
+        assertEquals(plain, ignored, "a drawn map has no see-through")
+        val imageLines =
+            MapStyle.compose(
+                template,
+                null,
+                listOf(lower, images(MapLook(linesOnly = true))),
+                contoursLayers,
+            )
+        assertEquals(MapStyle.compose(template, null, listOf(lower, images()), contoursLayers), imageLines)
+    }
+
+    private fun StyleMap.withLook(look: MapLook) =
+        StyleMap(file, vector, relief, contours, southWest, northEast, minZoom, look)
+
+    @Test
+    fun D55_expertModeOffDrawsEveryMapAsBeforeWhateverIsSaved() {
+        val savedDrawn = InstalledMap("b", "B", linesOnly = true)
+        val savedImage = InstalledMap("c", "C", seeThrough = SeeThrough.THIRTY)
+
+        fun styled(expert: Boolean) =
+            MapStyle.compose(
+                template,
+                null,
+                listOf(
+                    images(savedImage.look(expert, vector = false, own = 50)),
+                    upper.withLook(savedDrawn.look(expert, vector = true, own = 50)),
+                ),
+                contoursLayers,
+            )
+        assertEquals(MapStyle.compose(template, null, listOf(images(), upper), contoursLayers), styled(expert = false))
+        assertTrue("region2-earth" !in layerIds(styled(expert = true)), "back when expert mode is on again")
+    }
+
+    @Test
+    fun D55_withNothingSavedTheStyleIsTheOneOfBefore() {
+        val fresh = InstalledMap("a", "A")
+
+        fun styled(look: MapLook) =
+            MapStyle.compose(template, File("/w.pmtiles"), listOf(lower, upper.withLook(look)), contoursLayers)
+        assertEquals(styled(MapLook()), styled(fresh.look(expert = true, vector = true, own = 50)))
+        // The ground rectangle, the hillshade of the lower map and the order are what C2a had.
+        val ids = layerIds(styled(MapLook()))
+        assertEquals("region2-earth", ids[ids.indexOf("region2-cover") + 1])
+        assertTrue("relief-hillshade" in ids)
     }
 }

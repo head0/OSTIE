@@ -29,6 +29,17 @@ Là où deux cartes couvrent le même endroit, **une seule est dessinée** : cel
 - Une carte qui était sur ton téléphone avant cette version, ou que tu as ouverte depuis un fichier ou découpée toi-même, ne dit jamais *manque* ni *mise à jour disponible* : l'app ne sait pas d'où elle vient. Télécharge sa région une fois de nouveau et elle le saura.
 - La carte du monde est sous toutes les autres et n'est pas dans la liste.
 
+### Voir deux cartes à la fois
+
+Pour les experts : c'est caché tant que le mode expert est éteint (voir plus bas), et mode éteint chaque carte est dessinée opaque et complète, quoi que tu aies choisi. Ton choix revient quand tu rallumes le mode expert et il est gardé après un redémarrage.
+
+Sur **Y · Cartes**, une carte du téléphone a un **aspect**, affiché sous son nom et sur la touche **SELECT**. **SELECT** le change :
+
+- **Une carte découpée depuis un serveur de photos ou de tuiles (carte image) :** opaque → 60 % → 30 % → *à moi* → opaque. Une carte image transparente laisse voir la carte dessous : mets-la **au-dessus** de la carte à voir à travers (**A · Passer au-dessus**). Le palier *à moi* est une valeur que tu règles : la carte étant sur ce palier, **gauche** et **droite** la changent de 10 % (de 10 à 90 %) ; c'est la même valeur pour toutes les cartes.
+- **Une carte dessinée (une région toute faite) :** complète → *traits seuls* → complète. Les traits seuls enlèvent les couleurs du sol et l'ombrage du relief et gardent chemins, routes, courbes de niveau, rivières, bâtiments et noms de lieux, avec un liseré clair pour rester lisibles sur la forêt sombre comme sur un sol clair. Mets-la au-dessus d'une photo pour lire la photo avec les traits de la carte.
+
+La recherche, l'altitude, le profil et la ligne de vue ne changent pas.
+
 ### Une carte venue d'un autre serveur
 
 OSTIE peut aussi découper une carte dans un serveur de cartes que tu connais, du moment qu'il publie son adresse sous la forme habituelle (avec `{z}`, `{x}` et `{y}` dedans).

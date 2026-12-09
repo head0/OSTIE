@@ -43,8 +43,14 @@ class MapStack(
         old.forEach { it.relief?.close() }
     }
 
-    /** The maps for the style, lowest first. */
-    fun styleMaps(): List<StyleMap> =
+    /**
+     * The maps for the style, lowest first. Each map's look (D-55) counts only in expert mode; `own`
+     * is the user's own see-through value.
+     */
+    fun styleMaps(
+        expert: Boolean,
+        own: Int,
+    ): List<StyleMap> =
         loaded.asReversed().map {
             StyleMap(
                 file = it.installed.file,
@@ -54,6 +60,7 @@ class MapStack(
                 southWest = it.info?.southWest,
                 northEast = it.info?.northEast,
                 minZoom = it.info?.minZoom ?: 0,
+                look = it.installed.map.look(expert, it.info?.vector ?: true, own),
             )
         }
 

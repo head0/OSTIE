@@ -29,6 +29,17 @@ Where two maps cover the same place, **one only is drawn**: the upper one hides 
 - A map that was on your phone before this version, or that you opened from a file or cut yourself, never says *missing* or *update available*: the app does not know where it came from. Download its region again once and it will.
 - The world map is under all of them and is not in the list.
 
+### Seeing two maps at once
+
+Expert only: this is hidden until expert mode is on (see below), and with it off every map is drawn opaque and complete, whatever you chose. What you chose comes back when you turn expert mode on again, and is kept after a restart.
+
+On **Y · Maps**, a map on the phone has a **look**, shown under its name and on the **SELECT** key. **SELECT** changes it:
+
+- **A map cut from a photo or tile server (image map):** opaque → 60 % → 30 % → *own* → opaque. A see-through image map lets the map under it show, so put it **above** the map it should be seen through (**A · Put on top**). The *own* step is a value you set yourself: with the map on that step, **left** and **right** change it by 10 % (10 to 90 %); it is the same value for every map.
+- **A drawn map (a ready-made region):** complete → *lines only* → complete. Lines only drops the ground colours and the hillshade and keeps paths, roads, contour lines, rivers, buildings and place names, with a pale halo so they stay readable on dark forest and on bright ground. Put it above a photo to read the photo with the map's lines on it.
+
+Search, altitude, profile and line of sight do not change.
+
 ### A map from another server
 
 OSTIE can also cut a map out of a map server you know, as long as it publishes its address in the usual form (with `{z}`, `{x}` and `{y}` in it).

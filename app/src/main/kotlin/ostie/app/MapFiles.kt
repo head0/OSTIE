@@ -90,6 +90,13 @@ class MapFiles(
     @Synchronized
     fun putOnTop(stem: String) = write(settled().putOnTop(stem))
 
+    /** The next step of the map's look (D-55); `vector` says whether it is a drawn map. */
+    @Synchronized
+    fun cycleLook(
+        stem: String,
+        vector: Boolean,
+    ) = write(settled().cycleLook(stem, vector))
+
     /** Takes the map out of the list. Its files stay until [removeRetired]: the style on screen still reads them. */
     @Synchronized
     fun delete(stem: String) = write(settled().delete(stem))

@@ -1,5 +1,6 @@
 package ostie.app
 
+import ostie.core.map.SeeThrough
 import java.io.File
 
 /**
@@ -33,6 +34,25 @@ class LockScreenSetting(
         set(value) {
             if (value) flag.createNewFile() else flag.delete()
         }
+}
+
+/**
+ * The value of the fourth see-through step of an image map (D-55), in percent: one for the whole app,
+ * kept after a restart. 50 % until the user changes it.
+ */
+class SeeThroughOwnSetting(
+    dir: File,
+) {
+    private val file = File(dir, "see-through-own")
+
+    var percent: Int
+        get() =
+            file
+                .takeIf { it.exists() }
+                ?.readText()
+                ?.trim()
+                ?.toIntOrNull() ?: SeeThrough.OWN_DEFAULT
+        set(value) = file.writeText(value.toString())
 }
 
 /** The phone stays locked for everything else: this only lets OSTIE's own window show over the lock screen. */

@@ -13,6 +13,7 @@ import kotlinx.coroutines.withContext
 import ostie.core.grid.LatLon
 import ostie.core.map.CatalogueEntry
 import ostie.core.map.InstalledMap
+import ostie.core.map.SeeThrough
 import ostie.core.map.TileArea
 import ostie.core.map.TileSource
 
@@ -45,6 +46,7 @@ class MapsController(
     private val downloader = MapDownloader(activity, maps)
     private val cutter = AreaCutter(activity, maps)
     private val sources = SourceStore(activity)
+    private val own = SeeThroughOwnSetting(activity.filesDir)
     private var job: Job? = null
 
     private fun text(
@@ -67,6 +69,7 @@ class MapsController(
                 message = notice,
                 freeBytes = maps.freeBytes(),
                 expert = expert(),
+                own = own.percent,
             )
         job =
             activity.lifecycleScope.launch {
@@ -96,7 +99,15 @@ class MapsController(
         state = null
     }
 
-    private fun installedMaps() = maps.installed().map { OnPhone(it.map, it.present, it.bytes) }
+    private fun installedMaps() =
+        maps.installed().map {
+            OnPhone(
+                it.map,
+                it.present,
+                it.bytes,
+                maps.info(it.file)?.vector ?: true,
+            )
+        }
 
     fun select(index: Int) {
         val browsing = state as? ChooserState.Browsing ?: return
@@ -171,6 +182,34 @@ class MapsController(
                         message = null,
                         freeBytes = maps.freeBytes(),
                     )
+            }
+    }
+
+    /** SELECT, or the button: the selected map goes to the next step of its look (D-55, expert mode only). */
+    fun cycleLook() {
+        val browsing = state as? ChooserState.Browsing ?: return
+        val row = browsing.current as? MapRow.Installed ?: return
+        if (row.look == null) return
+        job =
+            activity.lifecycleScope.launch {
+                withContext(Dispatchers.IO) { maps.cycleLook(row.map.stem, row.look.vector) }
+                onChanged()
+                state = browsing.copy(installed = installedMaps(), message = null)
+            }
+    }
+
+    /** Left or right (`direction` -1 or +1) while the map is on its own see-through step: the value moves by 10 %. */
+    private fun adjustOwn(direction: Int) {
+        val browsing = state as? ChooserState.Browsing ?: return
+        val row = browsing.current as? MapRow.Installed ?: return
+        if (row.look?.adjustable != true) return
+        val next = SeeThrough.ownAfter(own.percent, direction)
+        if (next == own.percent) return
+        own.percent = next
+        job =
+            activity.lifecycleScope.launch {
+                onChanged()
+                state = browsing.copy(own = next, message = null)
             }
     }
 
@@ -347,6 +386,9 @@ class MapsController(
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> confirm()
             KeyEvent.KEYCODE_BUTTON_X -> removeSelected()
             KeyEvent.KEYCODE_BUTTON_Y -> fixSelected()
+            KeyEvent.KEYCODE_BUTTON_SELECT -> cycleLook()
+            KeyEvent.KEYCODE_DPAD_LEFT -> adjustOwn(-1)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> adjustOwn(1)
             KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> back()
             else -> return false
         }
