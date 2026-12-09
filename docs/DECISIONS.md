@@ -392,3 +392,11 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 ### D-61 — The audit covers the app repository first · accepted · 09/12/2026
 **Choice (Hugo, "deal" on the orchestrator's proposal):** the audit of D-60 reads `head0/OSTIE` (app, core, transport, tools). `OSTIE-Maps` gets a second pass only if the first one pays.
 **Settles** what D-60 left open.
+
+### D-62 — The interface is rethought from Hugo's own design; two small fixes do not wait · accepted · 09/12/2026
+**Choice (Hugo, after trying blocks 1c and 1d on the Galaxy S7):**
+1. The interface is rethought as a whole: the logic of the menu and the names of its groups, how things line up, what expert mode brings on screen, where superposed maps are set. Hugo draws it himself. No interface block runs before his design, and the block that follows starts from a mock-up he validates before any code.
+2. [`INTERFACE-today.md`](INTERFACE-today.md) lists every screen and action of the app as it is today, with what each one does: the base he draws from.
+3. Two remarks do not wait for the rethink and make one small block, 1e, after the audit's fixes: a thinner, softer pale edge under the lines of a drawn map shown as *lines only* (D-55; over a photo he found it thick and harsh), and the detail of a cut said in words and metres per point instead of zoom numbers.
+**Why:** blocks 1c and 1d were built from a proposal of the orchestrator accepted in words and judged only once built; part of them will be redone. A design seen first costs less.
+**Keeps** D-44 (every action is a menu line) and D-59 until the design replaces it.
