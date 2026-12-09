@@ -70,6 +70,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 - Is 0.6 the right hillshade? (D-49: tuned on the phone.)
 - Block 1b (D-58), to judge on the phone: does the dark red measure line on the map, close to the grid's magenta, bother?
+- Buttons and menu (Hugo on the Galaxy S7, 09/12/2026: confusing, not logical, ugly, labels on two lines; Volume − only says "coming"): which of the orchestrator's proposals? (backlog)
 - Block C2c, to confirm on the phone: **SELECT** to change a map's look, left and right for the own see-through value, what stays drawn in lines only.
 - One's own maps and imagery (D-54, proposed; [ADR 0005](adr/0005-maps-from-outside.md)): may the guide name the open addresses of aerial photos (IGN, Luxembourg) as examples of sources? No imagery in the catalogue for now? An MBTiles file and an ATAK source file as the two ways in?
 
