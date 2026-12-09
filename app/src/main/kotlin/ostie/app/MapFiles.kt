@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.Uri
 import ostie.core.map.CatalogueEntry
 import ostie.core.map.InstalledMap
+import ostie.core.map.MapFault
 import ostie.core.map.MapFile
 import ostie.core.map.MapIndex
 import ostie.core.map.MapInfo
@@ -13,8 +14,10 @@ import ostie.core.map.weightOf
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.io.RandomAccessFile
 import java.text.DateFormat
 import java.util.Date
+import java.util.zip.GZIPInputStream
 
 /**
  * Where the maps live on the phone (D-23, D-53):
@@ -25,7 +28,8 @@ import java.util.Date
 class MapFiles(
     private val context: Context,
 ) {
-    enum class InstallResult { INSTALLED, NOT_A_MAP, FAILED }
+    /** `DAMAGED`: a map file that does not hold together, refused before it can crash the app (D-63). */
+    enum class InstallResult { INSTALLED, NOT_A_MAP, DAMAGED, FAILED }
 
     /** An installed map and the files that came with it. */
     class Installed(
@@ -183,9 +187,11 @@ class MapFiles(
                     it.copyTo(out)
                 }
             }
-            add(part, null)
-            InstallResult.INSTALLED
+            checked(part, null)
         } catch (e: IOException) {
+            InstallResult.FAILED
+        } catch (e: SecurityException) {
+            // The app that handed the file over did not let OSTIE read it (audit, finding 5).
             InstallResult.FAILED
         } finally {
             part.delete()
@@ -195,13 +201,7 @@ class MapFiles(
     /** Installs a map cut by the app, as one more map on top. */
     fun install(file: File): InstallResult =
         try {
-            val header = file.inputStream().use { readHeader(it, MapFile.HEADER_BYTES) }
-            if (MapFile.isPmtiles(header)) {
-                add(file, null)
-                InstallResult.INSTALLED
-            } else {
-                InstallResult.NOT_A_MAP
-            }
+            checked(file, null)
         } catch (e: IOException) {
             InstallResult.FAILED
         }
@@ -216,11 +216,36 @@ class MapFiles(
         entry: CatalogueEntry,
     ): String? =
         try {
-            val header = file.inputStream().use { readHeader(it, MapFile.HEADER_BYTES) }
-            if (MapFile.isPmtiles(header)) add(file, entry) else null
+            if (fault(file) == null) add(file, entry) else null
         } catch (e: IOException) {
             null
         }
+
+    /** Installs `file` if it holds together as a map (D-63); otherwise leaves it where it is. */
+    private fun checked(
+        file: File,
+        entry: CatalogueEntry?,
+    ): InstallResult =
+        when (fault(file)) {
+            null -> {
+                add(file, entry)
+                InstallResult.INSTALLED
+            }
+            MapFault.NOT_PMTILES -> InstallResult.NOT_A_MAP
+            else -> InstallResult.DAMAGED
+        }
+
+    /** After a start that ended in a crash, the map added last is no longer drawn (D-63). Its name, or `null`. */
+    @Synchronized
+    fun leaveOutAfterCrash(
+        startUnfinished: Boolean,
+        crashed: Boolean,
+    ): String? {
+        val index = settled()
+        val stem = index.toLeaveOut(startUnfinished, crashed) ?: return null
+        write(index.leaveOut(stem))
+        return index.maps.first { it.stem == stem }.name
+    }
 
     /**
      * The new map gets a name of its own and the previous ones stay until [removeRetired].
@@ -233,7 +258,7 @@ class MapFiles(
         entry: CatalogueEntry?,
     ): String {
         val index = settled()
-        val stem = "region-${System.currentTimeMillis()}"
+        val stem = "${MapIndex.STEM_PREFIX}${System.currentTimeMillis()}"
         move(newMap, File(mapsDir, "$stem.$MAP"))
         val name = entry?.name ?: DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date())
         write(index.install(InstalledMap(stem, name, entry?.id, entry?.shas())))
@@ -265,16 +290,29 @@ class MapFiles(
         return if (read == size) header else header.copyOf(read)
     }
 
-    private companion object {
-        const val WORLD = "world.pmtiles"
+    companion object {
+        /** What is wrong with a map file, or `null` when it holds together ([MapFile.check]). */
+        fun fault(file: File): MapFault? =
+            RandomAccessFile(file, "r").use { f ->
+                MapFile.check(
+                    f.length(),
+                    { offset, length ->
+                        f.seek(offset)
+                        ByteArray(length).also { f.readFully(it) }
+                    },
+                    { GZIPInputStream(it.inputStream()).use { s -> s.readBytes() } },
+                )
+            }
+
+        private const val WORLD = "world.pmtiles"
 
         // Endings of the files of the maps folder: "<name>.pmtiles" is a region map, and
         // "<name>.names", "<name>.relief" and "<name>.contours" go with it. The relief and the
         // contours are PMTiles files too, but must not be taken for a map.
-        const val MAP = "pmtiles"
-        const val NAMES = "names"
-        const val RELIEF = "relief"
-        const val CONTOURS = "contours"
-        const val INDEX = "index.json"
+        private const val MAP = "pmtiles"
+        private const val NAMES = "names"
+        private const val RELIEF = "relief"
+        private const val CONTOURS = "contours"
+        private const val INDEX = "index.json"
     }
 }

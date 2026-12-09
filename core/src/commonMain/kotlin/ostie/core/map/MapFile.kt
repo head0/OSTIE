@@ -10,7 +10,38 @@ data class MapInfo(
     val northEast: LatLon,
     /** Vector tiles, drawn with OSTIE's own style; otherwise images, drawn as they are (F-24). */
     val vector: Boolean = true,
-)
+) {
+    /**
+     * The rectangle to frame the map on, south-west then north-east, the corners put back in order:
+     * a map installed before block A2 may have them swapped, and the map library crashes on those
+     * (audit, finding 1). `null` when they make no rectangle (one point or one line): centre on [centre].
+     */
+    val frame: Pair<LatLon, LatLon>?
+        get() {
+            val south = minOf(southWest.lat, northEast.lat)
+            val north = maxOf(southWest.lat, northEast.lat)
+            val west = minOf(southWest.lon, northEast.lon)
+            val east = maxOf(southWest.lon, northEast.lon)
+            return if (south < north && west < east) LatLon(south, west) to LatLon(north, east) else null
+        }
+
+    val centre: LatLon get() = LatLon((southWest.lat + northEast.lat) / 2, (southWest.lon + northEast.lon) / 2)
+}
+
+/** Why a file is not installed as a map (D-63, block A2). */
+enum class MapFault {
+    /** Not a PMTiles version 3 file at all. */
+    NOT_PMTILES,
+
+    /** Its north is south of its south, or its east west of its west: the map library crashes on it. */
+    CORNERS,
+
+    /** A part the header announces does not fit in the file: a copy that stopped, or a nonsense header. */
+    CUT,
+
+    /** The first table, which says where the tiles are, cannot be read or points outside the file. */
+    TABLE,
+}
 
 /** OSTIE reads maps in one format only: PMTiles version 3 (D-09). */
 object MapFile {
@@ -50,6 +81,60 @@ object MapFile {
             vector = header[99].toInt() == VECTOR_TILES,
         )
     }
+
+    /**
+     * What is wrong with a map file before it is installed, or `null` when it holds together (D-63,
+     * audit findings 1 and 2): the header, the corners, the size of each part against the file, and
+     * the first table. The map library reads the table itself and stops the whole app, beyond
+     * reach, when it is rubbish. `read(offset, length)` gives bytes of the file, which is `size`
+     * long; `gunzip` unpacks a table, the platform's job. Reads 127 bytes and at most 16 kB.
+     */
+    fun check(
+        size: Long,
+        read: (offset: Long, length: Int) -> ByteArray,
+        gunzip: (ByteArray) -> ByteArray,
+    ): MapFault? {
+        val header = read(0, minOf(size, FULL_HEADER_BYTES.toLong()).toInt())
+        if (!isPmtiles(header)) return MapFault.NOT_PMTILES
+        if (header.size < FULL_HEADER_BYTES) return MapFault.CUT
+        val info = info(header) ?: return MapFault.NOT_PMTILES
+        if (info.southWest.lat > info.northEast.lat || info.southWest.lon > info.northEast.lon) return MapFault.CORNERS
+
+        // Root table, metadata, leaf tables, tiles: where each starts and how long it is.
+        val parts = listOf(8, 24, 40, 56).map { uint64(header, it) to uint64(header, it + 8) }
+        if (parts.any { (offset, length) -> offset < 0 || length < 0 || offset > size - length }) return MapFault.CUT
+        val (rootOffset, rootLength) = parts[0]
+        if (rootLength == 0L || rootLength > PmtilesWriter.MAX_ROOT_BYTES) return MapFault.TABLE
+        val entries =
+            try {
+                val packed = read(rootOffset, rootLength.toInt())
+                when (header[97].toInt()) {
+                    NOT_COMPRESSED -> Relief.directory(packed)
+                    GZIP -> Relief.directory(gunzip(packed))
+                    // Brotli and zstd: the map library cannot read them either.
+                    else -> return MapFault.TABLE
+                }
+            } catch (e: Exception) {
+                return MapFault.TABLE
+            }
+        val leaves = parts[2].second
+        val tiles = parts[3].second
+        var last = -1L
+        for (e in entries) {
+            val room = if (e.runLength == 0) leaves else tiles
+            if (e.tileId <= last || e.length <= 0 || e.offset < 0 || e.offset > room - e.length) return MapFault.TABLE
+            last = e.tileId
+        }
+        return if (entries.isEmpty()) MapFault.TABLE else null
+    }
+
+    private const val NOT_COMPRESSED = 1
+    private const val GZIP = 2
+
+    private fun uint64(
+        bytes: ByteArray,
+        offset: Int,
+    ): Long = (0..7).fold(0L) { sum, i -> sum or ((bytes[offset + i].toLong() and 0xFF) shl (8 * i)) }
 
     private fun int32(
         bytes: ByteArray,

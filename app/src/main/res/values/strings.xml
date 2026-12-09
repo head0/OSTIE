@@ -13,6 +13,9 @@
     <string name="map_installed">Map installed</string>
     <string name="not_a_map">This file is not a map</string>
     <string name="map_copy_failed">The map could not be copied</string>
+    <string name="map_damaged">This map file is damaged or incomplete: it was not installed</string>
+    <string name="map_left_out">Map “%1$s” left out: OSTIE stopped while drawing it. See Maps</string>
+    <string name="map_left_out_mark">%1$s (left out)</string>
     <string name="maps_button">Maps</string>
     <string name="choose_map_title">Maps</string>
     <string name="choose_map_loading">Looking for the maps…</string>

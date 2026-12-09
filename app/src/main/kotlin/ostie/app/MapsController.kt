@@ -102,7 +102,7 @@ class MapsController(
     private fun installedMaps() =
         maps.installed().map {
             OnPhone(
-                it.map,
+                if (it.map.leftOut) it.map.copy(name = text(R.string.map_left_out_mark, it.map.name)) else it.map,
                 it.present,
                 it.bytes,
                 maps.info(it.file)?.vector ?: true,
