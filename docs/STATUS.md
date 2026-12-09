@@ -57,6 +57,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 ## Open questions for Hugo
 
 - Is 0.6 the right hillshade? (D-49: tuned on the phone.)
+- One's own maps and imagery (D-54, proposed; [ADR 0005](adr/0005-maps-from-outside.md)): may the guide name the open addresses of aerial photos (IGN, Luxembourg) as examples of sources? No imagery in the catalogue for now? An MBTiles file and an ATAK source file as the two ways in?
 
 - The floor device: D-18 names the Galaxy S7, which is to be replaced (`NEXT.md`). Not chosen on 08/12/2026 (D-46): the phase-2 blocks are tested on Hugo's Galaxy S7, and the budgets of D-18 stay unmeasured.
 

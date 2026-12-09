@@ -41,9 +41,12 @@ C1, C4 and M3 are done. C2a, then C2b, run next (Hugo, 09/12/2026; D-53). The ot
 | C4 | OSTIE | The style towards the 1:25,000 look (D-52), without changing what the tiles hold; runs right after C1, at Hugo's request | Screenshots before and after, then the Galaxy S7 | Done (#51), installed on the Galaxy S7 on 09/12/2026; Hugo to look |
 | C5 | OSTIE-Maps, OSTIE | France by regions in the catalogue, drawn from BD TOPO (several départements in one region, D-52); the list of the app grouped by country; the line at download | Pick a French region in the list; it comes with its relief | To do |
 | C6 | OSTIE | Expert switch (D-51): off, the Maps screen shows the list of regions only; on, the other ways to get a map | Off by default; the choice is kept after a restart | To do |
-| C7 | OSTIE | Open a map made with Mobile Atlas Creator, in expert mode | An atlas made on the PC shows on the phone, offline | To do |
-| C8 | OSTIE-Maps | How-to: your own maps from a copy of the repository | Hugo follows it without help | To do |
+| C7a | OSTIE | "Open with OSTIE" on a map source file of Mobile Atlas Creator or ATAK (`customMapSource`, `.xml`) adds the source with its zooms, in expert mode (D-54, ADR 0005) | A source file sent to the phone adds its line in the Maps screen; cutting an area from it works | To do |
+| C7b | OSTIE | Open a map made on a computer: an MBTiles file (Mobile Atlas Creator, QGIS, GDAL) is converted on the phone into the usual map file, in expert mode (D-54, ADR 0005) | An MBTiles file made on the PC shows on the phone, offline, beside the other maps | To do |
+| C8 | OSTIE-Maps, OSTIE | How-to: your own maps. Three routes: a copy of the repository with its own regions; QGIS to MBTiles; Mobile Atlas Creator to MBTiles. Aerial photos from an open source added by its address (ADR 0005) | Hugo follows it without help | To do |
 | C9 | OSTIE-Maps | Other countries with base map and hillshade; study of elevation sources for their contours | A German or Belgian region in the list | To do |
+
+Order after C2b (Hugo, 09/12/2026, D-54): one's own maps and imagery first, C6, C7a, C7b, C8; then the other regions, C3, C5, C9, whose order is still the orchestrator's draft.
 
 ## Not in phase 2
 
