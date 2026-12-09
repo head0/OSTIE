@@ -1,6 +1,6 @@
 # Status
 
-*Updated 09/12/2026, block C4 (map style) in review; block 1 of phase 2 merged on 08/12/2026. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
+*Updated 09/12/2026, block C4 (map style) merged, M3 running, C2a next; block 1 of phase 2 merged on 08/12/2026. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
 
 ## Phase 1: where each stream stands
 
@@ -61,14 +61,14 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reach everything (D-44); no "area around me" at first launch (D-45); order of phase 2 and a real phone after every block (D-46); export split into giving and backup (D-47).
 
-Settled on 09/12/2026: the maps come first, by whole regions with relief, and no map tool of our own (D-50); the first launch asks solo or team, team mode stays easy to find, and an expert switch holds the advanced map settings (D-51). BD TOPO is the base map in France and the style moves towards the 1:25,000 map (D-52).
+Settled on 09/12/2026: the maps come first, by whole regions with relief, and no map tool of our own (D-50); the first launch asks solo or team, team mode stays easy to find, and an expert switch holds the advanced map settings (D-51). BD TOPO is the base map in France and the style moves towards the 1:25,000 map (D-52). Several maps on the phone: the last one goes on top and the user can change the order, updates are announced and never fetched alone (D-53).
 
 ## Next
 
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
 1. Hugo downloads Luxembourg again and looks at the 5 m contours and at the junction line of the grid (APK of `main`).
-2. The maps chapter (D-50), before block 2. C1 (Thionville – Metz from BD TOPO) is done and seen on the Galaxy S7. Block C4 (the style towards the 1:25,000 map, D-52) is merged (#51): black buildings while small and medium grey when seen close, bold black dashes for paths on a pale halo above the roads, pale roads with a thin grey edge, plain light green woods, blue water, black place names with a white halo, bistre contours, a discreet commune limit, an almost white ground, and a magenta MGRS grid so that it cannot be mistaken for a path. Installed on the Galaxy S7 over USB on 09/12/2026; Hugo has not yet said what he thinks of it there. **Next block: C2, several maps on the phone at once** (Hugo, 09/12/2026). In `OSTIE-Maps` the copy of the style and of `map-tiles.json` must be synchronised (five new style layers, the `-casing` ones and `paths-halo`; `highways-casing` joins `highways` in the BD TOPO checks' `--may-be-empty`). The other blocks of the chapter are a draft in the plan.
+2. The maps chapter (D-50), before block 2. C1 (Thionville – Metz from BD TOPO) is done and seen on the Galaxy S7. Block C4 (the style towards the 1:25,000 map, D-52) is merged (#51): black buildings while small and medium grey when seen close, bold black dashes for paths on a pale halo above the roads, pale roads with a thin grey edge, plain light green woods, blue water, black place names with a white halo, bistre contours, a discreet commune limit, an almost white ground, and a magenta MGRS grid so that it cannot be mistaken for a path. Installed on the Galaxy S7 over USB on 09/12/2026; Hugo has not yet said what he thinks of it there. **Next blocks, in this order (Hugo, 09/12/2026): M3**, in `OSTIE-Maps`, where the copy of the style and of `map-tiles.json` is synchronised (five new style layers, the `-casing` ones and `paths-halo`; `highways-casing` joins `highways` in the BD TOPO checks' `--may-be-empty`), to be done again if Hugo asks for changes to the style; **then C2a and C2b, several maps on the phone at once** (D-53). The other blocks of the chapter are a draft in the plan.
 3. Block 2: the track is recorded with the screen off (F-02).
 
 On 09/12/2026 Hugo put the maps first (D-50): every region with hillshade and contours, which replaces his choice of 08/12/2026 to keep Luxembourg alone.
