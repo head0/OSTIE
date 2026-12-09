@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -18,7 +17,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.LatLon
 
@@ -43,11 +41,11 @@ fun FormatsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val text = TextStyle(color = Color(0xFF222222), fontFamily = FontFamily.Monospace, fontSize = 16.sp)
+    val text = TextStyle(color = Look.TEXT, fontFamily = FontFamily.Monospace, fontSize = Look.LINE)
     Column(
         modifier
             .fillMaxWidth()
-            .background(Color(0xF2FFFFFF), RoundedCornerShape(12.dp))
+            .background(Look.SHEET, Look.CORNERS)
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
@@ -56,10 +54,8 @@ fun FormatsPanel(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .background(
-                        if (selected) Color(0xFFDCE8F5) else Color.Transparent,
-                        RoundedCornerShape(8.dp),
-                    ).clickable { onSelect(i) }
+                    .background(if (selected) Look.SELECTED else Color.Transparent, Look.CORNERS)
+                    .clickable { onSelect(i) }
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -70,7 +66,7 @@ fun FormatsPanel(
                     modifier = Modifier.weight(1f),
                 )
                 // Marks the format the app shows now.
-                if (format == shown) BasicText("●", style = text.copy(color = Color(0xFF2B6CB0)))
+                if (format == shown) BasicText("●", style = text)
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -91,13 +87,13 @@ internal fun PanelButton(
         label,
         style =
             TextStyle(
-                color = if (primary) Color.White else Color(0xFF2B6CB0),
-                fontSize = 15.sp,
+                color = Look.TEXT,
+                fontSize = Look.LINE,
                 fontWeight = FontWeight.Bold,
             ),
         modifier =
             Modifier
-                .background(if (primary) Color(0xFF2B6CB0) else Color(0xFFE8EEF5), RoundedCornerShape(8.dp))
+                .background(if (primary) Look.SELECTED else Look.RAISED, Look.CORNERS)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 12.dp, vertical = 10.dp),
     )

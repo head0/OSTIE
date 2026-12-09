@@ -7,12 +7,10 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
@@ -20,7 +18,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 
 /**
  * Navigation to a point (F-04), as shown. Everything is `null` until the first GPS fix;
@@ -40,10 +37,10 @@ fun NavPanel(
     nav: NavInfo,
     modifier: Modifier = Modifier,
 ) {
-    val style = TextStyle(color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
+    val style = TextStyle(color = Look.TEXT, fontFamily = FontFamily.Monospace, fontSize = Look.READOUT)
     Row(
         modifier
-            .background(Color(0xB3000000), RoundedCornerShape(6.dp))
+            .background(Look.PANEL, Look.CORNERS)
             .padding(horizontal = 10.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -55,7 +52,7 @@ fun NavPanel(
             Column {
                 BasicText(
                     stringResource(R.string.magnetic_bearing, nav.magneticBearing),
-                    style = style.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+                    style = style.copy(fontSize = Look.FIGURE, fontWeight = FontWeight.Bold),
                 )
                 BasicText(formatDistance(nav.distanceMeters), style = style)
             }
@@ -77,6 +74,6 @@ private fun Arrow(degrees: Float) {
                 lineTo(w * 0.15f, h)
                 close()
             }
-        rotate(degrees) { drawPath(arrow, Color.White) }
+        rotate(degrees) { drawPath(arrow, Look.TEXT) }
     }
 }

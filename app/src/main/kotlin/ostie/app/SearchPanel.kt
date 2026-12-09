@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
@@ -29,6 +28,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
@@ -41,7 +41,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ostie.core.search.Hit
 import kotlin.math.roundToInt
 
@@ -66,9 +65,8 @@ fun SearchPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val text = TextStyle(color = Color(0xFF222222), fontSize = 16.sp)
-    val muted = text.copy(color = Color(0xFF666666), fontSize = 13.sp)
-    val button = TextStyle(color = Color(0xFF2B6CB0), fontSize = 16.sp, fontWeight = FontWeight.Bold)
+    val text = TextStyle(color = Look.TEXT, fontSize = Look.LINE)
+    val muted = text.copy(color = Look.MUTED, fontSize = Look.SMALL)
     // Coordinates are mostly digits: the digit pad has bigger keys, one touch brings the letters back.
     var digits by rememberSaveable { mutableStateOf(false) }
     val focus = remember { FocusRequester() }
@@ -82,7 +80,7 @@ fun SearchPanel(
     Column(
         modifier
             .fillMaxWidth()
-            .background(Color(0xF2FFFFFF), RoundedCornerShape(12.dp))
+            .background(Look.SHEET, Look.CORNERS)
             .onPreviewKeyEvent { handleKey(it, state, onSelect, onGo, onClose) }
             .padding(12.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -91,7 +89,7 @@ fun SearchPanel(
             Box(
                 Modifier
                     .weight(1f)
-                    .background(Color(0xFFE8EEF5), RoundedCornerShape(8.dp))
+                    .background(Look.RAISED, Look.CORNERS)
                     .padding(horizontal = 10.dp, vertical = 10.dp),
             ) {
                 if (state.query.isEmpty()) BasicText(stringResource(R.string.search_hint), style = muted)
@@ -100,6 +98,7 @@ fun SearchPanel(
                     onQuery,
                     modifier = Modifier.fillMaxWidth().focusRequester(focus),
                     textStyle = text,
+                    cursorBrush = SolidColor(Look.TEXT),
                     singleLine = true,
                     keyboardOptions =
                         KeyboardOptions(
@@ -110,24 +109,8 @@ fun SearchPanel(
                     keyboardActions = KeyboardActions(onSearch = { onGo(state.selected) }),
                 )
             }
-            BasicText(
-                if (digits) "ABC" else "123",
-                style = button,
-                modifier =
-                    Modifier
-                        .background(Color(0xFFE8EEF5), RoundedCornerShape(8.dp))
-                        .clickable { digits = !digits }
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-            )
-            BasicText(
-                keyLabel("B", stringResource(R.string.close)),
-                style = button,
-                modifier =
-                    Modifier
-                        .background(Color(0xFFE8EEF5), RoundedCornerShape(8.dp))
-                        .clickable(onClick = onClose)
-                        .padding(horizontal = 14.dp, vertical = 10.dp),
-            )
+            PanelButton(if (digits) "ABC" else "123", primary = false) { digits = !digits }
+            PanelButton(keyLabel("B", stringResource(R.string.close)), primary = false, onClose)
         }
         if (state.hits.isEmpty() && state.query.isNotBlank()) {
             BasicText(stringResource(R.string.search_nothing), style = muted)
@@ -138,10 +121,8 @@ fun SearchPanel(
                 Row(
                     Modifier
                         .fillMaxWidth()
-                        .background(
-                            if (selected) Color(0xFFDCE8F5) else Color.Transparent,
-                            RoundedCornerShape(8.dp),
-                        ).clickable { onGo(i) }
+                        .background(if (selected) Look.SELECTED else Color.Transparent, Look.CORNERS)
+                        .clickable { onGo(i) }
                         .padding(horizontal = 10.dp, vertical = 8.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                     verticalAlignment = Alignment.CenterVertically,

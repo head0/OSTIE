@@ -7,13 +7,14 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -23,11 +24,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ostie.core.map.CatalogueEntry
 import ostie.core.map.CatalogueFile
 import ostie.core.map.InstalledMap
@@ -185,9 +186,9 @@ sealed interface ChooserState {
     ) : ChooserState
 }
 
-private val TEXT = TextStyle(color = Color(0xFF222222), fontSize = 16.sp)
-private val MUTED = TEXT.copy(color = Color(0xFF666666), fontSize = 13.sp)
-private val ERROR = TEXT.copy(color = Color(0xFFB3261E))
+private val TEXT = TextStyle(color = Look.TEXT, fontSize = Look.LINE)
+private val MUTED = TEXT.copy(color = Look.MUTED, fontSize = Look.SMALL)
+private val ERROR = TEXT.copy(color = Look.ERROR)
 
 /**
  * The Maps screen (D-29): every way to get a map, in one list. Works by touch and, through
@@ -203,15 +204,15 @@ fun MapChooser(
     Column(
         modifier
             .fillMaxWidth()
-            .background(Color(0xF2FFFFFF), RoundedCornerShape(12.dp))
+            .background(Look.SHEET, Look.CORNERS)
             .padding(16.dp)
             // The list scrolls inside, so that its buttons stay in view in landscape; the other steps are short.
             .then(if (state is ChooserState.Browsing) Modifier else Modifier.verticalScroll(rememberScrollState())),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BasicText(
-            stringResource(R.string.choose_map_title),
-            style = TEXT.copy(fontSize = 19.sp, fontWeight = FontWeight.Bold),
+            stringResource(R.string.choose_map_title).uppercase(),
+            style = MUTED.copy(fontWeight = FontWeight.Bold),
         )
         when (state) {
             is ChooserState.Browsing -> Browsing(maps, state)
@@ -223,7 +224,7 @@ fun MapChooser(
     }
 }
 
-@OptIn(ExperimentalFoundationApi::class)
+@OptIn(ExperimentalFoundationApi::class, ExperimentalLayoutApi::class)
 @Composable
 private fun ColumnScope.Browsing(
     maps: MapsController,
@@ -257,7 +258,7 @@ private fun ColumnScope.Browsing(
                 Modifier
                     .fillMaxWidth()
                     .bringIntoViewRequester(inView)
-                    .background(if (selected) Color(0xFFDCE8F5) else Color.Transparent, RoundedCornerShape(8.dp))
+                    .background(if (selected) Look.SELECTED else Color.Transparent, Look.CORNERS)
                     .clickable { maps.select(i) }
                     .padding(horizontal = 10.dp, vertical = 8.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -315,7 +316,12 @@ private fun ColumnScope.Browsing(
             MapRow.AddSource -> R.string.choose
             null -> null
         }
-    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    // Up to four buttons: they go on a second line rather than squeeze the last one.
+    FlowRow(
+        Modifier.fillMaxWidth().padding(top = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         if (action != null) PanelButton(keyLabel("A", stringResource(action)), primary = true, maps::confirm)
         when (current) {
             is MapRow.Source ->
@@ -389,11 +395,18 @@ private fun Field(
     Box(
         Modifier
             .fillMaxWidth()
-            .background(Color(0xFFE8EEF5), RoundedCornerShape(8.dp))
+            .background(Look.RAISED, Look.CORNERS)
             .padding(10.dp),
     ) {
-        if (value.isEmpty()) BasicText(hint, style = TEXT.copy(color = Color(0xFF888888)))
-        BasicTextField(value, onChange, Modifier.fillMaxWidth(), textStyle = TEXT, singleLine = true)
+        if (value.isEmpty()) BasicText(hint, style = TEXT.copy(color = Look.MUTED))
+        BasicTextField(
+            value,
+            onChange,
+            Modifier.fillMaxWidth(),
+            textStyle = TEXT,
+            cursorBrush = SolidColor(Look.TEXT),
+            singleLine = true,
+        )
     }
 }
 
