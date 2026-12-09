@@ -361,3 +361,17 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Not chosen:** moving the measure panel to the bottom left (the position panel would still hide numbers); numbers on the four edges, as on a paper map (the buttons on the right hide some).
 **Not in the block:** fixing the measure once the point is found (backlog, to discuss).
 **Settles** what D-57 left open on the panel's colour.
+
+### D-59 — Buttons and menu: three groups, one line per label, three map buttons, one dark look; Volume − swaps the top map · accepted · 09/12/2026
+**Context:** Hugo on the Galaxy S7, 09/12/2026: the buttons and the menu are confusing, not logical and ugly, labels wrap on two lines, and Volume − only says "Map / relief / satellite modes: coming". What the code shows: the menu is one flat list of 12 lines in two narrow columns, mixing actions, screens and settings; the five buttons on the map carry gamepad letters; the menu and the other panels are white and blue while the panels on the map are dark grey.
+**Choice (Hugo, on the orchestrator's six proposals, all taken):**
+1. The menu has three titled groups, in the order of use. *Map*: My position, Search, Maps, Grid. *Points and measures*: Drop a point, Point with a symbol, Go there / Stop navigating, Measure, Track. *Settings*: Position formats, Expert mode, Over lock screen (expert mode only, D-56).
+2. A label always fits on one line, in landscape and in portrait, in English and in French: the menu takes the width it needs and the labels are shortened. A setting shows its state on the right ("Grid: on") instead of changing its verb.
+3. Three buttons on the map instead of five: My position, Search, Menu. Go there and Maps stay in the menu and on the gamepad.
+4. The gamepad letters (A, B, X, Y, START, SELECT) are shown only while a gamepad is connected.
+5. One look: the menu and the panels (search, position formats, symbols, maps) take the dark translucent grey and white text of the panels on the map, with two font sizes only and one colour for the selected line.
+6. Volume − puts the map under the top one on top (map and photo swap), which is what the key announced. With one map it does nothing and says so. It is also a menu line (D-44). With more than two maps: settled in the block (proposed: each press brings the next one up, in turn).
+**Kept:** D-44. Every action is still a menu line; the buttons and keys are shortcuts.
+**Blocks (the orchestrator's cut):** 1c, the menu, the map buttons and Volume − (points 1 to 4 and 6); 1d, the one look (point 5).
+**Not decided:** where 1c and 1d go in the order of D-57 (the orchestrator proposes: next, before M4, while Hugo is testing on the phone). The wheel menu stays in the backlog.
+**Replaces** the "display modes" placeholder of Volume − (`NEXT_MODE`); takes "one key that swaps the map and the imagery" out of the backlog (ADR 0005, option E).
