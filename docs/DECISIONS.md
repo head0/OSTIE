@@ -311,3 +311,14 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 - A region that misses its names, relief or contours says so, and they are fetched only when the user asks.
 **In two sessions:** C2a (several maps kept, drawn, ordered, searched, deleted) and C2b (what a region is missing, updates, sizes).
 **Refines** D-23 and D-29: until now a new map replaced the previous one.
+
+### D-54 — One's own maps and imagery come next; a source file and an MBTiles file open in the app · proposed · 09/12/2026
+**Context:** Hugo, 09/12/2026, before leaving the orchestrator to run the blocks: push the workflow for one's own maps and for satellite images, and look at maps taken from Google Maps the way ATAK does. The study is [ADR 0005](adr/0005-maps-from-outside.md).
+**Choice (Hugo):** after C2b the maps chapter goes on with one's own maps and imagery (C6, C7a, C7b, C8), before the other regions (C3, C5, C9).
+**Proposed by the orchestrator, to be validated by Hugo:**
+- "Open with OSTIE" on a source file of Mobile Atlas Creator or ATAK (`customMapSource`) adds the source (C7a).
+- A map made on a computer comes in as an MBTiles file, converted on the phone into the usual map file (C7b). This is the "map made with an outside tool" of D-50.
+- Imagery comes from open sources added by their address (IGN and Luxembourg aerial photos answer without a key, checked on 09/12/2026). No imagery file in the catalogue for now.
+- Nothing is built for Google, and OSTIE still ships and names no Google address (D-29 stands).
+**Why built before Hugo's answer:** C7a and C7b are small, sit behind the expert switch, are easy to remove, and stay inside D-29 and D-50. Each is still judged by Hugo on the phone.
+**Open:** whether the guide may name the open addresses as examples (D-24, D-29).
