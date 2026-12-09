@@ -1,19 +1,25 @@
 package ostie.app
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -23,11 +29,18 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ostie.core.map.CatalogueEntry
+import ostie.core.map.InstalledMap
 import ostie.core.map.TileArea
 import ostie.core.map.TileSource
 
 /** One line of the Maps screen: a way to get a map (D-29). */
 sealed interface MapRow {
+    /** A map on the phone (D-53), listed in the order it is drawn in; `top` is the upper one. */
+    data class Installed(
+        val map: InstalledMap,
+        val top: Boolean,
+    ) : MapRow
+
     /** A ready-made region of the catalogue, to download. */
     data class Region(
         val entry: CatalogueEntry,
@@ -49,6 +62,8 @@ sealed interface ChooserState {
     data class Browsing(
         /** `null` while the catalogue has not answered yet. */
         val regions: List<CatalogueEntry>?,
+        /** The maps on the phone, the upper one first (D-53). */
+        val installed: List<InstalledMap>,
         val sources: List<TileSource>,
         val selected: Int,
         /** No answer from the catalogue: the other ways still work. */
@@ -58,9 +73,16 @@ sealed interface ChooserState {
     ) : ChooserState {
         val rows: List<MapRow>
             get() =
-                regions.orEmpty().map(MapRow::Region) + sources.map(MapRow::Source) + MapRow.Import +
+                installed.mapIndexed { i, m -> MapRow.Installed(m, top = i == 0) } +
+                    regions.orEmpty().map(MapRow::Region) + sources.map(MapRow::Source) + MapRow.Import +
                     MapRow.AddSource
     }
+
+    /** Asked before a map is deleted: it cannot be got back without downloading it again. */
+    data class ConfirmDelete(
+        val map: InstalledMap,
+        val browsing: Browsing,
+    ) : ChooserState
 
     data class AddingSource(
         val name: String = "",
@@ -106,7 +128,8 @@ fun MapChooser(
             .fillMaxWidth()
             .background(Color(0xF2FFFFFF), RoundedCornerShape(12.dp))
             .padding(16.dp)
-            .verticalScroll(rememberScrollState()),
+            // The list scrolls inside, so that its buttons stay in view in landscape; the other steps are short.
+            .then(if (state is ChooserState.Browsing) Modifier else Modifier.verticalScroll(rememberScrollState())),
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         BasicText(
@@ -115,6 +138,7 @@ fun MapChooser(
         )
         when (state) {
             is ChooserState.Browsing -> Browsing(maps, state)
+            is ChooserState.ConfirmDelete -> ConfirmDelete(maps, state)
             is ChooserState.AddingSource -> AddingSource(maps, state)
             is ChooserState.Cutting -> Cutting(maps, state)
             is ChooserState.Downloading -> Downloading(maps, state)
@@ -122,61 +146,106 @@ fun MapChooser(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun Browsing(
+private fun ColumnScope.Browsing(
     maps: MapsController,
     state: ChooserState.Browsing,
 ) {
-    val note =
-        when {
-            state.regions == null -> R.string.choose_map_loading
-            state.offline -> R.string.no_connection
-            else -> R.string.choose_map_wifi
-        }
-    BasicText(stringResource(note), style = MUTED)
-    state.rows.forEachIndexed { i, row ->
-        val selected = i == state.selected
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .background(if (selected) Color(0xFFDCE8F5) else Color.Transparent, RoundedCornerShape(8.dp))
-                .clickable { maps.select(i) }
-                .padding(horizontal = 10.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            val (label, detail) =
-                when (row) {
-                    is MapRow.Region ->
-                        row.entry.name to
-                            stringResource(R.string.size_mb, row.entry.downloadBytes / 1_000_000)
-                    is MapRow.Source -> row.source.name to stringResource(R.string.source_cut_here)
-                    MapRow.Import -> stringResource(R.string.import_file) to ""
-                    MapRow.AddSource -> stringResource(R.string.source_add) to ""
+    Column(
+        Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        val note =
+            when {
+                state.regions == null -> R.string.choose_map_loading
+                state.offline -> R.string.no_connection
+                else -> R.string.choose_map_wifi
+            }
+        BasicText(stringResource(note), style = MUTED)
+        state.rows.forEachIndexed { i, row ->
+            val selected = i == state.selected
+            val inView = remember { BringIntoViewRequester() }
+            LaunchedEffect(selected) { if (selected) inView.bringIntoView() }
+            // A small heading above the first line of each kind.
+            val heading =
+                when {
+                    row is MapRow.Installed && i == 0 -> R.string.maps_installed
+                    row is MapRow.Region && state.rows.getOrNull(i - 1) !is MapRow.Region -> R.string.maps_available
+                    else -> null
                 }
-            // The name wraps if it must; what is on the right always stays on one line.
-            BasicText(
-                label,
-                style = if (selected) TEXT.copy(fontWeight = FontWeight.Bold) else TEXT,
-                modifier = Modifier.weight(1f),
-            )
-            BasicText(detail, style = MUTED, softWrap = false)
+            heading?.let { BasicText(stringResource(it), style = MUTED.copy(fontWeight = FontWeight.Bold)) }
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .bringIntoViewRequester(inView)
+                    .background(if (selected) Color(0xFFDCE8F5) else Color.Transparent, RoundedCornerShape(8.dp))
+                    .clickable { maps.select(i) }
+                    .padding(horizontal = 10.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                val (label, detail) =
+                    when (row) {
+                        is MapRow.Installed ->
+                            row.map.name to (if (row.top) stringResource(R.string.map_on_top) else "")
+                        is MapRow.Region ->
+                            row.entry.name to
+                                (
+                                    (
+                                        if (state.installed.any { it.regionId == row.entry.id }) {
+                                            stringResource(R.string.map_installed_mark) + " · "
+                                        } else {
+                                            ""
+                                        }
+                                    ) + stringResource(R.string.size_mb, row.entry.downloadBytes / 1_000_000)
+                                )
+                        is MapRow.Source -> row.source.name to stringResource(R.string.source_cut_here)
+                        MapRow.Import -> stringResource(R.string.import_file) to ""
+                        MapRow.AddSource -> stringResource(R.string.source_add) to ""
+                    }
+                // The name wraps if it must; what is on the right always stays on one line.
+                BasicText(
+                    label,
+                    style = if (selected) TEXT.copy(fontWeight = FontWeight.Bold) else TEXT,
+                    modifier = Modifier.weight(1f),
+                )
+                BasicText(detail, style = MUTED, softWrap = false)
+            }
         }
+        state.message?.let { BasicText(it, style = ERROR) }
     }
-    state.message?.let { BasicText(it, style = ERROR) }
     val action =
-        when (state.rows[state.selected]) {
+        when (val row = state.rows[state.selected]) {
+            is MapRow.Installed -> if (row.top) null else R.string.put_on_top
             is MapRow.Region -> R.string.download
             is MapRow.Source -> R.string.source_cut
             MapRow.Import -> R.string.choose
             MapRow.AddSource -> R.string.choose
         }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PanelButton("A · " + stringResource(action), primary = true, maps::confirm)
-        if (state.rows[state.selected] is MapRow.Source) {
-            PanelButton("X · " + stringResource(R.string.source_forget), primary = false, maps::removeSelected)
+        if (action != null) PanelButton("A · " + stringResource(action), primary = true, maps::confirm)
+        when (state.rows[state.selected]) {
+            is MapRow.Source ->
+                PanelButton("X · " + stringResource(R.string.source_forget), primary = false, maps::removeSelected)
+            is MapRow.Installed ->
+                PanelButton("X · " + stringResource(R.string.delete), primary = false, maps::removeSelected)
+            else -> Unit
         }
         PanelButton("B · " + stringResource(R.string.close), primary = false, maps::close)
+    }
+}
+
+@Composable
+private fun ConfirmDelete(
+    maps: MapsController,
+    state: ChooserState.ConfirmDelete,
+) {
+    BasicText(stringResource(R.string.map_delete_ask, state.map.name), style = TEXT)
+    BasicText(stringResource(R.string.map_delete_note), style = MUTED)
+    Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        PanelButton("A · " + stringResource(R.string.delete), primary = true, maps::confirm)
+        PanelButton("B · " + stringResource(R.string.cancel), primary = false, maps::back)
     }
 }
 

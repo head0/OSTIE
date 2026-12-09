@@ -58,8 +58,8 @@ class MapDownloader(
     ): Result {
         val map = fetch(entry.name, entry.file, entry.url, entry.sha256, onProgress)
         if (map.failure != null) return map.failure
-        val installed = withContext(Dispatchers.IO) { maps.install(map.file) == MapFiles.InstallResult.INSTALLED }
-        if (!installed) {
+        val stem = withContext(Dispatchers.IO) { maps.install(map.file, entry) }
+        if (stem == null) {
             map.file.delete()
             return Result.FAILED
         }
@@ -68,17 +68,17 @@ class MapDownloader(
         // add a retry if it happens in the field.
         entry.names?.let { names ->
             val fetched = fetch(entry.name, names.file, names.url, names.sha256, onProgress)
-            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installNames(fetched.file) }
+            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installNames(stem, fetched.file) }
         }
         // The relief of the region (D-19), same rule: the map works without it.
         entry.relief?.let { relief ->
             val fetched = fetch(entry.name, relief.file, relief.url, relief.sha256, onProgress)
-            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installRelief(fetched.file) }
+            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installRelief(stem, fetched.file) }
         }
         // The contour lines (D-31), same rule.
         entry.contours?.let { contours ->
             val fetched = fetch(entry.name, contours.file, contours.url, contours.sha256, onProgress)
-            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installContours(fetched.file) }
+            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installContours(stem, fetched.file) }
         }
         return Result.INSTALLED
     }

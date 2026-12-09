@@ -100,4 +100,11 @@
     <string name="show_grid">Afficher la grille</string>
     <string name="hide_grid">Masquer la grille</string>
     <string name="drop_point">Poser un point</string>
+    <string name="maps_installed">Sur le téléphone, la carte du dessus en premier</string>
+    <string name="maps_available">Régions toutes faites</string>
+    <string name="map_on_top">Au-dessus</string>
+    <string name="map_installed_mark">Installée</string>
+    <string name="put_on_top">Passer au-dessus</string>
+    <string name="map_delete_ask">Supprimer la carte %1$s ?</string>
+    <string name="map_delete_note">Ses noms, son relief et ses courbes de niveau partent avec elle. Une région toute faite peut être téléchargée de nouveau.</string>
 </resources>

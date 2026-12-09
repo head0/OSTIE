@@ -50,7 +50,7 @@ class NamesIndex private constructor(
                             position = it
                         }
                     }
-                    hits += Hit(title, position, UtmProjection.distanceMeters(near, position))
+                    hits += Hit(title, position, UtmProjection.distanceMeters(near, position), rank = c.getInt(1))
                 }
             }
         } catch (e: SQLiteException) {
