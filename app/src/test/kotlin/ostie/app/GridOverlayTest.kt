@@ -114,6 +114,107 @@ class GridOverlayTest {
         assertTrue(horizontal.all { it.at.lat <= topBand })
     }
 
+    // D-58: the panels at the top left hide a corner of the view. `occupied` is its south-east corner:
+    // the latitude of the panels' bottom edge and the longitude of their right edge.
+    private val viewSw = LatLon(49.58, 5.95)
+    private val viewNe = LatLon(49.64, 6.05)
+    private val occupied = LatLon(49.62, 5.99)
+
+    private fun lines7km(): List<GridLine> {
+        val (paddedSw, paddedNe) = padded(viewSw, viewNe)
+        return gridFor(paddedSw, paddedNe, 7_000.0).lines
+    }
+
+    private fun under(
+        p: LatLon,
+        zone: LatLon,
+    ) = p.lat > zone.lat + 1e-9 && p.lon < zone.lon - 1e-9
+
+    private fun GridLabel.key() = Triple(kind, zone, text)
+
+    @Test
+    fun D58_aHorizontalNumberUnderThePanelsIsWrittenJustToTheirRight() {
+        val lines = lines7km()
+        val before = labelsFor(lines, viewSw, viewNe).filter { it.kind == GridLine.Kind.NORTHING }
+        val after = labelsFor(lines, viewSw, viewNe, occupied).associateBy { it.key() }
+        val moved = before.filter { it.at.lat > occupied.lat && it.at.lon < occupied.lon }
+        assertTrue(moved.isNotEmpty())
+        for (b in moved) {
+            val a = after.getValue(b.key())
+            assertEquals(occupied.lon, a.at.lon, 1e-9)
+            // The line is a little slanted (grid convergence), so its height changes a bit along the way.
+            assertEquals(b.at.lat, a.at.lat, 0.05 * (viewNe.lat - viewSw.lat))
+            assertTrue(a.path.last().lon > a.at.lon)
+        }
+    }
+
+    @Test
+    fun D58_aVerticalNumberUnderThePanelsIsWrittenJustBelowThem() {
+        val lines = lines7km()
+        val before = labelsFor(lines, viewSw, viewNe).filter { it.kind == GridLine.Kind.EASTING }
+        val after = labelsFor(lines, viewSw, viewNe, occupied).associateBy { it.key() }
+        val moved = before.filter { it.at.lon < occupied.lon }
+        assertTrue(moved.isNotEmpty())
+        for (b in moved) {
+            val a = after.getValue(b.key())
+            assertEquals(occupied.lat, a.at.lat, 1e-9)
+            assertTrue(a.path.last().lat < a.at.lat)
+        }
+    }
+
+    @Test
+    fun D58_aLineThatMissesThePanelsKeepsItsPlace() {
+        val lines = lines7km()
+        val before = labelsFor(lines, viewSw, viewNe)
+        val after = labelsFor(lines, viewSw, viewNe, occupied).associateBy { it.key() }
+        val kept = before.filter { !under(it.at, occupied) }
+        assertTrue(kept.isNotEmpty())
+        for (b in kept) assertEquals(b, after.getValue(b.key()))
+    }
+
+    @Test
+    fun D58_withoutPanelsTheNumbersAreThoseOfBefore() {
+        val lines = lines7km()
+        assertEquals(labelsFor(lines, viewSw, viewNe), labelsFor(lines, viewSw, viewNe, null))
+    }
+
+    @Test
+    fun D58_noNumberIsUnderThePanelsOnARealGridAtTheZoneJunction() {
+        val lines = lines7km()
+        assertEquals(setOf(31, 32), lines.map { it.zone }.toSet())
+        for (zone in listOf(occupied, LatLon(49.60, 6.0), LatLon(49.635, 6.04))) {
+            val labels = labelsFor(lines, viewSw, viewNe, zone)
+            assertTrue(labels.isNotEmpty())
+            for (l in labels) {
+                assertFalse(under(l.at, zone), "$l under $zone")
+                assertFalse(under(l.path.last(), zone), "$l under $zone")
+            }
+        }
+    }
+
+    @Test
+    fun D58_aLineTooShortOnceOutOfThePanelsGivesNoNumberOffTheScreen() {
+        val lines = lines7km()
+        // The panels reach past the right edge of the view: no horizontal line has a visible part left.
+        val wide = LatLon(49.60, viewNe.lon + 0.01)
+        val labels = labelsFor(lines, viewSw, viewNe, wide)
+        assertTrue(labels.none { it.kind == GridLine.Kind.NORTHING && it.at.lat > wide.lat })
+        assertTrue(labels.isNotEmpty())
+        assertTrue(
+            labels.all { l ->
+                l.path.all { it.lat in viewSw.lat..viewNe.lat && it.lon in viewSw.lon..viewNe.lon }
+            },
+        )
+        // Panels that reach the bottom: no vertical line is left under them.
+        val tall = LatLon(viewSw.lat - 0.01, 5.99)
+        assertTrue(
+            labelsFor(lines, viewSw, viewNe, tall).none {
+                it.kind == GridLine.Kind.EASTING &&
+                    it.at.lon < tall.lon
+            },
+        )
+    }
+
     @Test
     fun D48_theHiddenGridIsStillHiddenAfterARestart() {
         val dir = Files.createTempDirectory("grid").toFile()

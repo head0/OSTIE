@@ -50,8 +50,8 @@ fun MeasurePanel(
     val style = TextStyle(color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
     Column(
         modifier
-            // The colour of the line and rings on the map.
-            .background(Color(0xD9A3154F), RoundedCornerShape(6.dp))
+            // The dark grey of the position panel (D-58); the line and rings on the map keep their red.
+            .background(Color(0xB3000000), RoundedCornerShape(6.dp))
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
         BasicText(

@@ -98,11 +98,17 @@ private const val STRETCH_HORIZONTAL = 0.1
  * lines at the top of the screen, horizontal lines at its left edge. A piece that stops at a zone
  * junction before the left edge is numbered at that end. The numbers in the corner are left out,
  * so that none of one direction lands in the row of the other.
+ *
+ * `occupied` is the north-west corner of the view hidden by the panels (D-58), given by its south-east
+ * corner: the latitude of its bottom edge and the longitude of its right edge. A number that would
+ * fall inside starts where its line comes out of it: to the right of the panels for a horizontal
+ * line, below them for a vertical one.
  */
 fun labelsFor(
     lines: List<GridLine>,
     southWest: LatLon,
     northEast: LatLon,
+    occupied: LatLon? = null,
 ): List<GridLabel> {
     val topBand = northEast.lat - CORNER * (northEast.lat - southWest.lat)
     val leftBand = southWest.lon + CORNER * (northEast.lon - southWest.lon)
@@ -110,15 +116,33 @@ fun labelsFor(
     val hStretch = STRETCH_HORIZONTAL * (northEast.lon - southWest.lon)
     return lines.mapNotNull { line ->
         val vertical = line.kind == GridLine.Kind.EASTING
-        // The line from south to north (or west to east), cut to the box.
-        val inside =
-            line.points
-                .zipWithNext()
-                .mapNotNull { (a, b) -> clip(a, b, southWest, northEast) }
-                .flatten()
-        if (inside.size < 2) return@mapNotNull null
-        // Vertical lines are numbered at their northern end, horizontal ones at their western end.
-        val ordered = if (vertical) inside.reversed() else inside
+
+        // The line cut to the box, from south to north (or west to east), then turned to start at its
+        // northern end (vertical lines are numbered there) or its western end (horizontal ones).
+        fun inside(
+            sw: LatLon,
+            ne: LatLon,
+        ): List<LatLon> {
+            if (sw.lat >= ne.lat || sw.lon >= ne.lon) return emptyList()
+            val cut =
+                line.points
+                    .zipWithNext()
+                    .mapNotNull { (a, b) -> clip(a, b, sw, ne) }
+                    .flatten()
+            return if (vertical) cut.reversed() else cut
+        }
+        var ordered = inside(southWest, northEast)
+        if (ordered.size < 2) return@mapNotNull null
+        val start = ordered.first()
+        if (occupied != null && start.lat > occupied.lat && start.lon < occupied.lon) {
+            ordered =
+                if (vertical) {
+                    inside(southWest, LatLon(occupied.lat, northEast.lon))
+                } else {
+                    inside(LatLon(southWest.lat, occupied.lon), northEast)
+                }
+            if (ordered.size < 2) return@mapNotNull null
+        }
         val at = ordered.first()
         val crowded = if (vertical) at.lon < leftBand else at.lat > topBand
         if (crowded) return@mapNotNull null
@@ -234,6 +258,8 @@ fun MapLibreMap.drawGrid(
     widthPx: Int,
     heightPx: Int,
     shown: Boolean,
+    panelsRightPx: Int,
+    panelsBottomPx: Int,
 ) {
     val style = style ?: return
     var grid = Grid()
@@ -252,11 +278,21 @@ fun MapLibreMap.drawGrid(
             // Numbers keep off the screen edges, and off the status bar that covers the top of the map.
             val dLat = (ne.lat - sw.lat) * EDGE_INSET
             val dLon = (ne.lon - sw.lon) * EDGE_INSET
+            // The panels at the top left: numbers that would fall under them start after them (D-58).
+            val occupied =
+                if (panelsRightPx > 0 && panelsBottomPx > 0) {
+                    projection
+                        .fromScreenLocation(PointF(panelsRightPx.toFloat(), panelsBottomPx.toFloat()))
+                        .let { LatLon(it.latitude, it.longitude) }
+                } else {
+                    null
+                }
             labels =
                 labelsFor(
                     grid.lines,
                     LatLon(sw.lat + dLat, sw.lon + dLon),
                     LatLon(ne.lat - (ne.lat - sw.lat) * TOP_INSET, ne.lon - dLon),
+                    occupied,
                 )
         }
     }
