@@ -400,3 +400,8 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 3. Two remarks do not wait for the rethink and make one small block, 1e, after the audit's fixes: a thinner, softer pale edge under the lines of a drawn map shown as *lines only* (D-55; over a photo he found it thick and harsh), and the detail of a cut said in words and metres per point instead of zoom numbers.
 **Why:** blocks 1c and 1d were built from a proposal of the orchestrator accepted in words and judged only once built; part of them will be redone. A design seen first costs less.
 **Keeps** D-44 (every action is a menu line) and D-59 until the design replaces it.
+
+### D-63 — All the fix blocks of the audit run, A2 to A7, before the rest of solo mode · accepted · 09/12/2026
+**Choice (Hugo, "all of them", on the report of block A1):** the six fix blocks proposed by [`AUDIT-2026-12.md`](AUDIT-2026-12.md) run, in its order: A2 (a bad map file cannot lock OSTIE out), A3 (points saved at once), A4 (no map work while the screen is off), A5 (cut maps without silent holes), A6 (one map change at a time, file reads off the main thread), A7 (build hygiene). A3 and A4 are an hour each and touch the same file: they share one session. Then block 1e (D-62), then M4 and the rest of D-60's order.
+**Why:** the orchestrator advised A2, A3 and A4 first; Hugo wants a clean base before seven more functions are built on it.
+**Left for later, as the report says:** asking before an opened file is installed, the session that replays everything (with block 2), the MapLibre update (sooner if A4 does not cure the freeze of the Galaxy S7), the release key (before real use), the emulator test in CI, the split of `MainActivity`.
