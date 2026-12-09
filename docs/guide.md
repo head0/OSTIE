@@ -25,6 +25,7 @@ Where two maps cover the same place, **one only is drawn**: the upper one hides 
 - A map that was on your phone before this version stays, listed under its date.
 - Each map shows what its files weigh on the phone, and the top of the screen shows the free space left.
 - **A download that did not finish** (you left the screen, the Wi-Fi went away): the map is there, and its line says what is missing, for example *Missing: contours*, even without a network. With a connection, **Y · Get what is missing** downloads only those files, not the map again; it tells you how many MB first.
+- **The screen goes off during a download** (phone in a pocket): Android carries on with the transfer; OSTIE waits and does nothing with the map until you wake the phone. Then it installs the map, shows it and says so. The names, relief and contour lines of a region come after its map: if the map arrived with the screen off, they are fetched once the screen is on again.
 - **Update available:** when you open the screen with a connection, a region whose files changed in the catalogue says so. **Y · Update** downloads the region again (the size is on the button) and replaces its own copy. Nothing is ever downloaded unless you press it.
 - A map that was on your phone before this version, or that you opened from a file or cut yourself, never says *missing* or *update available*: the app does not know where it came from. Download its region again once and it will.
 - The world map is under all of them and is not in the list.
@@ -132,6 +133,7 @@ Good to know:
 
 - **Volume +** always drops a plain point: a symbol is always chosen on purpose, in the panel. The panel opens on the symbol chosen last, so ten points of the same kind are quick to drop.
 - **Change or delete a point**: put the crosshair on it and open the same menu. The panel shows the point's name, with **A · Change** and **X · Delete**.
+- **Saved at once:** a point dropped, changed or deleted is written to the phone right away. If OSTIE or the phone stops, it is there at the next start.
 
 ## 6. Measuring
 

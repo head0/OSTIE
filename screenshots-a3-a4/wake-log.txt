@@ -1,0 +1,8 @@
+OSTIE's log lines on the emulator (Android 12L, S7 screen size), 09/12/2026, block A3 + A4.
+Screen turned off at 22:27:23 (download of Metz - Luxembourg under way), on again at about 22:28:17:
+12-09 22:27:22.906 I/OSTIE   ( 4412): Download of metz-luxembourg.pmtiles waits for OSTIE to be back on screen
+12-09 22:28:17.003 I/OSTIE   ( 4412): Download of metz-luxembourg.pmtiles goes on: OSTIE is back on screen
+Second run, "Over lock screen" on (Thionville - Metz downloaded again), screen off from about 22:29:48 to 22:30:58:
+12-09 22:29:49.072 I/OSTIE   ( 4412): Download of thionville-metz.names waits for OSTIE to be back on screen
+12-09 22:30:58.099 I/OSTIE   ( 4412): Download of thionville-metz.names goes on: OSTIE is back on screen
+OSTIE logs nothing between the two lines of a pair; the code asks the download manager only after the "goes on" line (OnScreenTest.A4_nothingIsPolledWhileStopped).

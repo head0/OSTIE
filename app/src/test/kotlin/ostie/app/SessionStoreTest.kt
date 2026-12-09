@@ -10,6 +10,7 @@ import java.nio.file.Files
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -59,7 +60,7 @@ class SessionStoreTest {
         val older = sessionWithPoints("Older", 2)
         store().save(older)
         val newer = sessionWithPoints("Newer", 5)
-        store().save(newer)
+        store().save(newer).get()
         // The newest file was cut in the middle, as a save interrupted by a power cut used to leave it.
         val newerFile = File(dir, "${newer.id}.ostie")
         newerFile.writeText(newerFile.readText().take(150))
@@ -82,5 +83,51 @@ class SessionStoreTest {
 
         assertNull(loaded.session)
         assertEquals(1, loaded.unreadable)
+    }
+
+    @Test
+    fun A3_twoSavesInARowLeaveTheLastState() {
+        val s = sessionWithPoints("Ernz valley", 1)
+        val store = store()
+        store.save(s)
+        s.createObject(Kinds.POI, mapOf(Fields.NAME to "Point 2"))
+        store.save(s)
+        s.createObject(Kinds.POI, mapOf(Fields.NAME to "Point 3"))
+        store.save(s)
+
+        val loaded = store().loadLatest()
+
+        assertEquals(3, assertNotNull(loaded.session).state().objects.size)
+        assertEquals(listOf("${s.id}.ostie"), dir.list()?.toList())
+    }
+
+    @Test
+    fun A3_leftoverPartFileIsNotASessionAndIsCleanedUpAtStart() {
+        val s = sessionWithPoints("Ernz valley", 2)
+        store().save(s).get()
+        // What a crash in the middle of a save leaves, newer than the session itself.
+        val part = File(dir, "${s.id}.ostie.part")
+        part.writeText("{\"cut sh")
+        part.setLastModified(File(dir, "${s.id}.ostie").lastModified() + 60_000)
+
+        val loaded = store().loadLatest()
+
+        assertEquals(s.id, assertNotNull(loaded.session).id)
+        assertEquals(0, loaded.unreadable)
+        assertFalse(part.exists())
+        s.createObject(Kinds.POI, mapOf(Fields.NAME to "Point 3"))
+        store().save(s).get()
+        assertEquals(3, assertNotNull(store().loadLatest().session).state().objects.size)
+    }
+
+    @Test
+    fun A3_aSaveThatFailsSaysSo() {
+        val s = sessionWithPoints("Ernz valley", 1)
+        dir.deleteRecursively()
+        var failed = false
+
+        store().save(s) { failed = true }.get()
+
+        assertTrue(failed)
     }
 }
