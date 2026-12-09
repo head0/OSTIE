@@ -95,8 +95,9 @@ class GridOverlayTest {
 
         val labels = labelsFor(grid.lines, sw, ne)
         val tiny = 1e-6
+        assertTrue(labels.all { it.path.first() == it.at && it.path.size == 2 })
         assertTrue(labels.all { it.at.lat in sw.lat..ne.lat && it.at.lon in sw.lon..ne.lon })
-        val topBand = ne.lat - 0.1 * (ne.lat - sw.lat)
+        val topBand = ne.lat - CORNER * (ne.lat - sw.lat)
 
         // Vertical lines: numbered at the top of the screen, in both zones.
         val vertical = labels.filter { it.kind == GridLine.Kind.EASTING }

@@ -82,10 +82,16 @@ data class GridLabel(
     val at: LatLon,
     val kind: GridLine.Kind,
     val zone: Int,
+    /** A short stretch of the line, from [at] inward: the number is written along it. */
+    val path: List<LatLon> = listOf(at),
 )
 
 // A number of a horizontal line is not written this close to the top, where the vertical ones are.
-private const val CORNER = 0.1
+internal const val CORNER = 0.15
+
+// The stretch a number is written along, as a share of the view's height (vertical lines) or width.
+private const val STRETCH_VERTICAL = 0.12
+private const val STRETCH_HORIZONTAL = 0.1
 
 /**
  * One number per line, on the part of it that is inside the view (`southWest`, `northEast`): vertical
@@ -100,17 +106,33 @@ fun labelsFor(
 ): List<GridLabel> {
     val topBand = northEast.lat - CORNER * (northEast.lat - southWest.lat)
     val leftBand = southWest.lon + CORNER * (northEast.lon - southWest.lon)
+    val vStretch = STRETCH_VERTICAL * (northEast.lat - southWest.lat)
+    val hStretch = STRETCH_HORIZONTAL * (northEast.lon - southWest.lon)
     return lines.mapNotNull { line ->
+        val vertical = line.kind == GridLine.Kind.EASTING
+        // The line from south to north (or west to east), cut to the box.
         val inside =
             line.points
                 .zipWithNext()
                 .mapNotNull { (a, b) -> clip(a, b, southWest, northEast) }
                 .flatten()
-        val vertical = line.kind == GridLine.Kind.EASTING
-        val at =
-            (if (vertical) inside.maxByOrNull { it.lat } else inside.minByOrNull { it.lon }) ?: return@mapNotNull null
+        if (inside.size < 2) return@mapNotNull null
+        // Vertical lines are numbered at their northern end, horizontal ones at their western end.
+        val ordered = if (vertical) inside.reversed() else inside
+        val at = ordered.first()
         val crowded = if (vertical) at.lon < leftBand else at.lat > topBand
-        if (crowded) null else GridLabel(line.label, at, line.kind, line.zone)
+        if (crowded) return@mapNotNull null
+        val far = ordered.last()
+        val t =
+            if (vertical) {
+                (vStretch / (at.lat - far.lat).coerceAtLeast(1e-12)).coerceAtMost(1.0)
+            } else {
+                (hStretch / (far.lon - at.lon).coerceAtLeast(1e-12)).coerceAtMost(1.0)
+            }
+        // shortcut: the stretch is straight from the end of the line to its far end, which is close
+        // enough at screen scale (a line bends by about a metre in 2 km); redo it per segment if not.
+        val end = LatLon(at.lat + (far.lat - at.lat) * t, at.lon + (far.lon - at.lon) * t)
+        GridLabel(line.label, at, line.kind, line.zone, listOf(at, end))
     }
 }
 
@@ -169,7 +191,8 @@ private const val SUB_GRID_SOURCE = "ostie-subgrid"
 private const val LABEL = "label"
 private const val COLOR = "#14213D"
 
-private const val VERTICAL = "vertical"
+private const val EDGE_INSET = 0.03
+private const val TOP_INSET = 0.08
 
 /** The empty grid layers: added before the points, so it is drawn under them. */
 fun Style.addGrid() {
@@ -188,25 +211,22 @@ fun Style.addGrid() {
         )
     }
     addSource(GeoJsonSource(LABEL_SOURCE))
-    // Vertical lines are numbered from the top edge down, horizontal ones from the left edge across.
-    for ((vertical, anchor) in listOf(true to Property.TEXT_ANCHOR_TOP, false to Property.TEXT_ANCHOR_LEFT)) {
-        addLayer(
-            SymbolLayer("$LABEL_SOURCE-${if (vertical) "v" else "h"}", LABEL_SOURCE)
-                .withFilter(Expression.eq(Expression.get(VERTICAL), vertical))
-                .withProperties(
-                    PropertyFactory.textField(Expression.get(LABEL)),
-                    // The only fonts shipped with the app.
-                    PropertyFactory.textFont(arrayOf("NotoSans-Regular")),
-                    PropertyFactory.textSize(14f),
-                    PropertyFactory.textColor(COLOR),
-                    PropertyFactory.textHaloColor("#FFFFFF"),
-                    PropertyFactory.textHaloWidth(2f),
-                    PropertyFactory.textAnchor(anchor),
-                    PropertyFactory.textOffset(arrayOf(if (vertical) 0f else 0.3f, if (vertical) 0.3f else 0f)),
-                    PropertyFactory.textAllowOverlap(true),
-                ),
-        )
-    }
+    addLayer(
+        SymbolLayer("$LABEL_SOURCE-layer", LABEL_SOURCE).withProperties(
+            PropertyFactory.textField(Expression.get(LABEL)),
+            // The only fonts shipped with the app.
+            PropertyFactory.textFont(arrayOf("NotoSans-Regular")),
+            PropertyFactory.textSize(14f),
+            PropertyFactory.textColor(COLOR),
+            PropertyFactory.textHaloColor("#FFFFFF"),
+            PropertyFactory.textHaloWidth(2f),
+            PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_LINE),
+            // One number per stretch, in the middle of it, upright whatever the line's slope.
+            PropertyFactory.symbolSpacing(1000f),
+            PropertyFactory.textRotationAlignment(Property.TEXT_ROTATION_ALIGNMENT_VIEWPORT),
+            PropertyFactory.textAllowOverlap(true),
+        ),
+    )
 }
 
 /** Draws the grid of what the map shows now, or clears it when it is hidden. */
@@ -229,7 +249,15 @@ fun MapLibreMap.drawGrid(
                 projection.fromScreenLocation(PointF(x, heightPx / 2f)).let { LatLon(it.latitude, it.longitude) }
             val (paddedSw, paddedNe) = padded(sw, ne)
             grid = gridFor(paddedSw, paddedNe, UtmProjection.distanceMeters(at(0f), at(widthPx.toFloat())))
-            labels = labelsFor(grid.lines, sw, ne)
+            // Numbers keep off the screen edges, and off the status bar that covers the top of the map.
+            val dLat = (ne.lat - sw.lat) * EDGE_INSET
+            val dLon = (ne.lon - sw.lon) * EDGE_INSET
+            labels =
+                labelsFor(
+                    grid.lines,
+                    LatLon(sw.lat + dLat, sw.lon + dLon),
+                    LatLon(ne.lat - (ne.lat - sw.lat) * TOP_INSET, ne.lon - dLon),
+                )
         }
     }
     style.getSourceAs<GeoJsonSource>(GRID_SOURCE)?.setGeoJson(gridFeatures(grid.lines))
@@ -244,10 +272,9 @@ fun MapLibreMap.drawGrid(
     style.getSourceAs<GeoJsonSource>(LABEL_SOURCE)?.setGeoJson(
         FeatureCollection.fromFeatures(
             labels.map { l ->
-                Feature.fromGeometry(Point.fromLngLat(l.at.lon, l.at.lat)).also {
-                    it.addStringProperty(LABEL, l.text)
-                    it.addBooleanProperty(VERTICAL, l.kind == GridLine.Kind.EASTING)
-                }
+                Feature
+                    .fromGeometry(LineString.fromLngLats(l.path.map { Point.fromLngLat(it.lon, it.lat) }))
+                    .also { it.addStringProperty(LABEL, l.text) }
             },
         ),
     )
