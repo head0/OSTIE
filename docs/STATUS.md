@@ -32,9 +32,9 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 - The iOS build of the core (CI runs it on demand only).
 - On a real phone only the contours were looked at (Galaxy S7, 08/12/2026). Not measured: the Galaxy S7 budgets, the navigation arrow against a compass, the memory taken by nine log pieces (about 11 MB at the busiest).
 - Block 1, what was added after Hugo's test of 09/12/2026: the thick line at the junction of two UTM zones and the numbers near the screen edges were tried on the emulator only. Hugo has not said whether the hillshade at 0.6 is right.
-- BD TOPO beyond one département; no BD TOPO region is published.
+- BD TOPO beyond one département. The first BD TOPO region, Thionville – Metz (Moselle only), was published on 09/12/2026 as a trial and is not yet seen on a phone: 33 MB of map, 2.4 MB of names, 2.8 MB of relief, 3.4 MB of contours, built in 5 min 27 s on a GitHub runner. Seen on viewer screenshots: more place names in town than the OpenStreetMap map, but the name of Metz itself is small and off-centre and a minor place is written large; the north-east corner (Germany, Luxembourg) and the western edge (Meurthe-et-Moselle) are empty; the credit line of the viewer still says OpenStreetMap.
 - Contours every 5 m (D-49): published on 08/12/2026 in release `maps-20261208-2148` (25.5 MB for Luxembourg, checksum equal to the catalogue's, metadata version 2 and interval 5). Not yet confirmed by Hugo on the Galaxy S7: the map must be downloaded again.
-- RGE ALTI on a whole French region, and on sharp crests (the 5 m grid read up to 7 m low on two limestone crests).
+- RGE ALTI on a region larger than Thionville – Metz (45 km by 50 km, which built without a code change on 09/12/2026; the altitude of a known summit was not checked there), and on sharp crests (the 5 m grid read up to 7 m low on two limestone crests).
 - The protocol on iOS (CryptoKit): only Python and Tink agree so far. An independent review is still required before the first group release (D-20).
 
 ## Known limits to settle before the features that hit them
@@ -64,7 +64,7 @@ Settled on 09/12/2026: the maps come first, by whole regions with relief, and no
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
 1. Hugo downloads Luxembourg again and looks at the 5 m contours and at the junction line of the grid (APK of `main`).
-2. The maps chapter (D-50), before block 2. Block C1 is running: Thionville – Metz from BD TOPO with hillshade and 5 m contours. The blocks after it are a draft in the plan, to confirm once Hugo has seen the trial.
+2. The maps chapter (D-50), before block 2. Block C1 is built and published (`OSTIE-Maps` #8, release `maps-20261209-0905`): Thionville – Metz from BD TOPO with hillshade and 5 m contours. Hugo downloads it on the Galaxy S7 and says whether BD TOPO becomes the base map in France and how far the style should move (D-50). The blocks after it are a draft in the plan, to confirm once Hugo has seen the trial.
 3. Block 2: the track is recorded with the screen off (F-02).
 
 On 09/12/2026 Hugo put the maps first (D-50): every region with hillshade and contours, which replaces his choice of 08/12/2026 to keep Luxembourg alone.
