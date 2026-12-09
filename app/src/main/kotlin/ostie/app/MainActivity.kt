@@ -98,6 +98,7 @@ class MainActivity : ComponentActivity() {
             CoordinateFormat.entries.firstOrNull { it.name == prefs.getString(FORMAT_KEY, null) }
                 ?: CoordinateFormat.MGRS
 
+        applyLockScreen()
         mapView = MapView(this)
         mapView.onCreate(savedInstanceState)
         lifecycle.addObserver(MapViewLifecycle(mapView))
@@ -127,7 +128,7 @@ class MainActivity : ComponentActivity() {
                 onCloseFormats = { formats = null },
                 measure = measure,
                 terrain = terrain,
-                menuItems = menu?.let { MENU_ACTIONS.map(::menuLabel) },
+                menuItems = menu?.let { menuActions(expertSetting.on).map(::menuLabel) },
                 menuSelected = menu ?: 0,
                 onOpenMenu = ::openMenu,
                 onChooseMenu = ::chooseMenu,
@@ -570,6 +571,8 @@ class MainActivity : ComponentActivity() {
                 BuiltinModules.GRID -> if (gridSetting.shown) R.string.hide_grid else R.string.show_grid
                 BuiltinModules.EXPERT_MODE ->
                     if (expertSetting.on) R.string.expert_mode_on else R.string.expert_mode_off
+                BuiltinModules.LOCK_SCREEN ->
+                    if (lockScreenSetting.on) R.string.lock_screen_on else R.string.lock_screen_off
                 BuiltinModules.DROP_POINT -> R.string.drop_point
                 BuiltinModules.POINT_SYMBOL -> R.string.point_symbol
                 BuiltinModules.MEASURE -> if (measureFrom == null) R.string.measure else R.string.stop_measure
@@ -583,6 +586,10 @@ class MainActivity : ComponentActivity() {
 
     private val gridSetting by lazy { GridSetting(filesDir) }
     private val expertSetting by lazy { ExpertSetting(filesDir) }
+    private val lockScreenSetting by lazy { LockScreenSetting(filesDir) }
+
+    /** Applies D-56 to the window now. No keep-screen-on flag: the screen still switches off. */
+    private fun applyLockScreen() = setShowWhenLocked(overLockScreen(expertSetting.on, lockScreenSetting.on))
 
     private fun updateGrid() {
         map?.drawGrid(mapView.width, mapView.height, gridSetting.shown)
@@ -689,15 +696,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun chooseMenu(index: Int) {
-        val action = MENU_ACTIONS.getOrNull(index) ?: return
+        val action = menuActions(expertSetting.on).getOrNull(index) ?: return
         menu = null
         perform(action)
     }
 
     private fun handleMenuKey(keyCode: Int): Boolean {
         val selected = menu ?: return false
-        val last = MENU_ACTIONS.lastIndex
-        val column = menuRows(MENU_ACTIONS.size)
+        val actions = menuActions(expertSetting.on)
+        val last = actions.lastIndex
+        val column = menuRows(actions.size)
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> menu = (selected - column).coerceAtLeast(0)
             KeyEvent.KEYCODE_DPAD_RIGHT -> menu = (selected + column).coerceAtMost(last)
@@ -753,7 +761,15 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.POINT_SYMBOL -> openSymbols()
             BuiltinModules.MENU -> openMenu()
             BuiltinModules.GRID -> toggleGrid()
-            BuiltinModules.EXPERT_MODE -> expertSetting.on = !expertSetting.on
+            BuiltinModules.EXPERT_MODE -> {
+                expertSetting.on = !expertSetting.on
+                applyLockScreen()
+            }
+            BuiltinModules.LOCK_SCREEN -> {
+                lockScreenSetting.on = !lockScreenSetting.on
+                applyLockScreen()
+                if (lockScreenSetting.on) Toast.makeText(this, R.string.lock_screen_warning, Toast.LENGTH_LONG).show()
+            }
             else -> toast(getString(R.string.coming_action, actionId))
         }
     }

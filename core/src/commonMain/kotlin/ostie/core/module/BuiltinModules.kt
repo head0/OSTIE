@@ -33,6 +33,7 @@ object BuiltinModules {
                 Action(MEASURE, "Measure from the crosshair, or stop"),
                 Action(GRID, "Show or hide the grid"),
                 Action(EXPERT_MODE, "Turn expert mode on or off"),
+                Action(LOCK_SCREEN, "Expert: stay usable over the lock screen, or not"),
                 // There are more actions than buttons: the others are in a menu.
                 Action(MENU, "More actions", Button.HOME),
             )
@@ -71,6 +72,7 @@ object BuiltinModules {
     const val MENU = "navigation.menu"
     const val GRID = "navigation.grid"
     const val EXPERT_MODE = "navigation.expert-mode"
+    const val LOCK_SCREEN = "navigation.lock-screen"
     const val TRACK = "notebook.track"
     const val POINT_SYMBOL = "notebook.point-symbol"
     const val SOS_TRIGGER = "sos.trigger"
