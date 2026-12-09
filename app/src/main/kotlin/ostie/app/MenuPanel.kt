@@ -4,6 +4,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -17,8 +18,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
+/** Lines per column of the menu, which has two. */
+fun menuRows(items: Int): Int = (items + 1) / 2
+
 /**
- * The actions that have no button of their own. Works by touch and, through MainActivity, with
+ * Every action of the app (D-44). Works by touch and, through MainActivity, with
  * buttons only (F-05): up/down to select, A to do it, B or START to close.
  */
 @Composable
@@ -37,19 +41,26 @@ fun MenuPanel(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(6.dp),
     ) {
-        items.forEachIndexed { i, label ->
-            BasicText(
-                label,
-                style = if (i == selected) text.copy(fontWeight = FontWeight.Bold) else text,
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .background(
-                            if (i == selected) Color(0xFFDCE8F5) else Color.Transparent,
-                            RoundedCornerShape(8.dp),
-                        ).clickable { onChoose(i) }
-                        .padding(horizontal = 10.dp, vertical = 10.dp),
-            )
+        // Two columns: in one, the lines do not fit the height of a phone held in landscape.
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (column in items.indices.chunked(menuRows(items.size))) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    for (i in column) {
+                        BasicText(
+                            items[i],
+                            style = if (i == selected) text.copy(fontWeight = FontWeight.Bold) else text,
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .background(
+                                        if (i == selected) Color(0xFFDCE8F5) else Color.Transparent,
+                                        RoundedCornerShape(8.dp),
+                                    ).clickable { onChoose(i) }
+                                    .padding(horizontal = 10.dp, vertical = 9.dp),
+                        )
+                    }
+                }
+            }
         }
         BasicText(
             "B · " + stringResource(R.string.close),

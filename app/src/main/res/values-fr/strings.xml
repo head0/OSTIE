@@ -96,4 +96,8 @@
     <string name="cut_measuring">%1$d tuiles, mesure en cours…</string>
     <string name="cut_size">%1$d tuiles, environ %2$d Mo</string>
     <string name="cut_too_many">Trop : demande moins de détail, ou zoome d\'abord sur la carte.</string>
+    <string name="stop_navigation">Arrêter la navigation</string>
+    <string name="show_grid">Afficher la grille</string>
+    <string name="hide_grid">Masquer la grille</string>
+    <string name="drop_point">Poser un point</string>
 </resources>

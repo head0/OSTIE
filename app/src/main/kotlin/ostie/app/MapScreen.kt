@@ -156,7 +156,7 @@ fun MapScreen(
                     // The magnifier of F-21.
                     MapButton("X · \uD83D\uDD0E " + stringResource(R.string.search_button), onOpenSearch)
                     MapButton("Y · " + stringResource(R.string.maps_button), onOpenChooser)
-                    // Everything that has no button of its own: measure, track, position formats.
+                    // Every action, these four included (D-44).
                     MapButton("START · " + stringResource(R.string.menu_button), onOpenMenu)
                 }
             } else {
