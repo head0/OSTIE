@@ -29,17 +29,35 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ostie.core.map.CatalogueEntry
+import ostie.core.map.CatalogueFile
 import ostie.core.map.InstalledMap
+import ostie.core.map.MapPart
 import ostie.core.map.TileArea
 import ostie.core.map.TileSource
+import ostie.core.map.missing
+import ostie.core.map.toFetch
+import ostie.core.map.updateAvailable
 
 /** One line of the Maps screen: a way to get a map (D-29). */
 sealed interface MapRow {
-    /** A map on the phone (D-53), listed in the order it is drawn in; `top` is the upper one. */
+    /**
+     * A map on the phone (D-53), listed in the order it is drawn in; `top` is the upper one.
+     * `missing` are its files that are not there, `update` says the catalogue has another version,
+     * `fetch` is what a press of Y gets when files are missing, and `entry` the region in the
+     * catalogue (`null` offline or for a map that is not a region).
+     */
     data class Installed(
         val map: InstalledMap,
         val top: Boolean,
-    ) : MapRow
+        val bytes: Long,
+        val missing: List<String>,
+        val entry: CatalogueEntry?,
+        val update: Boolean,
+        val fetch: Map<String, CatalogueFile>,
+    ) : MapRow {
+        /** What Y downloads, in bytes: the region again, or the missing files. */
+        val fixBytes: Long get() = if (update) entry?.downloadBytes ?: 0L else fetch.values.sumOf { it.bytes }
+    }
 
     /** A ready-made region of the catalogue, to download. */
     data class Region(
@@ -57,15 +75,33 @@ sealed interface MapRow {
     data object AddSource : MapRow
 }
 
+/** An installed map with what is on the phone for it: the parts present and their weight. */
+data class OnPhone(
+    val map: InstalledMap,
+    val present: Set<String>,
+    val bytes: Long,
+)
+
+/** The label of a part of a region ([MapPart]) in the message that says what is missing. */
+fun partLabel(part: String) =
+    when (part) {
+        MapPart.NAMES -> R.string.part_names
+        MapPart.RELIEF -> R.string.part_relief
+        MapPart.CONTOURS -> R.string.part_contours
+        else -> R.string.part_map
+    }
+
 /** What the Maps screen shows (D-23, D-29). */
 sealed interface ChooserState {
     data class Browsing(
         /** `null` while the catalogue has not answered yet. */
         val regions: List<CatalogueEntry>?,
         /** The maps on the phone, the upper one first (D-53). */
-        val installed: List<InstalledMap>,
+        val installed: List<OnPhone>,
         val sources: List<TileSource>,
         val selected: Int,
+        /** Room left on the phone, in bytes. */
+        val freeBytes: Long = 0L,
         /** No answer from the catalogue: the other ways still work. */
         val offline: Boolean = false,
         /** Why the last try did not work, if it did not. */
@@ -73,7 +109,18 @@ sealed interface ChooserState {
     ) : ChooserState {
         val rows: List<MapRow>
             get() =
-                installed.mapIndexed { i, m -> MapRow.Installed(m, top = i == 0) } +
+                installed.mapIndexed { i, p ->
+                    val entry = regions?.firstOrNull { it.id == p.map.regionId && p.map.regionId != null }
+                    MapRow.Installed(
+                        p.map,
+                        top = i == 0,
+                        bytes = p.bytes,
+                        missing = p.map.missing(p.present),
+                        entry = entry,
+                        update = p.map.updateAvailable(entry),
+                        fetch = p.map.toFetch(p.present, entry),
+                    )
+                } +
                     regions.orEmpty().map(MapRow::Region) + sources.map(MapRow::Source) + MapRow.Import +
                     MapRow.AddSource
     }
@@ -163,6 +210,7 @@ private fun ColumnScope.Browsing(
                 else -> R.string.choose_map_wifi
             }
         BasicText(stringResource(note), style = MUTED)
+        BasicText(stringResource(R.string.free_space, sizeText(state.freeBytes)), style = MUTED)
         state.rows.forEachIndexed { i, row ->
             val selected = i == state.selected
             val inView = remember { BringIntoViewRequester() }
@@ -185,15 +233,27 @@ private fun ColumnScope.Browsing(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                // `notes` go under the name, in small type: where the map stands (D-53).
+                var notes = ""
                 val (label, detail) =
                     when (row) {
-                        is MapRow.Installed ->
-                            row.map.name to (if (row.top) stringResource(R.string.map_on_top) else "")
+                        is MapRow.Installed -> {
+                            notes =
+                                listOfNotNull(
+                                    stringResource(R.string.map_on_top).takeIf { row.top },
+                                    stringResource(
+                                        R.string.map_missing,
+                                        row.missing.map { stringResource(partLabel(it)) }.joinToString(", "),
+                                    ).takeIf { row.missing.isNotEmpty() },
+                                    stringResource(R.string.map_update_available).takeIf { row.update },
+                                ).joinToString(" · ")
+                            row.map.name to sizeText(row.bytes)
+                        }
                         is MapRow.Region ->
                             row.entry.name to
                                 (
                                     (
-                                        if (state.installed.any { it.regionId == row.entry.id }) {
+                                        if (state.installed.any { it.map.regionId == row.entry.id }) {
                                             stringResource(R.string.map_installed_mark) + " · "
                                         } else {
                                             ""
@@ -205,11 +265,10 @@ private fun ColumnScope.Browsing(
                         MapRow.AddSource -> stringResource(R.string.source_add) to ""
                     }
                 // The name wraps if it must; what is on the right always stays on one line.
-                BasicText(
-                    label,
-                    style = if (selected) TEXT.copy(fontWeight = FontWeight.Bold) else TEXT,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f)) {
+                    BasicText(label, style = if (selected) TEXT.copy(fontWeight = FontWeight.Bold) else TEXT)
+                    if (notes.isNotEmpty()) BasicText(notes, style = MUTED)
+                }
                 BasicText(detail, style = MUTED, softWrap = false)
             }
         }
@@ -228,8 +287,24 @@ private fun ColumnScope.Browsing(
         when (state.rows[state.selected]) {
             is MapRow.Source ->
                 PanelButton("X · " + stringResource(R.string.source_forget), primary = false, maps::removeSelected)
-            is MapRow.Installed ->
+            is MapRow.Installed -> {
+                val row = state.rows[state.selected] as MapRow.Installed
+                // Y: the region again if the catalogue has a newer one, else only the files it lacks; the weight comes first.
+                val fix =
+                    when {
+                        row.update -> R.string.map_update_action
+                        row.fetch.isNotEmpty() -> R.string.map_fetch_action
+                        else -> null
+                    }
+                if (fix != null) {
+                    PanelButton(
+                        "Y · " + stringResource(fix, (row.fixBytes + 999_999) / 1_000_000),
+                        primary = false,
+                        maps::fixSelected,
+                    )
+                }
                 PanelButton("X · " + stringResource(R.string.delete), primary = false, maps::removeSelected)
+            }
             else -> Unit
         }
         PanelButton("B · " + stringResource(R.string.close), primary = false, maps::close)
@@ -336,3 +411,12 @@ private fun Downloading(
         PanelButton("B · " + stringResource(R.string.cancel), primary = false, maps::close)
     }
 }
+
+/** A weight in megabytes, or in gigabytes from 1 GB: the free space is large, a map is not. */
+@Composable
+private fun sizeText(bytes: Long) =
+    if (bytes >= 1_000_000_000) {
+        stringResource(R.string.size_gb, bytes / 1_000_000_000)
+    } else {
+        stringResource(R.string.size_mb, (bytes + 999_999) / 1_000_000)
+    }

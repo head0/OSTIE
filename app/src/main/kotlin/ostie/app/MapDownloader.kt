@@ -9,8 +9,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import ostie.core.map.Catalogue
 import ostie.core.map.CatalogueEntry
+import ostie.core.map.CatalogueFile
 import ostie.core.map.MapCatalogue
+import ostie.core.map.MapPart
 import ostie.core.map.MapSettings
+import ostie.core.map.parts
 import java.io.File
 import java.io.IOException
 import java.net.HttpURLConnection
@@ -48,40 +51,48 @@ class MapDownloader(
         }
 
     /**
-     * Downloads a region map, checks it against the catalogue's checksum and installs it.
+     * What a download came to. When the map itself is installed (`INSTALLED`), `missing` names the
+     * other files ([MapPart]) that did not arrive: the region works without them and the Maps screen
+     * offers to fetch them.
+     */
+    class Outcome(
+        val result: Result,
+        val missing: List<String> = emptyList(),
+    )
+
+    /**
+     * Downloads a region map, checks it against the catalogue's checksum and installs it, then the
+     * names, relief and contours that go with it (F-21, D-19, D-31).
      * Android's download manager does the transfer: progress in the notifications, resumes after
      * a network cut. `onProgress` gets 0..1, or `null` while the size is unknown or the file is checked.
      */
     suspend fun download(
         entry: CatalogueEntry,
         onProgress: (Float?) -> Unit,
-    ): Result {
+    ): Outcome {
         val map = fetch(entry.name, entry.file, entry.url, entry.sha256, onProgress)
-        if (map.failure != null) return map.failure
+        if (map.failure != null) return Outcome(map.failure)
         val stem = withContext(Dispatchers.IO) { maps.install(map.file, entry) }
         if (stem == null) {
             map.file.delete()
-            return Result.FAILED
+            return Outcome(Result.FAILED)
         }
-        // The names of the region (F-21): small next to the map, and the map works without them.
-        // shortcut: if this second download fails, names are missing until the region is downloaded again;
-        // add a retry if it happens in the field.
-        entry.names?.let { names ->
-            val fetched = fetch(entry.name, names.file, names.url, names.sha256, onProgress)
-            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installNames(stem, fetched.file) }
-        }
-        // The relief of the region (D-19), same rule: the map works without it.
-        entry.relief?.let { relief ->
-            val fetched = fetch(entry.name, relief.file, relief.url, relief.sha256, onProgress)
-            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installRelief(stem, fetched.file) }
-        }
-        // The contour lines (D-31), same rule.
-        entry.contours?.let { contours ->
-            val fetched = fetch(entry.name, contours.file, contours.url, contours.sha256, onProgress)
-            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installContours(stem, fetched.file) }
-        }
-        return Result.INSTALLED
+        // The map works without the other files: one that fails is reported, not fatal.
+        return Outcome(Result.INSTALLED, fetchParts(entry.name, stem, entry.parts() - MapPart.MAP, onProgress))
     }
+
+    /** Fetches only `parts` for the map `stem` (what a region is missing); returns those that did not arrive. */
+    suspend fun fetchParts(
+        name: String,
+        stem: String,
+        parts: Map<String, CatalogueFile>,
+        onProgress: (Float?) -> Unit,
+    ): List<String> =
+        ostie.core.map.fetchParts(parts) { part, file ->
+            val fetched = fetch(name, file.file, file.url, file.sha256, onProgress)
+            if (fetched.failure == null) withContext(Dispatchers.IO) { maps.installPart(stem, part, fetched.file) }
+            fetched.failure == null
+        }
 
     private class Fetched(
         val file: File,

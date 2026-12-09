@@ -108,4 +108,15 @@
     <string name="put_on_top">Put on top</string>
     <string name="map_delete_ask">Delete the map %1$s?</string>
     <string name="map_delete_note">Its names, relief and contour lines go with it. A ready-made region can be downloaded again.</string>
+    <string name="free_space">Free space on the phone: %1$s</string>
+    <string name="size_gb">%1$d GB</string>
+    <string name="map_missing">Missing: %1$s</string>
+    <string name="map_update_available">Update available</string>
+    <string name="map_update_action">Update · %1$d MB</string>
+    <string name="map_fetch_action">Get what is missing · %1$d MB</string>
+    <string name="map_partial">Not downloaded: %1$s. Select the map and press Y to get it.</string>
+    <string name="part_map">map</string>
+    <string name="part_names">names</string>
+    <string name="part_relief">relief</string>
+    <string name="part_contours">contours</string>
 </resources>
