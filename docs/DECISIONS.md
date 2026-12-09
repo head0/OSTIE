@@ -350,3 +350,14 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Not decided:** the colour of the panel (the orchestrator proposes the dark translucent grey of the position panel; Hugo judges on the APK); fixing the measure once the point is found (backlog, to discuss); the three questions of ADR 0005.
 **Reminder:** M4 changes how the relief files are built. Publishing the rebuilt files waits for Hugo's explicit agreement, as every publication does; the phones then say *Update available* (D-53).
 **Refines** D-54: the order after C2c.
+
+### D-58 — Measure panel: the grid numbers move clear of the panels; the panel is dark grey · accepted · 09/12/2026
+**Context:** block 1b (D-57). At the top left of the screen the position panel, the navigation panel and the measure panel are stacked; the numbers of the vertical grid lines are written at the top of the screen and those of the horizontal lines at its left edge, so they slide under that stack.
+**Choice (Hugo, on the orchestrator's four proposals):**
+- A grid number that would fall under a panel is written just past it, on its own line: to the right of the panel for a horizontal line, below it for a vertical one. The panels do not move. The rule holds for the three panels, in landscape and in portrait.
+- The measure panel takes the dark translucent grey of the position panel.
+- The measure line and its rings on the map keep their dark red for now; Hugo judges on the phone whether it is too close to the grid's magenta.
+- The content and the size of the measure panel are not touched.
+**Not chosen:** moving the measure panel to the bottom left (the position panel would still hide numbers); numbers on the four edges, as on a paper map (the buttons on the right hide some).
+**Not in the block:** fixing the measure once the point is found (backlog, to discuss).
+**Settles** what D-57 left open on the panel's colour.
