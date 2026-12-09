@@ -294,3 +294,20 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 - A French region covers several départements, and a region across a border needs BD TOPO on one side and OpenStreetMap on the other: neither is built yet (backlog). Until then only Thionville – Metz is drawn from BD TOPO.
 - The credit line of a BD TOPO map must name IGN (backlog) before such regions are offered more widely.
 **Confirms** D-09 and D-19, which named BD TOPO for France before any region was built from it. **Settles** the third point of D-50.
+
+### D-53 — Several maps on the phone: the last one goes on top, the user can change the order; updates are announced, never fetched alone · accepted · 09/12/2026
+**Context:** block C2 lets several maps stay on the phone. The regions of the catalogue overlap (Luxembourg, Metz – Luxembourg, Thionville – Metz), and BD TOPO and OpenStreetMap do not fall exactly on each other: two maps drawn over the same place show every road and every name twice.
+**Choice (Hugo):**
+- Where two installed maps cover the same place, one only is drawn there: the upper map hides the lower one over its whole rectangle.
+- The map installed last goes on top. The Maps screen lists the installed maps in that order, and a line "Put on top" changes it.
+- The Maps screen says when an installed map has a newer version in the catalogue, and offers to download it again. Nothing is downloaded without the user asking (D-23).
+**Why:** an automatic rule (the smallest map on top) fails today: Thionville – Metz is empty outside Moselle, and its empty corner would hide the south of the Luxembourg map with nothing the user could do about it.
+**Dropped:** drawing every map over the others without hiding anything (doubled roads and names).
+**The orchestrator's defaults, which Hugo did not have to settle and may change:**
+- The search reads the names of every installed map, and a place found in two maps is listed once. The altitude of a point comes from the uppermost map that covers it and has relief.
+- A region downloaded again replaces its own earlier copy and nothing else. Deleting a map asks for a confirmation.
+- A map opened from a file, or cut from a tile source, is one more map in the list, named after its date.
+- The world map stays under everything and is not in the list. The map already on a phone before this block has no known region: it is listed under its date and can be deleted.
+- A region that misses its names, relief or contours says so, and they are fetched only when the user asks.
+**In two sessions:** C2a (several maps kept, drawn, ordered, searched, deleted) and C2b (what a region is missing, updates, sizes).
+**Refines** D-23 and D-29: until now a new map replaced the previous one.
