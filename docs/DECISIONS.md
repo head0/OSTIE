@@ -375,3 +375,16 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Blocks (the orchestrator's cut):** 1c, the menu, the map buttons and Volume − (points 1 to 4 and 6); 1d, the one look (point 5).
 **Not decided:** where 1c and 1d go in the order of D-57 (the orchestrator proposes: next, before M4, while Hugo is testing on the phone). The wheel menu stays in the backlog.
 **Replaces** the "display modes" placeholder of Volume − (`NEXT_MODE`); takes "one key that swaps the map and the imagery" out of the backlog (ADR 0005, option E).
+
+### D-60 — Solo mode is finished before anything else: its scope, its order, and a full code audit · accepted · 09/12/2026
+**Context (Hugo, 09/12/2026):** he wants solo mode complete before the radio parts are started, with map import clean and the ergonomics right, "even if we work on nothing else", and a large code review with every tool at hand (Graphify, Ponytail and the others).
+**Choice (Hugo, on the orchestrator's proposals):**
+- **Scope of "solo mode complete":** the ergonomics (1c, 1d, D-59); map import (M4, C7a, C7b, C8); the audit and the fixes Hugo picks from it; then blocks 2, 4, 5, 6, 7, 8 and 9 of `PLAN-phase2.md`. Each is seen on the Galaxy S7.
+- **Not in that scope:** the other regions (C3, C5, C9). They are content, not a function, and map import covers "maps from everywhere". They come after, in an order still to be given.
+- **Nothing else before:** no radio, team or mesh work, specs included, until that scope is done.
+- **The audit runs right after 1d**, before the seven remaining functions are added: the main screen's code sits in one large file (backlog), and what the audit asks for is cheaper to do before than after.
+- **Form of the audit:** one session that reads and changes nothing. It runs the tools one after the other, never in parallel (D-41): Graphify for the structure, the Ponytail audit, the code review, the security review. It ends in one report, ranked by severity and explained in plain words, kept in `docs/`. Hugo then picks what is fixed, and each pick becomes a block.
+- **Model of the audit: Fable**, for this session only (Hugo). The blocks stay on Sonnet.
+**Order:** 1c, 1d, the audit, its fixes, M4, C7a, C7b, C8, then 2, 4, 5, 6, 7, 8, 9.
+**Not decided:** whether the audit also covers `OSTIE-Maps` (the orchestrator proposes the app repository first, the maps repository in a second pass if the first one pays).
+**Refines** D-50 and D-57: the other regions no longer come before block 2. **Keeps** D-41, except for the model of the audit.
