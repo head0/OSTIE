@@ -1,6 +1,6 @@
 # OSTIE pour les nuls
 
-*Version française du [guide en anglais](guide.md). État du 08/12/2026 : ce guide décrit ce que l'appli fait aujourd'hui, pas ce qui est prévu.*
+*Version française du [guide en anglais](guide.md). État du 09/12/2026 : ce guide décrit ce que l'appli fait aujourd'hui, pas ce qui est prévu.*
 
 OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fois ; ensuite tu peux te repérer, poser des points, mesurer et enregistrer ton trajet en mode avion. Rien ne sort du téléphone.
 
@@ -12,7 +12,18 @@ OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fo
 
 Pas de réseau, ou une carte faite ailleurs ? Sur l'écran **Y · Cartes**, la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux, son relief ni ses courbes de niveau.
 
-Pour changer de carte plus tard : bouton **Y · Cartes**. Une seule carte à la fois pour l'instant : la nouvelle remplace l'ancienne.
+### Plusieurs cartes
+
+Chaque carte que tu télécharges, ouvres ou découpes s'ajoute aux autres : rien n'est effacé. **Y · Cartes** les liste sous *Sur le téléphone*, celle qui est dessinée au-dessus en premier. La dernière carte installée passe au-dessus.
+
+Là où deux cartes couvrent le même endroit, **une seule est dessinée** : celle du dessus cache celle du dessous sur tout son rectangle, si bien qu'aucune route ni aucun nom n'apparaît en double. Chaque carte garde son ombrage et ses courbes de niveau.
+
+- **A · Passer au-dessus**, sur une carte, change celle que tu vois là où elles se recouvrent.
+- **X · Supprimer** retire une carte avec ses noms de lieux, son relief et ses courbes de niveau, après confirmation. Les autres cartes restent. Une région toute faite peut être téléchargée de nouveau.
+- Une région téléchargée de nouveau remplace sa propre copie, et rien d'autre. Une carte ouverte depuis un fichier, ou découpée sur un serveur de cartes, est une carte de plus, nommée d'après sa date.
+- La recherche lit les noms de lieux de toutes les cartes (un lieu présent dans deux cartes n'est listé qu'une fois). L'altitude, le profil et la ligne de vue viennent de la carte du dessus qui couvre le point et qui a un relief.
+- Une carte qui était déjà sur ton téléphone avant cette version reste, listée sous sa date.
+- La carte du monde est sous toutes les autres et n'est pas dans la liste.
 
 ### Une carte venue d'un autre serveur
 
