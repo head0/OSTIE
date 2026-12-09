@@ -88,11 +88,11 @@ class ExpertModeTest {
 
     @Test
     fun D51_theMenuHasTheExpertLineAndItSaysTheState() {
-        assertTrue(BuiltinModules.EXPERT_MODE in MENU_ACTIONS)
+        assertTrue(BuiltinModules.EXPERT_MODE in menuActions(expert = false))
         for (dir in listOf("values", "values-fr")) {
             val xml = File("src/main/res/$dir/strings.xml").readText()
-            val on = Regex("""<string name="expert_mode_on">([^<]+)""").find(xml)?.groupValues?.get(1)
-            val off = Regex("""<string name="expert_mode_off">([^<]+)""").find(xml)?.groupValues?.get(1)
+            val on = Regex("""<string name="state_on">([^<]+)""").find(xml)?.groupValues?.get(1)
+            val off = Regex("""<string name="state_off">([^<]+)""").find(xml)?.groupValues?.get(1)
             assertTrue(on != null && off != null, dir)
             assertNotEquals(on, off, dir)
         }

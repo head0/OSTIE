@@ -19,12 +19,12 @@ object BuiltinModules {
             )
     }
 
-    /** V0.1: display modes, compass, grid. */
+    /** V0.1: maps, compass, grid. */
     object Navigation : OstieModule {
         override val id = "navigation"
         override val actions =
             listOf(
-                Action(NEXT_MODE, "Change display mode", Button.VOLUME_DOWN),
+                Action(NEXT_MAP, "Put the top map under the others, so the next one comes up", Button.VOLUME_DOWN),
                 Action(RECENTER, "Back to my position", Button.A),
                 Action(CHOOSE_MAP, "Choose a map", Button.Y),
                 Action(SEARCH, "Search and go to", Button.X),
@@ -62,7 +62,7 @@ object BuiltinModules {
     }
 
     const val DROP_POINT = "notebook.drop-point"
-    const val NEXT_MODE = "navigation.next-mode"
+    const val NEXT_MAP = "navigation.next-map"
     const val RECENTER = "navigation.recenter"
     const val CHOOSE_MAP = "navigation.choose-map"
     const val SEARCH = "navigation.search"

@@ -74,9 +74,9 @@ fun FormatsPanel(
             }
         }
         Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            PanelButton("A · " + stringResource(R.string.copy), primary = true, onCopy)
-            PanelButton("X · " + stringResource(R.string.show), primary = false, onShow)
-            PanelButton("B · " + stringResource(R.string.close), primary = false, onClose)
+            PanelButton(keyLabel("A", stringResource(R.string.copy)), primary = true, onCopy)
+            PanelButton(keyLabel("X", stringResource(R.string.show)), primary = false, onShow)
+            PanelButton(keyLabel("B", stringResource(R.string.close)), primary = false, onClose)
         }
     }
 }

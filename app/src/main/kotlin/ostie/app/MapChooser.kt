@@ -316,10 +316,14 @@ private fun ColumnScope.Browsing(
             null -> null
         }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (action != null) PanelButton("A · " + stringResource(action), primary = true, maps::confirm)
+        if (action != null) PanelButton(keyLabel("A", stringResource(action)), primary = true, maps::confirm)
         when (current) {
             is MapRow.Source ->
-                PanelButton("X · " + stringResource(R.string.source_forget), primary = false, maps::removeSelected)
+                PanelButton(
+                    keyLabel("X", stringResource(R.string.source_forget)),
+                    primary = false,
+                    maps::removeSelected,
+                )
             is MapRow.Installed -> {
                 val row = current
                 // Y: the region again if the catalogue has a newer one, else only the files it lacks; the weight comes first.
@@ -331,18 +335,18 @@ private fun ColumnScope.Browsing(
                     }
                 if (fix != null) {
                     PanelButton(
-                        "Y · " + stringResource(fix, (row.fixBytes + 999_999) / 1_000_000),
+                        keyLabel("Y", stringResource(fix, (row.fixBytes + 999_999) / 1_000_000)),
                         primary = false,
                         maps::fixSelected,
                     )
                 }
-                PanelButton("X · " + stringResource(R.string.delete), primary = false, maps::removeSelected)
+                PanelButton(keyLabel("X", stringResource(R.string.delete)), primary = false, maps::removeSelected)
                 // D-55, expert mode only: SELECT (or a touch) goes to the next look; left and right set the own value.
-                row.look?.let { PanelButton("SELECT · " + lookText(it), primary = false, maps::cycleLook) }
+                row.look?.let { PanelButton(keyLabel("SELECT", lookText(it)), primary = false, maps::cycleLook) }
             }
             else -> Unit
         }
-        PanelButton("B · " + stringResource(R.string.close), primary = false, maps::close)
+        PanelButton(keyLabel("B", stringResource(R.string.close)), primary = false, maps::close)
     }
 }
 
@@ -354,8 +358,8 @@ private fun ConfirmDelete(
     BasicText(stringResource(R.string.map_delete_ask, state.map.name), style = TEXT)
     BasicText(stringResource(R.string.map_delete_note), style = MUTED)
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PanelButton("A · " + stringResource(R.string.delete), primary = true, maps::confirm)
-        PanelButton("B · " + stringResource(R.string.cancel), primary = false, maps::back)
+        PanelButton(keyLabel("A", stringResource(R.string.delete)), primary = true, maps::confirm)
+        PanelButton(keyLabel("B", stringResource(R.string.cancel)), primary = false, maps::back)
     }
 }
 
@@ -370,8 +374,8 @@ private fun AddingSource(
     BasicText(stringResource(R.string.source_terms), style = MUTED)
     state.message?.let { BasicText(it, style = ERROR) }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        PanelButton("A · " + stringResource(R.string.source_add_confirm), primary = true, maps::confirm)
-        PanelButton("B · " + stringResource(R.string.back), primary = false, maps::back)
+        PanelButton(keyLabel("A", stringResource(R.string.source_add_confirm)), primary = true, maps::confirm)
+        PanelButton(keyLabel("B", stringResource(R.string.back)), primary = false, maps::back)
     }
 }
 
@@ -423,8 +427,8 @@ private fun Cutting(
     BasicText(stringResource(R.string.source_terms), style = MUTED)
     state.message?.let { BasicText(it, style = ERROR) }
     Row(Modifier.fillMaxWidth().padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (!tooMany) PanelButton("A · " + stringResource(R.string.download), primary = true, maps::confirm)
-        PanelButton("B · " + stringResource(R.string.back), primary = false, maps::back)
+        if (!tooMany) PanelButton(keyLabel("A", stringResource(R.string.download)), primary = true, maps::confirm)
+        PanelButton(keyLabel("B", stringResource(R.string.back)), primary = false, maps::back)
     }
 }
 
@@ -443,7 +447,7 @@ private fun Downloading(
         style = TEXT,
     )
     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
-        PanelButton("B · " + stringResource(R.string.cancel), primary = false, maps::close)
+        PanelButton(keyLabel("B", stringResource(R.string.cancel)), primary = false, maps::close)
     }
 }
 

@@ -7,7 +7,6 @@
     <string name="session_save_failed">The session could not be saved. Is the phone storage full?</string>
     <string name="point_name">Point %1$d</string>
     <string name="point_dropped">Point %1$d · %2$s</string>
-    <string name="coming_display_modes">Map / relief / satellite modes: coming</string>
     <string name="coming_action">Action \"%1$s\": coming</string>
     <string name="no_map_found">No map yet: open a map file with OSTIE</string>
     <string name="map_copying">Copying the map…</string>
@@ -33,7 +32,6 @@
     <string name="search_nothing">Nothing found</string>
     <string name="my_position">My position</string>
     <string name="go_there">Go there</string>
-    <string name="stop">Stop</string>
     <string name="waiting_gps">Waiting for GPS…</string>
     <string name="magnetic_bearing">%1$d° mag</string>
     <string name="copy">Copy</string>
@@ -49,7 +47,7 @@
     <string name="track_started">Track started</string>
     <string name="track_stopped">Track saved</string>
     <string name="position_formats">Position formats</string>
-    <string name="point_symbol">Point with a symbol…</string>
+    <string name="point_symbol">Symbol point…</string>
     <string name="new_point">New point</string>
     <string name="sym_point">Point</string>
     <string name="sym_danger">Danger</string>
@@ -98,12 +96,6 @@
     <string name="cut_size">%1$d tiles, about %2$d MB</string>
     <string name="cut_too_many">Too much: ask for less detail, or zoom the map in first.</string>
     <string name="stop_navigation">Stop navigating</string>
-    <string name="show_grid">Show the grid</string>
-    <string name="hide_grid">Hide the grid</string>
-    <string name="expert_mode_on">Expert mode: on</string>
-    <string name="expert_mode_off">Expert mode: off</string>
-    <string name="lock_screen_on">Over lock screen: on</string>
-    <string name="lock_screen_off">Over lock screen: off</string>
     <string name="lock_screen_warning">Anyone who wakes the phone sees your map and points, no password.</string>
     <string name="drop_point">Drop a point</string>
     <string name="maps_installed">On the phone, the upper map first</string>
@@ -124,9 +116,20 @@
     <string name="map_update_available">Update available</string>
     <string name="map_update_action">Update · %1$d MB</string>
     <string name="map_fetch_action">Get what is missing · %1$d MB</string>
-    <string name="map_partial">Not downloaded: %1$s. Select the map and press Y to get it.</string>
+    <string name="map_partial">Not downloaded: %1$s. Select the map to get it.</string>
     <string name="part_map">map</string>
     <string name="part_names">names</string>
     <string name="part_relief">relief</string>
     <string name="part_contours">contours</string>
+    <string name="menu_group_map">Map</string>
+    <string name="menu_group_points">Points and measures</string>
+    <string name="menu_group_settings">Settings</string>
+    <string name="menu_next_map">Next map on top</string>
+    <string name="menu_grid">Grid</string>
+    <string name="menu_expert">Expert mode</string>
+    <string name="menu_lock_screen">Over lock screen</string>
+    <string name="state_on">on</string>
+    <string name="state_off">off</string>
+    <string name="map_next_on_top">Map on top: %1$s</string>
+    <string name="map_only_one">Only one map: nothing to swap</string>
 </resources>

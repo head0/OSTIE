@@ -90,6 +90,15 @@ class MapFiles(
     @Synchronized
     fun putOnTop(stem: String) = write(settled().putOnTop(stem))
 
+    /** The top map goes under the others (D-59). The name of the map now on top, or `null` with fewer than two maps. */
+    @Synchronized
+    fun nextOnTop(): String? {
+        val next = settled().nextOnTop()
+        if (next.maps.size < 2) return null
+        write(next)
+        return next.maps.first().name
+    }
+
     /** The next step of the map's look (D-55); `vector` says whether it is a drawn map. */
     @Synchronized
     fun cycleLook(

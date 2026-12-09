@@ -64,8 +64,8 @@ class LockScreenTest {
             val xml = File("src/main/res/$dir/strings.xml").readText()
 
             fun text(name: String) = Regex("""<string name="$name">([^<]+)""").find(xml)?.groupValues?.get(1)
-            assertTrue(text("lock_screen_on") != null && text("lock_screen_off") != null, dir)
-            assertNotEquals(text("lock_screen_on"), text("lock_screen_off"), dir)
+            assertTrue(text("state_on") != null && text("state_off") != null && text("menu_lock_screen") != null, dir)
+            assertNotEquals(text("state_on"), text("state_off"), dir)
             assertTrue(text("lock_screen_warning") != null, dir)
         }
     }
