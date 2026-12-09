@@ -107,4 +107,15 @@
     <string name="put_on_top">Passer au-dessus</string>
     <string name="map_delete_ask">Supprimer la carte %1$s ?</string>
     <string name="map_delete_note">Ses noms, son relief et ses courbes de niveau partent avec elle. Une région toute faite peut être téléchargée de nouveau.</string>
+    <string name="free_space">Place libre sur le téléphone : %1$s</string>
+    <string name="size_gb">%1$d Go</string>
+    <string name="map_missing">Manque : %1$s</string>
+    <string name="map_update_available">Mise à jour disponible</string>
+    <string name="map_update_action">Mettre à jour · %1$d Mo</string>
+    <string name="map_fetch_action">Récupérer ce qui manque · %1$d Mo</string>
+    <string name="map_partial">Pas téléchargé : %1$s. Choisis la carte et appuie sur Y pour le récupérer.</string>
+    <string name="part_map">la carte</string>
+    <string name="part_names">les noms</string>
+    <string name="part_relief">le relief</string>
+    <string name="part_contours">les courbes de niveau</string>
 </resources>

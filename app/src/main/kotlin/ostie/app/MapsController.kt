@@ -50,11 +50,21 @@ class MapsController(
         vararg values: Any,
     ) = activity.getString(id, *values)
 
-    /** Opens on the list; the ready-made regions join it when the catalogue has answered. */
-    fun open() {
+    /**
+     * Opens on the list; the ready-made regions join it when the catalogue has answered (that is
+     * also when updates are found: nothing is downloaded without a press of a button, D-53).
+     */
+    fun open(notice: String? = null) {
         job?.cancel()
         state =
-            ChooserState.Browsing(regions = null, installed = installedMaps(), sources = sources.all(), selected = 0)
+            ChooserState.Browsing(
+                regions = null,
+                installed = installedMaps(),
+                sources = sources.all(),
+                selected = 0,
+                message = notice,
+                freeBytes = maps.freeBytes(),
+            )
         job =
             activity.lifecycleScope.launch {
                 val regions = downloader.catalogue()?.let { c -> c.regions to c.defaultIndex() }
@@ -83,7 +93,7 @@ class MapsController(
         state = null
     }
 
-    private fun installedMaps() = maps.installed().map { it.map }
+    private fun installedMaps() = maps.installed().map { OnPhone(it.map, it.present, it.bytes) }
 
     fun select(index: Int) {
         val browsing = state as? ChooserState.Browsing ?: return
@@ -150,7 +160,13 @@ class MapsController(
             activity.lifecycleScope.launch {
                 withContext(Dispatchers.IO) { maps.putOnTop(map.stem) }
                 onChanged()
-                state = browsing.copy(installed = installedMaps(), selected = 0, message = null)
+                state =
+                    browsing.copy(
+                        installed = installedMaps(),
+                        selected = 0,
+                        message = null,
+                        freeBytes = maps.freeBytes(),
+                    )
             }
     }
 
@@ -167,6 +183,7 @@ class MapsController(
                         installed = installed,
                         selected = browsing.selected.coerceAtMost(installed.size),
                         message = null,
+                        freeBytes = maps.freeBytes(),
                     )
             }
     }
@@ -212,10 +229,17 @@ class MapsController(
         state = ChooserState.Downloading(entry.name, 0f)
         job =
             activity.lifecycleScope.launch {
-                val result = downloader.download(entry) { state = ChooserState.Downloading(entry.name, it) }
-                when (result) {
+                val outcome = downloader.download(entry) { state = ChooserState.Downloading(entry.name, it) }
+                when (outcome.result) {
                     MapDownloader.Result.INSTALLED -> {
-                        installed()
+                        if (outcome.missing.isEmpty()) {
+                            installed()
+                        } else {
+                            // The map is there; the list says what did not arrive and one line fetches it.
+                            state = null
+                            onInstalled()
+                            open(text(R.string.map_partial, partNames(outcome.missing)))
+                        }
                     }
 
                     MapDownloader.Result.CHECKSUM_MISMATCH -> {
@@ -228,6 +252,30 @@ class MapsController(
                 }
             }
     }
+
+    /** Y: on a map with a newer version, download the region again; on one with files missing, fetch only those. */
+    fun fixSelected() {
+        val browsing = state as? ChooserState.Browsing ?: return
+        val row = browsing.rows[browsing.selected] as? MapRow.Installed ?: return
+        val entry = row.entry ?: return
+        if (row.update) {
+            download(browsing, entry)
+        } else if (row.fetch.isNotEmpty()) {
+            state = ChooserState.Downloading(entry.name, 0f)
+            job =
+                activity.lifecycleScope.launch {
+                    val still =
+                        downloader.fetchParts(entry.name, row.map.stem, row.fetch) {
+                            state = ChooserState.Downloading(entry.name, it)
+                        }
+                    // The style reads the files that came: draw again, without moving the view.
+                    onChanged()
+                    open(if (still.isEmpty()) null else text(R.string.map_partial, partNames(still)))
+                }
+        }
+    }
+
+    private fun partNames(parts: List<String>) = parts.joinToString(", ") { text(partLabel(it)) }
 
     /** The area to cut is what the map shows now, from this zoom to a few levels closer. */
     private fun startCut(
@@ -294,6 +342,7 @@ class MapsController(
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN -> move(now, 1)
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> confirm()
             KeyEvent.KEYCODE_BUTTON_X -> removeSelected()
+            KeyEvent.KEYCODE_BUTTON_Y -> fixSelected()
             KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> back()
             else -> return false
         }

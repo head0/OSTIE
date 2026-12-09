@@ -7,6 +7,9 @@ import ostie.core.map.InstalledMap
 import ostie.core.map.MapFile
 import ostie.core.map.MapIndex
 import ostie.core.map.MapInfo
+import ostie.core.map.MapPart
+import ostie.core.map.shas
+import ostie.core.map.weightOf
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -31,7 +34,21 @@ class MapFiles(
         val names: File?,
         val relief: File?,
         val contours: File?,
-    )
+    ) {
+        private fun part(part: String) =
+            when (part) {
+                MapPart.MAP -> file
+                MapPart.NAMES -> names
+                MapPart.RELIEF -> relief
+                else -> contours
+            }
+
+        /** The parts of this map that are on the phone. */
+        val present: Set<String> get() = MapPart.ALL.filter { part(it) != null }.toSet()
+
+        /** What the map's files weigh on the phone. */
+        val bytes: Long get() = weightOf { part(it)?.length() }
+    }
 
     private val mapsDir: File
         get() = File(context.getExternalFilesDir(null), "maps").apply { mkdirs() }
@@ -90,23 +107,22 @@ class MapFiles(
         if (index.retired.isNotEmpty()) write(index.deleted())
     }
 
-    /** Puts a downloaded names file next to the map `stem`. */
-    fun installNames(
+    /** Puts a downloaded names, relief or contours file ([MapPart]) next to the map `stem`. */
+    fun installPart(
         stem: String,
+        part: String,
         file: File,
-    ) = move(file, File(mapsDir, "$stem.$NAMES"))
+    ) = move(file, File(mapsDir, "$stem.${ending(part)}"))
 
-    /** Puts a downloaded relief file next to the map `stem`. */
-    fun installRelief(
-        stem: String,
-        file: File,
-    ) = move(file, File(mapsDir, "$stem.$RELIEF"))
+    private fun ending(part: String) =
+        when (part) {
+            MapPart.NAMES -> NAMES
+            MapPart.RELIEF -> RELIEF
+            else -> CONTOURS
+        }
 
-    /** Puts a downloaded contours file next to the map `stem`. */
-    fun installContours(
-        stem: String,
-        file: File,
-    ) = move(file, File(mapsDir, "$stem.$CONTOURS"))
+    /** Room left on the phone's storage, in bytes. */
+    fun freeBytes(): Long = mapsDir.usableSpace
 
     /** Area and zooms of a map file, from its header; `null` if unreadable. */
     fun info(file: File): MapInfo? =
@@ -204,7 +220,7 @@ class MapFiles(
         val stem = "region-${System.currentTimeMillis()}"
         move(newMap, File(mapsDir, "$stem.$MAP"))
         val name = entry?.name ?: DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date())
-        write(index.install(InstalledMap(stem, name, entry?.id)))
+        write(index.install(InstalledMap(stem, name, entry?.id, entry?.shas())))
         return stem
     }
 

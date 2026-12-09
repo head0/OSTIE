@@ -9,12 +9,17 @@ import ostie.core.grid.LatLon
  * (`<stem>.pmtiles`, `.names`, `.relief`, `.contours`): unique per installation, because MapLibre
  * crashes if a file it draws changes under the same name. `regionId` is the catalogue's, `null`
  * for a map opened from a file, cut from a tile source, or installed before this was kept.
+ * `catalogued` is what the catalogue offered for the region when it was installed, as the checksum
+ * of each file by part (`map`, `names`, `relief`, `contours`): it says what the region should have
+ * and which version it is, without a network. `null` when unknown (same cases as `regionId`, and
+ * regions installed before version 2 of the index).
  */
 @Serializable
 data class InstalledMap(
     val stem: String,
     val name: String,
     val regionId: String? = null,
+    val catalogued: Map<String, String>? = null,
 )
 
 /**
@@ -27,7 +32,7 @@ data class InstalledMap(
 data class MapIndex(
     val maps: List<InstalledMap> = emptyList(),
     val retired: List<String> = emptyList(),
-    val version: Int = 1,
+    val version: Int = 2,
 ) {
     /** The new map goes on top; the earlier copy of the same region, if any, is replaced. */
     fun install(map: InstalledMap): MapIndex {
@@ -76,7 +81,11 @@ data class MapIndex(
     fun encode(): String = JSON.encodeToString(serializer(), this)
 
     companion object {
-        private val JSON = Json { ignoreUnknownKeys = true }
+        private val JSON =
+            Json {
+                ignoreUnknownKeys = true
+                encodeDefaults = true
+            }
 
         /** An index that cannot be read is an empty one: the maps in the folder are then listed by date. */
         fun decode(text: String): MapIndex =

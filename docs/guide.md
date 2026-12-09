@@ -23,6 +23,10 @@ Where two maps cover the same place, **one only is drawn**: the upper one hides 
 - A region you download again replaces its own copy and nothing else. A map opened from a file, or cut from a map server, is one more map, named after its date.
 - The search reads the place names of every map (a place that is in two maps is listed once). The altitude, the profile and the line of sight come from the upper map that covers the point and has relief.
 - A map that was on your phone before this version stays, listed under its date.
+- Each map shows what its files weigh on the phone, and the top of the screen shows the free space left.
+- **A download that did not finish** (you left the screen, the Wi-Fi went away): the map is there, and its line says what is missing, for example *Missing: contours*, even without a network. With a connection, **Y · Get what is missing** downloads only those files, not the map again; it tells you how many MB first.
+- **Update available:** when you open the screen with a connection, a region whose files changed in the catalogue says so. **Y · Update** downloads the region again (the size is on the button) and replaces its own copy. Nothing is ever downloaded unless you press it.
+- A map that was on your phone before this version, or that you opened from a file or cut yourself, never says *missing* or *update available*: the app does not know where it came from. Download its region again once and it will.
 - The world map is under all of them and is not in the list.
 
 ### A map from another server
@@ -166,6 +170,6 @@ Everything can be done without touching the screen, except typing text.
 | The map is blurry when I zoom in | You are outside the downloaded region: only the world map is left, with little detail. |
 | "No connection" in Maps | Downloading a region needs a network, once. Everything else works without. |
 | The search does not find my address | Not every house number is in the data, especially in France. Search for the street alone. |
-| No altitude and no shaded relief | The relief is a file downloaded with the region. Download your region again (**Y · Maps**). |
+| No altitude and no shaded relief | The relief is a file downloaded with the region. Download your region again (**Y · Maps**), or press **Y · Get what is missing** if the map's line says the relief is missing. |
 | No contour lines | They show from zoom 11, only for the regions that have them (Luxembourg for now), and come with a region downloaded since December 2026. Download your region again (**Y · Maps**). |
 | The arrow jumps around | Keep the phone away from metal and magnets (magnetic case, car) and hold it flat. |
