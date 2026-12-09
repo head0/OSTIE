@@ -311,3 +311,35 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 - A region that misses its names, relief or contours says so, and they are fetched only when the user asks.
 **In two sessions:** C2a (several maps kept, drawn, ordered, searched, deleted) and C2b (what a region is missing, updates, sizes).
 **Refines** D-23 and D-29: until now a new map replaced the previous one.
+
+### D-54 — One's own maps and imagery come next; a source file and an MBTiles file open in the app · proposed · 09/12/2026
+**Context:** Hugo, 09/12/2026, before leaving the orchestrator to run the blocks: push the workflow for one's own maps and for satellite images, and look at maps taken from Google Maps the way ATAK does. The study is [ADR 0005](adr/0005-maps-from-outside.md).
+**Choice (Hugo):** after C2b the maps chapter goes on with one's own maps and imagery (C6, C7a, C7b, C8), before the other regions (C3, C5, C9).
+**Proposed by the orchestrator, to be validated by Hugo:**
+- "Open with OSTIE" on a source file of Mobile Atlas Creator or ATAK (`customMapSource`) adds the source (C7a).
+- A map made on a computer comes in as an MBTiles file, converted on the phone into the usual map file (C7b). This is the "map made with an outside tool" of D-50.
+- Imagery comes from open sources added by their address (IGN and Luxembourg aerial photos answer without a key, checked on 09/12/2026). No imagery file in the catalogue for now.
+- Nothing is built for Google, and OSTIE still ships and names no Google address (D-29 stands).
+**Why built before Hugo's answer:** C7a and C7b are small, sit behind the expert switch, are easy to remove, and stay inside D-29 and D-50. Each is still judged by Hugo on the phone.
+**Open:** whether the guide may name the open addresses as examples (D-24, D-29).
+
+### D-55 — Two maps can be superposed: an image map seen through, a drawn map as lines only · accepted · 09/12/2026
+**Context:** aerial photos carry no names, paths or contours, and the drawn map does not show the real ground. Hugo wants both at once, with one layer over another and not ATAK's layer manager.
+**Choice (Hugo):**
+- No layer manager. The list of installed maps of D-53 stays, and a map gets one display setting.
+- **An image map** (aerial photos) can be see-through, so that the map under it shows: three fixed steps, and a fourth whose value the user sets in the settings, kept as a fallback when none of the three suits.
+- **A drawn map** can be shown as lines only: roads, paths, contours, names and grid, without its ground colours, so that the photo under it shows. No true transparency for a drawn map.
+- When lines only is built, it is looked at on the phone over different grounds (bare ground, Central European forest): what must be made stronger or weaker for the lines to stand out is tuned then.
+- Expert mode only (D-51).
+- One layer over another and no more: nothing is built for stacks of see-through maps. The points stay above everything.
+**Why:** a drawn map is some sixty layers, and the map engine makes each one transparent on its own, not the whole: the result is muddy. Lines only is what the "hybrid" view of other map apps does. (The engine's limit is the orchestrator's knowledge of MapLibre; the block confirms it.)
+**The orchestrator's defaults, which Hugo may change:** the fixed steps are opaque, 60 % and 30 %, tuned on the phone; lines only also drops the hillshade, since a photo has its own shadows; the block is C2c and runs after C6, which brings the expert switch it sits behind.
+**Parked:** choosing the step from a wheel shown while two maps are superposed, and a wheel for the menus in general (backlog, to discuss).
+**Refines** D-53: the upper map no longer always hides the lower one.
+
+### D-56 — In expert mode, OSTIE can stay usable over the lock screen · accepted · 09/12/2026
+**Context (Hugo):** the phone is worn on a chest rig, as an end-user device. The screen may switch off, but typing the password at every look at the map is not wanted.
+**Choice (Hugo):** one setting in the expert settings, off by default. The screen switches off as usual, and waking the phone shows OSTIE at once, without the password.
+**How (the orchestrator, to be confirmed in the block):** Android lets an app show itself over the lock screen, as a camera or a navigation app does. The phone stays locked: leaving OSTIE for anything else asks for the password. The phone's own security settings are not touched, and no permission is asked.
+**Consequence, said in one line next to the setting:** whoever picks up the phone sees the map, the points and, later, the team, without the password.
+**Caution:** the Galaxy S7 froze twice while waking up with OSTIE in front (`STATUS.md`). This setting acts at that very moment, so it gets a block of its own (C6b), and the wake-up test is run with the setting off and on.

@@ -19,3 +19,9 @@ Longer records for decisions that are expensive to reverse: options, trade-offs,
 | [0002](0002-contours-and-elevation-sources.md) | Contours and elevation sources | Contours built in advance as a vector file per region; GDAL for elevation; relief file format unchanged |
 | [0003](0003-crypto-envelope.md) | Crypto envelope | Sign, then seal: Ed25519 inside AES-256-GCM, random nonce, HKDF-SHA256 for sub-keys; byte layout both libraries produce natively |
 | [0004](0004-message-encoding.md) | Encoding of radio messages | Protocol Buffers (proto3) |
+
+## Proposed on 09/12/2026
+
+| No. | Decision | Proposal |
+| --- | --- | --- |
+| [0005](0005-maps-from-outside.md) | Maps from outside the catalogue: imagery, other servers, maps made on a computer | Open aerial photos already work as a source added by its address; build the opening of a source file and of an MBTiles file; no imagery in the catalogue; nothing for Google |

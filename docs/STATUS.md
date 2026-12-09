@@ -1,6 +1,6 @@
 # Status
 
-*Updated 09/12/2026, block C4 (map style) merged, M3 running, C2a next; block 1 of phase 2 merged on 08/12/2026. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
+*Updated 09/12/2026, blocks C4 (map style) and M3 (its copy in `OSTIE-Maps`) merged, C2a next; block 1 of phase 2 merged on 08/12/2026. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
 
 ## Phase 1: where each stream stands
 
@@ -25,6 +25,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 | 1. Contours on the map | **Done** (#37) | The catalogue's `contours` file is downloaded with the region and stored as `<map>.contours`; drawn by default, no switch, just above the hillshade and under the water; the size shown in **Y · Maps** now counts every file of the region. Only Luxembourg has contours (the only region with an elevation source) | Catalogue and style tests (layer order, nothing without the file); *Publish maps* run by hand: release `maps-20261208-2001` has `luxembourg.contours.pmtiles` (17 MB), its checksum matches the catalogue, its header says vector tiles, zooms 11 to 14. **Seen by Hugo on a Galaxy S7 on 08/12/2026:** the lines are clean and the map runs well |
 | M1. Release clean-up (`OSTIE-Maps` #6) | **Done** | *Publish maps* keeps the two releases published last | A CI test on three releases whose commit order and publication order differ |
 | M2. Contours every 5 m (`OSTIE-Maps` #7, D-49) | **Done**, published | A line every 5 m in the zoom-14 tiles for LiDAR and RGE ALTI regions; contours file version 2; zooms 11 to 13 and Copernicus regions unchanged | Format checks in CI; whole Luxembourg built: 25.5 MB (17.2 MB before), largest tile 26 kB; zooms 11 to 13 byte-identical to the files built before |
+| M3. Style copy (`OSTIE-Maps` #9) | **Done** | The copy of the app's style in `OSTIE-Maps` (`viewer/style`, `schema.json`) follows block C4 (OSTIE commit c75b1b9); `highways-casing` may be empty in the BD TOPO checks | The three copied files have the same SHA-256 as the app's (`style.json`, `contours-layers.json`, `map-tiles.json`); the check workflow built the OpenStreetMap and BD TOPO fixtures and passed. The viewer was not opened by anyone; no map was published |
 | 1. Grid, menu, hillshade (F-15, D-44, D-48, D-49) | **Done** (#44); seen by Hugo on the Galaxy S7 on 09/12/2026, before the junction line and the new place of the numbers were added | MGRS grid drawn when the map stops, under the points: 10 km lines, then 1 km squares, then each square in nine (100 km lines from 250 km of width, none beyond 1,500 km). A menu line hides it, kept after a restart. The menu, now in two columns, also has My position, Go there / Stop navigating, Search, Maps and Drop a point. Hillshade exaggeration 0.6 | Tests for the step at each zoom, the cut at 6° E, the numbers against the short reference, the keypad lines, a menu line for every bound action, the hidden grid after a restart. On an emulator set to the S7 screen size, with an old small map: the four zoom levels, the 6° E limit, the menu with buttons, hide, restart, show, search opened from the menu |
 
 ## Not verified
@@ -37,7 +38,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 - RGE ALTI on a region larger than Thionville – Metz (45 km by 50 km, which built without a code change on 09/12/2026; the altitude of a known summit was not checked there), and on sharp crests (the 5 m grid read up to 7 m low on two limestone crests).
 - The protocol on iOS (CryptoKit): only Python and Tink agree so far. An independent review is still required before the first group release (D-20).
 
-- Style of block C4 (09/12/2026): checked on the emulator at five framings (before and after pictures), with the GPU of the PC (the software GPU draws neither text nor dashes). Not checked on the Galaxy S7: speed with 4 more layers, legibility in sunlight. No tree pattern, no bold font, no long/short dashes (backlog: they need an icon sheet, a font or a new tile attribute).
+- Style of block C4 (09/12/2026): checked on the emulator at five framings (before and after pictures), with the GPU of the PC (the software GPU draws neither text nor dashes). **Seen by Hugo on the Galaxy S7 on 09/12/2026: he likes it and asks for no change** (the buildings turning grey when zooming in, the colours, the magenta grid that stands out). He did not speak of the speed with 4 more layers, nor of legibility in sunlight. No tree pattern, no bold font, no long/short dashes (backlog: they need an icon sheet, a font or a new tile attribute).
 
 ## Known limits to settle before the features that hit them
 
@@ -56,19 +57,20 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 ## Open questions for Hugo
 
 - Is 0.6 the right hillshade? (D-49: tuned on the phone.)
+- One's own maps and imagery (D-54, proposed; [ADR 0005](adr/0005-maps-from-outside.md)): may the guide name the open addresses of aerial photos (IGN, Luxembourg) as examples of sources? No imagery in the catalogue for now? An MBTiles file and an ATAK source file as the two ways in?
 
 - The floor device: D-18 names the Galaxy S7, which is to be replaced (`NEXT.md`). Not chosen on 08/12/2026 (D-46): the phase-2 blocks are tested on Hugo's Galaxy S7, and the budgets of D-18 stay unmeasured.
 
 Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reach everything (D-44); no "area around me" at first launch (D-45); order of phase 2 and a real phone after every block (D-46); export split into giving and backup (D-47).
 
-Settled on 09/12/2026: the maps come first, by whole regions with relief, and no map tool of our own (D-50); the first launch asks solo or team, team mode stays easy to find, and an expert switch holds the advanced map settings (D-51). BD TOPO is the base map in France and the style moves towards the 1:25,000 map (D-52). Several maps on the phone: the last one goes on top and the user can change the order, updates are announced and never fetched alone (D-53).
+Settled on 09/12/2026: the maps come first, by whole regions with relief, and no map tool of our own (D-50); the first launch asks solo or team, team mode stays easy to find, and an expert switch holds the advanced map settings (D-51). BD TOPO is the base map in France and the style moves towards the 1:25,000 map (D-52). Several maps on the phone: the last one goes on top and the user can change the order, updates are announced and never fetched alone (D-53). Two maps can be superposed, in expert mode: an image map seen through, a drawn map as lines only (D-55). In expert mode, a setting keeps OSTIE usable over the lock screen (D-56).
 
 ## Next
 
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
 1. Hugo downloads Luxembourg again and looks at the 5 m contours and at the junction line of the grid (APK of `main`).
-2. The maps chapter (D-50), before block 2. C1 (Thionville – Metz from BD TOPO) is done and seen on the Galaxy S7. Block C4 (the style towards the 1:25,000 map, D-52) is merged (#51): black buildings while small and medium grey when seen close, bold black dashes for paths on a pale halo above the roads, pale roads with a thin grey edge, plain light green woods, blue water, black place names with a white halo, bistre contours, a discreet commune limit, an almost white ground, and a magenta MGRS grid so that it cannot be mistaken for a path. Installed on the Galaxy S7 over USB on 09/12/2026; Hugo has not yet said what he thinks of it there. **Next blocks, in this order (Hugo, 09/12/2026): M3**, in `OSTIE-Maps`, where the copy of the style and of `map-tiles.json` is synchronised (five new style layers, the `-casing` ones and `paths-halo`; `highways-casing` joins `highways` in the BD TOPO checks' `--may-be-empty`), to be done again if Hugo asks for changes to the style; **then C2a and C2b, several maps on the phone at once** (D-53). The other blocks of the chapter are a draft in the plan.
+2. The maps chapter (D-50), before block 2. C1 (Thionville – Metz from BD TOPO) is done and seen on the Galaxy S7. Block C4 (the style towards the 1:25,000 map, D-52) is merged (#51): black buildings while small and medium grey when seen close, bold black dashes for paths on a pale halo above the roads, pale roads with a thin grey edge, plain light green woods, blue water, black place names with a white halo, bistre contours, a discreet commune limit, an almost white ground, and a magenta MGRS grid so that it cannot be mistaken for a path. Installed on the Galaxy S7 over USB on 09/12/2026 and approved by Hugo there the same day, with no change asked. M3 is done (`OSTIE-Maps` #9): the copy of the style in `OSTIE-Maps` matches the app again. **Next blocks: C2a, then C2b, several maps on the phone at once** (D-53). The other blocks of the chapter are a draft in the plan.
 3. Block 2: the track is recorded with the screen off (F-02).
 
 On 09/12/2026 Hugo put the maps first (D-50): every region with hillshade and contours, which replaces his choice of 08/12/2026 to keep Luxembourg alone.
