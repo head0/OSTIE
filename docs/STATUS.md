@@ -62,10 +62,10 @@ Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reac
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
 1. Hugo downloads Luxembourg again and looks at the 5 m contours and at the junction line of the grid (APK of `main`).
-2. The maps chapter Hugo asked for on 09/12/2026 (contours for every region, a map of any area, satellite, an outside tool): being decided; it comes before block 2.
+2. The maps chapter (D-50), before block 2. Block C1 is running: Thionville – Metz from BD TOPO with hillshade and 5 m contours. The blocks after it are a draft in the plan, to confirm once Hugo has seen the trial.
 3. Block 2: the track is recorded with the screen off (F-02).
 
-Contours for the French regions wait for RGE ALTI to be tried on a whole region (see *Not verified*); Hugo chose on 08/12/2026 to keep Luxembourg alone for now.
+On 09/12/2026 Hugo put the maps first (D-50): every region with hillshade and contours, which replaces his choice of 08/12/2026 to keep Luxembourg alone.
 
 ## What existed before phase 1 (audit of 08/12/2026)
 

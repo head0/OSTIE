@@ -19,7 +19,7 @@
 | M2 | OSTIE-Maps | Contours every 5 m in the finest tiles (zoom 14) for LiDAR and RGE ALTI regions (D-49); contours file version 2; then one run of *Publish maps*. The orchestrator updates `formats/contours-file.md` | In the viewer, then on the phone after downloading Luxembourg again: lines every 5 m in the close view, nothing changed from zoom 13 down; the size of the file is reported | Done (OSTIE-Maps #7); published in `maps-20261208-2148`, 25.5 MB for Luxembourg; phone check to do |
 | 1 | OSTIE | MGRS grid lines on the map (F-15), from `GridLines` and `GridDisplay`. The menu lists every action (D-44): My position, Go to, Search and Maps are added. A stronger hillshade (D-49) | Wide view: 10 km lines. Medium view: 1 km squares, numbered like the short reference. Close view: the nine sub-squares. The numbers agree with the position written under the crosshair. A menu line hides and shows the grid. Every action is reachable from START. The relief stands out more than before, without hiding the map | Done (#44); seen on the Galaxy S7 on 09/12/2026; the junction line, added after, is to check |
 | 2 | OSTIE | The track is recorded with the screen off (F-02) | Ten minutes of walking, phone locked in a pocket: the track has no hole. Stopping the track removes the notification | To do |
-| 3 | OSTIE | Several maps on the phone at once: downloading or cutting no longer replaces a map; the Maps screen lists what is on the phone and deletes one map at a time; the map draws every installed region with its names, relief and contours. May take two sessions (the files and the list, then drawing several) | Luxembourg and Metz–Luxembourg both on the phone and both drawn; search finds a place in each; deleting one leaves the other | To do |
+| 3 | OSTIE | (Moved up: C2 of the maps chapter.) Several maps on the phone at once: downloading or cutting no longer replaces a map; the Maps screen lists what is on the phone and deletes one map at a time; the map draws every installed region with its names, relief and contours. May take two sessions (the files and the list, then drawing several) | Luxembourg and Metz–Luxembourg both on the phone and both drawn; search finds a place in each; deleting one leaves the other | To do |
 | 4 | OSTIE | Private or shared switch on a point (F-17, D-35, D-36), with the sentence on what taking a point back does | A point shows its state; the switch is in the point's panel; the state is still there after the app is killed | To do |
 | 5 | OSTIE | Session log screen (F-22, D-37) | Drop, change and delete a point: each appears in the log within a second, in words one can read; the list of 8-hour pieces opens | To do |
 | 6 | OSTIE | Lines and areas (F-20) | A 4-point area with a name and a colour, drawn in under 30 s with buttons only; still there after the app is killed | To do |
@@ -27,9 +27,23 @@
 | 8 | OSTIE | Giving a session (D-47): the shared objects exported as one `.ostie` file and imported on another install. The delete action checks `Session.mayDecide` first | The file, sent to a second phone or to the emulator, recreates the shared points; the private ones are not in it | To do |
 | 9 | OSTIE | GPX, KML and GeoJSON, in and out, lines and areas included (F-18, F-20) | A GPX made by another app shows on the map; an exported KML opens in another viewer | To do |
 
+## Maps chapter (D-50), before block 2
+
+Only C1 is started. The blocks after it are the orchestrator's draft: Hugo confirms them once he has seen the trial.
+
+| # | Repo | Block | What Hugo checks | State |
+| --- | --- | --- | --- | --- |
+| C1 | OSTIE-Maps | Trial: a region Thionville – Metz drawn from BD TOPO (D057), hillshade and contours every 5 m from RGE ALTI | Viewer screenshots next to the same place from OpenStreetMap; after publication, the region on the Galaxy S7 | In progress |
+| C2 | OSTIE | Several maps on the phone at once (block 3 below, moved up) | As block 3 | To do |
+| C3 | OSTIE-Maps | Contours and hillshade for Metz – Luxembourg (LiDAR and RGE ALTI in one grid), then Provence; sizes and build times measured; Normandie decided on these figures | Download each region again: contours on both sides of the border | To do |
+| C4 | OSTIE | The style towards the 1:25,000 look, if the trial calls for it | Screenshots before and after, then the Galaxy S7 | Waits for C1 |
+| C5 | OSTIE-Maps, OSTIE | France by regions in the catalogue; the list of the app grouped by country; the line at download | Pick a French region in the list; it comes with its relief | To do |
+| C6 | OSTIE | Open a map made with Mobile Atlas Creator | An atlas made on the PC shows on the phone, offline | To do |
+| C7 | OSTIE-Maps | How-to: your own maps from a copy of the repository | Hugo follows it without help | To do |
+| C8 | OSTIE-Maps | Other countries with base map and hillshade; study of elevation sources for their contours | A German or Belgian region in the list | To do |
+
 ## Not in phase 2
 
 - Backup of everything with the device identity (D-47): waits for the crypto envelope in the app.
-- Contours for the French regions: wait for RGE ALTI tried on a whole region. BD TOPO regions: backlog.
 - Measuring the budgets of D-18: no floor device chosen (D-46).
 - A block of its own to split `MainActivity.kt` (backlog): a block that adds much to it moves its own feature out, as the Maps screen did with `MapsController`.

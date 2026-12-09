@@ -263,3 +263,15 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Why:** in gentle relief, which is most of Luxembourg, lines every 10 m leave small slopes blank. At 5 m they are kept to the zoom where the screen can tell them apart; from zoom 13 down they would merge on a steep slope. The app needs no change for the lines: it already draws every line of the tile it shows.
 **Cost accepted:** a larger contours file. Luxembourg is 17 MB today; ADR 0002 aimed under 30 MB. The new size is measured and reported, and the map is tried again on the Galaxy S7.
 **Refines** D-31 and ADR 0002 (interval of 10 m). The contours file becomes version 2 (`formats/contours-file.md`, updated when the first such file is published).
+
+### D-50 — Maps first: whole regions with relief, BD TOPO tried in France, maps from outside tools · accepted · 09/12/2026
+**Context:** Hugo downloaded Metz – Luxembourg and found no contours: only Luxembourg has them. He wants to be able to get about any map, satellite included. Cutting the exact area from a third-party service tells that service where the user is.
+**Choice (Hugo):**
+- The catalogue grows the way OsmAnd's does: whole regions, never the user's own area. Every region comes with hillshade and contours by default. One line at download says that the host sees which region is taken. D-23 stands.
+- Order: France by regions and Luxembourg first, with fine contours (RGE ALTI, LiDAR); then Germany, Italy, Spain and the Benelux with base map and hillshade; a short read-only study picks the elevation source for contours outside France and Luxembourg.
+- The base map drawn from BD TOPO is tried on Thionville – Metz, with hillshade and contours, and judged on the Galaxy S7. The look Hugo wants is the 1:25,000 topographic map (reference: the QGIS project of geotribu.fr, 28/05/2021). Whether BD TOPO becomes the base map of the French regions, and how far the style moves towards that look, is decided after the trial.
+- No map-making tool of our own. "Advanced" maps are made with what exists: a copy of `OSTIE-Maps` with its own list of regions, with a how-to a newcomer can follow; and the app opens maps made by outside tools, first of them Mobile Atlas Creator. The catalogue holds open data only; what a user does with another source is on them, and the app says so.
+- The maps chapter comes before block 2 of phase 2.
+**Why:** a map without relief is half a map on a phone; a region tells the host little, an exact rectangle tells it where you stand; the outside tools exist and are better than what we would write.
+**Dropped:** cutting any area from Protomaps on the phone (the orchestrator's proposal; it breaks D-23) and an HTML page that downloads tiles (browsers refuse most tile servers).
+**Refines** D-46 (the order), D-29 (ways to get a map) and D-45.
