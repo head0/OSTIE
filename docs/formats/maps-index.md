@@ -1,16 +1,17 @@
-# Maps index (`index.json`), version 2
+# Maps index (`index.json`), version 3
 
 Which maps are on the phone, in which order, and what each region was meant to have (D-53). One small JSON file in the maps folder of the app (`Android/data/ostie.app/files/maps/index.json`), next to the map files. Written by the app only; a file that cannot be read counts as an empty index, so no map is ever lost to a damaged index.
 
 ```json
 {
-  "version": 2,
+  "version": 3,
   "maps": [
     {
       "stem": "region-1796820000000", "name": "Thionville – Metz", "regionId": "thionville-metz",
-      "catalogued": { "map": "9dec…", "names": "18d1…", "relief": "3e91…", "contours": "7349…" }
+      "catalogued": { "map": "9dec…", "names": "18d1…", "relief": "3e91…", "contours": "7349…" },
+      "linesOnly": true
     },
-    { "stem": "region-1796810000000", "name": "Dec 9, 2026, 1:40 PM" }
+    { "stem": "region-1796810000000", "name": "Dec 9, 2026, 1:40 PM", "seeThrough": "SIXTY" }
   ],
   "retired": []
 }
@@ -23,8 +24,10 @@ Which maps are on the phone, in which order, and what each region was meant to h
 | `maps[].name` | What the Maps screen shows. The catalogue's name for a region; the date of the installation for a map opened from a file or cut from a tile source. |
 | `maps[].regionId` | The catalogue's `id` of the region, when the map is one. Absent otherwise. A region downloaded again replaces the map with the same `regionId`, and only that one. |
 | `maps[].catalogued` | What the catalogue offered for the region when it was installed: the `sha256` of each file by part (`map`, `names`, `relief`, `contours`; a part the catalogue did not have is absent). Recorded when the map is installed, whether or not every file arrived. It says, without a network, what the region should have (a part listed here whose file is not in the folder is **missing**), and, against a catalogue read later, which version it is (a part whose checksum differs, or that the catalogue now has and the map does not, is an **update**). Absent for a map opened from a file, cut from a tile source, or installed before version 2: nothing is then known, so the app never reports a missing file or an update for it until the region is downloaded again. |
+| `maps[].seeThrough` | How much an **image map** (cut from a tile source) lets the map under it show (D-55): `OPAQUE` (the default, absent when so), `SIXTY` (drawn at 60 %), `THIRTY` (30 %) or `OWN` (the app-wide own value, 50 % until changed; it is a setting of the app, not of the map). Meaningless for a drawn map. |
+| `maps[].linesOnly` | `true` for a **drawn map** (vector tiles) shown as lines only (D-55): no ground colours, no hillshade, no ground rectangle; paths, roads, contours, water lines, buildings and names stay. Absent (false) by default. Meaningless for an image map. |
 | `retired` | Stems whose files are no longer a map but may still be read by the style on screen. The app deletes them once the new style is up, then empties the list. A stem listed here is never taken for an old map. |
-| `version` | `2`. Version 1 (block C2a) had no `catalogued`; it is read as it is, with `catalogued` absent on every map, and is written back as version 2. A reader of version 1 ignores `catalogued`. |
+| `version` | `3`. Version 1 (block C2a) had no `catalogued`, version 2 (C2b) had no `seeThrough` or `linesOnly`; both are read as they are, with the missing keys at their defaults (nothing recorded, opaque, complete), and are written back as version 3. A reader of an older version ignores the keys it does not know. |
 
 ## Reading the folder with the index
 
@@ -38,9 +41,15 @@ The world map is not in the index: it is part of the app and always under everyt
 
 ## What the app does with the order
 
-- **Drawing:** from the lowest map to the upper one. Each map above the first gets a rectangle of the ground colour over its whole area (from the `.pmtiles` header, drawn from the map's first zoom) before its own layers, so nothing of the maps below shows through it. Each map has its own hillshade and contours when it has the files.
+- **Drawing:** from the lowest map to the upper one. Each map above the first gets a rectangle of the ground colour over its whole area (from the `.pmtiles` header, drawn from the map's first zoom) before its own layers, so nothing of the maps below shows through it. **No rectangle when the map is see-through or lines only** (D-55), otherwise the map under would stay hidden. Each map has its own hillshade and contours when it has the files.
 - **Search:** every map's names file is read; a place with the same name less than 1 km from another in a lower map is listed once.
 - **Altitude:** the uppermost map that covers the point and has relief under it answers; a covering map without relief leaves the point to the next.
+
+## What the app does with `seeThrough` and `linesOnly` (D-55)
+
+- **Only while expert mode is on.** With expert mode off every map is drawn opaque and complete, whatever the file says; the values stay in the file and act again when expert mode is turned on.
+- **Cycling** (the SELECT key on the map's row in the Maps screen): an image map goes `OPAQUE`, `SIXTY`, `THIRTY`, `OWN` and back; a drawn map goes complete, lines only, complete. The two kinds never share a value: a drawn map ignores `seeThrough`, an image map ignores `linesOnly`.
+- The own value is one number for the whole app (file `see-through-own` next to the expert switch, 10 to 90 %, steps of 10, default 50), changed with left and right on a map that is on the `OWN` step.
 
 ## What the app does with `catalogued`
 
