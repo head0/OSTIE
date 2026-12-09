@@ -18,3 +18,25 @@ class ExpertSetting(
             if (value) flag.createNewFile() else flag.delete()
         }
 }
+
+/**
+ * Whether OSTIE shows over the lock screen (D-56): off by default, kept after a restart. It acts only
+ * while expert mode is on ([overLockScreen]); turning expert mode off does not change this choice.
+ */
+class LockScreenSetting(
+    dir: File,
+) {
+    private val flag = File(dir, "over-lock-screen")
+
+    var on: Boolean
+        get() = flag.exists()
+        set(value) {
+            if (value) flag.createNewFile() else flag.delete()
+        }
+}
+
+/** The phone stays locked for everything else: this only lets OSTIE's own window show over the lock screen. */
+fun overLockScreen(
+    expert: Boolean,
+    setting: Boolean,
+): Boolean = expert && setting

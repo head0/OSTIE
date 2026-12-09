@@ -101,6 +101,9 @@
     <string name="hide_grid">Masquer la grille</string>
     <string name="expert_mode_on">Mode expert : activé</string>
     <string name="expert_mode_off">Mode expert : désactivé</string>
+    <string name="lock_screen_on">Sur l\'écran verrouillé : activé</string>
+    <string name="lock_screen_off">Sur l\'écran verrouillé : désactivé</string>
+    <string name="lock_screen_warning">Qui rallume le téléphone voit ta carte et tes points, sans code.</string>
     <string name="drop_point">Poser un point</string>
     <string name="maps_installed">Sur le téléphone, la carte du dessus en premier</string>
     <string name="maps_available">Régions toutes faites</string>

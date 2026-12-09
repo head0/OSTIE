@@ -14,9 +14,13 @@ val MENU_ACTIONS =
         BuiltinModules.CHOOSE_MAP,
         BuiltinModules.GRID,
         BuiltinModules.EXPERT_MODE,
+        BuiltinModules.LOCK_SCREEN,
         BuiltinModules.DROP_POINT,
         BuiltinModules.POINT_SYMBOL,
         BuiltinModules.MEASURE,
         BuiltinModules.TRACK,
         BuiltinModules.POSITION_FORMATS,
     )
+
+/** The lines shown: the expert settings (D-56) only while expert mode is on. */
+fun menuActions(expert: Boolean): List<String> = if (expert) MENU_ACTIONS else MENU_ACTIONS - BuiltinModules.LOCK_SCREEN
