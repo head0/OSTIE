@@ -120,7 +120,7 @@ fun SearchPanel(
                         .padding(horizontal = 14.dp, vertical = 10.dp),
             )
             BasicText(
-                "B · " + stringResource(R.string.close),
+                keyLabel("B", stringResource(R.string.close)),
                 style = button,
                 modifier =
                     Modifier

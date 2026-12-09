@@ -1,26 +1,127 @@
 package ostie.app
 
+import androidx.annotation.StringRes
 import ostie.core.module.BuiltinModules
 
+/** A titled group of the menu (D-59). */
+class MenuGroup(
+    @StringRes val title: Int,
+    val actions: List<String>,
+)
+
 /**
- * The menu, from top to bottom: every action of the app (D-44), so that arrows, confirm, close and
- * menu reach everything. A button that does one of these is only a shortcut.
+ * The menu, from top to bottom, in three groups in the order of use: every action of the app
+ * (D-44), so that arrows, confirm, close and menu reach everything. A button that does one of
+ * these is only a shortcut. The expert settings (D-56) come last, and only while expert mode is on.
  */
-val MENU_ACTIONS =
+private val MENU_GROUPS =
     listOf(
-        BuiltinModules.RECENTER,
-        BuiltinModules.NAVIGATE,
-        BuiltinModules.SEARCH,
-        BuiltinModules.CHOOSE_MAP,
-        BuiltinModules.GRID,
-        BuiltinModules.EXPERT_MODE,
-        BuiltinModules.LOCK_SCREEN,
-        BuiltinModules.DROP_POINT,
-        BuiltinModules.POINT_SYMBOL,
-        BuiltinModules.MEASURE,
-        BuiltinModules.TRACK,
-        BuiltinModules.POSITION_FORMATS,
+        MenuGroup(
+            R.string.menu_group_map,
+            listOf(
+                BuiltinModules.RECENTER,
+                BuiltinModules.SEARCH,
+                BuiltinModules.CHOOSE_MAP,
+                BuiltinModules.NEXT_MAP,
+                BuiltinModules.GRID,
+            ),
+        ),
+        MenuGroup(
+            R.string.menu_group_points,
+            listOf(
+                BuiltinModules.DROP_POINT,
+                BuiltinModules.POINT_SYMBOL,
+                BuiltinModules.NAVIGATE,
+                BuiltinModules.MEASURE,
+                BuiltinModules.TRACK,
+            ),
+        ),
+        MenuGroup(
+            R.string.menu_group_settings,
+            listOf(
+                BuiltinModules.POSITION_FORMATS,
+                BuiltinModules.EXPERT_MODE,
+                BuiltinModules.LOCK_SCREEN,
+            ),
+        ),
     )
 
-/** The lines shown: the expert settings (D-56) only while expert mode is on. */
-fun menuActions(expert: Boolean): List<String> = if (expert) MENU_ACTIONS else MENU_ACTIONS - BuiltinModules.LOCK_SCREEN
+fun menuGroups(expert: Boolean): List<MenuGroup> =
+    if (expert) {
+        MENU_GROUPS
+    } else {
+        MENU_GROUPS.map { MenuGroup(it.title, it.actions - BuiltinModules.LOCK_SCREEN) }
+    }
+
+/** The lines shown, top to bottom: the index of a line is its place in this list. */
+fun menuActions(expert: Boolean): List<String> = menuGroups(expert).flatMap { it.actions }
+
+/**
+ * Longest text of a line, label and state together, that fits on one line at the size of the
+ * menu on a 360 dp wide phone (measured on the emulator at the S7's screen size, block 1c).
+ */
+const val MENU_LINE_MAX = 24
+
+/** What the menu needs to know of the app to word its lines. */
+data class MenuState(
+    val navigating: Boolean = false,
+    val measuring: Boolean = false,
+    val tracking: Boolean = false,
+    val grid: Boolean = true,
+    val expert: Boolean = false,
+    val lockScreen: Boolean = false,
+)
+
+/** One line of the menu: its text and, for a setting, its state, written on the right (D-59). */
+class MenuLine(
+    @StringRes val label: Int,
+    @StringRes val state: Int? = null,
+)
+
+fun menuLine(
+    action: String,
+    s: MenuState,
+): MenuLine {
+    fun setting(
+        @StringRes label: Int,
+        on: Boolean,
+    ) = MenuLine(label, if (on) R.string.state_on else R.string.state_off)
+    return when (action) {
+        BuiltinModules.RECENTER -> MenuLine(R.string.my_position)
+        BuiltinModules.SEARCH -> MenuLine(R.string.search_button)
+        BuiltinModules.CHOOSE_MAP -> MenuLine(R.string.maps_button)
+        BuiltinModules.NEXT_MAP -> MenuLine(R.string.menu_next_map)
+        BuiltinModules.GRID -> setting(R.string.menu_grid, s.grid)
+        BuiltinModules.DROP_POINT -> MenuLine(R.string.drop_point)
+        BuiltinModules.POINT_SYMBOL -> MenuLine(R.string.point_symbol)
+        BuiltinModules.NAVIGATE -> MenuLine(if (s.navigating) R.string.stop_navigation else R.string.go_there)
+        BuiltinModules.MEASURE -> MenuLine(if (s.measuring) R.string.stop_measure else R.string.measure)
+        BuiltinModules.TRACK -> MenuLine(if (s.tracking) R.string.stop_track else R.string.record_track)
+        BuiltinModules.POSITION_FORMATS -> MenuLine(R.string.position_formats)
+        BuiltinModules.EXPERT_MODE -> setting(R.string.menu_expert, s.expert)
+        BuiltinModules.LOCK_SCREEN -> setting(R.string.menu_lock_screen, s.lockScreen)
+        else -> error("No menu label for $action")
+    }
+}
+
+/**
+ * Left and right go to the neighbouring group, on the same row or the last one of a shorter group;
+ * up and down walk the lines one by one, across the groups. Returns the new flat index.
+ */
+fun menuAcross(
+    groups: List<MenuGroup>,
+    selected: Int,
+    step: Int,
+): Int {
+    var start = 0
+    for ((g, group) in groups.withIndex()) {
+        val end = start + group.actions.size
+        if (selected < end) {
+            val to = groups.getOrNull(g + step) ?: return selected
+            val toStart = groups.take(g + step).sumOf { it.actions.size }
+            return toStart + (selected - start).coerceAtMost(to.actions.lastIndex)
+        }
+        start = end
+    }
+    return selected
+}

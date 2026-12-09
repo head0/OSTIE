@@ -48,6 +48,49 @@ class InstalledMapsTest {
     }
 
     @Test
+    fun D59_nextOnTopWithOneMapChangesNothing() {
+        val one = MapIndex().install(map("a1"))
+        assertEquals(one, one.nextOnTop())
+        assertEquals(MapIndex(), MapIndex().nextOnTop())
+    }
+
+    @Test
+    fun D59_nextOnTopWithTwoMapsSwapsThem() {
+        val two = MapIndex().install(map("a1")).install(map("b1"))
+        assertEquals(listOf("b1", "a1"), stems(two))
+        assertEquals(listOf("a1", "b1"), stems(two.nextOnTop()))
+        assertEquals(listOf("b1", "a1"), stems(two.nextOnTop().nextOnTop()))
+    }
+
+    @Test
+    fun D59_nextOnTopWithThreeMapsBringsEachOneUpInTurn() {
+        val three = MapIndex().install(map("a1")).install(map("b1")).install(map("c1"))
+        val start = stems(three)
+        val tops = mutableListOf<String>()
+        var index = three
+        repeat(3) {
+            index = index.nextOnTop()
+            tops += index.maps.first().stem
+        }
+        // Each map came up once, and the third press is back to the order of the start.
+        assertEquals(start.toSet(), tops.toSet())
+        assertEquals(3, tops.distinct().size)
+        assertEquals(start, stems(index))
+    }
+
+    @Test
+    fun D59_theOrderAfterNextOnTopIsReadBackAsItWas() {
+        val index =
+            MapIndex()
+                .install(map("a1", "a"))
+                .install(map("b1", "b"))
+                .install(map("c1", "c"))
+                .nextOnTop()
+        assertEquals(index, MapIndex.decode(index.encode()))
+        assertEquals(stems(index), stems(MapIndex.decode(index.encode())))
+    }
+
+    @Test
     fun D53_theOrderSurvivesBeingWrittenAndRead() {
         val index =
             MapIndex()

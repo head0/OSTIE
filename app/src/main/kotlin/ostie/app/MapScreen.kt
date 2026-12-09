@@ -54,7 +54,6 @@ fun MapScreen(
     mapView: MapView,
     position: MapPosition?,
     maps: MapsController,
-    onOpenChooser: () -> Unit,
     search: SearchState?,
     onOpenSearch: () -> Unit,
     onQuery: (String) -> Unit,
@@ -63,7 +62,6 @@ fun MapScreen(
     onCloseSearch: () -> Unit,
     nav: NavInfo?,
     onRecenter: () -> Unit,
-    onToggleNav: () -> Unit,
     formats: FormatsState?,
     shownFormat: CoordinateFormat,
     onOpenFormats: () -> Unit,
@@ -73,7 +71,8 @@ fun MapScreen(
     onCloseFormats: () -> Unit,
     measure: MeasureInfo?,
     terrain: TerrainInfo?,
-    menuItems: List<String>?,
+    menuGroups: List<MenuGroup>,
+    menuLines: List<MenuLine>?,
     menuSelected: Int,
     onOpenMenu: () -> Unit,
     onChooseMenu: (Int) -> Unit,
@@ -150,15 +149,16 @@ fun MapScreen(
                         .widthIn(max = CHOOSER_MAX_WIDTH)
                         .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
                 )
-            } else if (menuItems != null) {
+            } else if (menuLines != null) {
                 MenuPanel(
-                    menuItems,
+                    menuGroups,
+                    menuLines,
                     menuSelected,
                     onChooseMenu,
                     onCloseMenu,
                     Modifier
                         .align(Alignment.BottomCenter)
-                        .widthIn(max = CHOOSER_MAX_WIDTH)
+                        // The menu takes the width its lines need (D-59): no maximum here.
                         .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
                 )
             } else if (chooser == null) {
@@ -168,15 +168,11 @@ fun MapScreen(
                     verticalArrangement = Arrangement.spacedBy(8.dp),
                     horizontalAlignment = Alignment.End,
                 ) {
-                    MapButton("A · " + stringResource(R.string.my_position), onRecenter)
-                    // Navigation goes to what is under the crosshair (F-04): a search result, a point, any place.
-                    val navLabel = if (nav == null) R.string.go_there else R.string.stop
-                    MapButton("B · " + stringResource(navLabel), onToggleNav)
+                    MapButton(keyLabel("A", stringResource(R.string.my_position)), onRecenter)
                     // The magnifier of F-21.
-                    MapButton("X · \uD83D\uDD0E " + stringResource(R.string.search_button), onOpenSearch)
-                    MapButton("Y · " + stringResource(R.string.maps_button), onOpenChooser)
-                    // Every action, these four included (D-44).
-                    MapButton("START · " + stringResource(R.string.menu_button), onOpenMenu)
+                    MapButton(keyLabel("X", "\uD83D\uDD0E " + stringResource(R.string.search_button)), onOpenSearch)
+                    // Every other action, Go there and Maps included, is a line of the menu (D-44, D-59).
+                    MapButton(keyLabel("START", stringResource(R.string.menu_button)), onOpenMenu)
                 }
             } else {
                 MapChooser(

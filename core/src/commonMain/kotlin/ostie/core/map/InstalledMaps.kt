@@ -106,6 +106,9 @@ data class MapIndex(
         return copy(maps = listOf(map) + (maps - map))
     }
 
+    /** The top map goes under the others, so each map comes up in turn (D-59). One map or none: no change. */
+    fun nextOnTop(): MapIndex = if (maps.size < 2) this else copy(maps = maps.drop(1) + maps.first())
+
     fun delete(stem: String): MapIndex =
         if (maps.none { it.stem == stem }) {
             this

@@ -10,11 +10,11 @@ OSTIE is a map that works without a network. You download a region once; after t
 2. At first launch it offers regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
 3. That is all. The map stays on the phone and never expires.
 
-No network, or a map made elsewhere? Turn **Expert mode** on (see below), then on the **Y · Maps** screen the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now.
+No network, or a map made elsewhere? Turn **Expert mode** on (see below), then on the **Maps** screen the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now.
 
 ### Several maps
 
-Each map you download, open or cut is one more map on the phone: nothing is erased. **Y · Maps** lists them under *On the phone*, the one drawn on top first. The map installed last goes on top.
+Each map you download, open or cut is one more map on the phone: nothing is erased. **Maps** lists them under *On the phone*, the one drawn on top first. The map installed last goes on top.
 
 Where two maps cover the same place, **one only is drawn**: the upper one hides the lower one over its whole rectangle, so that no road or name shows twice. Each map keeps its own hillshade and contour lines.
 
@@ -33,7 +33,7 @@ Where two maps cover the same place, **one only is drawn**: the upper one hides 
 
 Expert only: this is hidden until expert mode is on (see below), and with it off every map is drawn opaque and complete, whatever you chose. What you chose comes back when you turn expert mode on again, and is kept after a restart.
 
-On **Y · Maps**, a map on the phone has a **look**, shown under its name and on the **SELECT** key. **SELECT** changes it:
+On **Maps**, a map on the phone has a **look**, shown under its name and on the **SELECT** key. **SELECT** changes it:
 
 - **A map cut from a photo or tile server (image map):** opaque → 60 % → 30 % → *own* → opaque. A see-through image map lets the map under it show, so put it **above** the map it should be seen through (**A · Put on top**). The *own* step is a value you set yourself: with the map on that step, **left** and **right** change it by 10 % (10 to 90 %); it is the same value for every map.
 - **A drawn map (a ready-made region):** complete → *lines only* → complete. Lines only drops the ground colours and the hillshade and keeps paths, roads, contour lines, rivers, buildings and place names, with a pale halo so they stay readable on dark forest and on bright ground. Put it above a photo to read the photo with the map's lines on it.
@@ -44,11 +44,11 @@ Search, altitude, profile and line of sight do not change.
 
 OSTIE can also cut a map out of a map server you know, as long as it publishes its address in the usual form (with `{z}`, `{x}` and `{y}` in it).
 
-This is for experts: the lines below are hidden until you turn expert mode on. **START · Menu** → **Expert mode: off** (A) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart. Turning it off hides these lines and loses nothing: your sources are back when you turn it on, and maps already cut or opened from a file stay on the phone. Opening a map file from another app (**Open with OSTIE**) works in both modes.
+This is for experts: the lines below are hidden until you turn expert mode on. **Menu** → **Expert mode** (the line says *off*) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart. Turning it off hides these lines and loses nothing: your sources are back when you turn it on, and maps already cut or opened from a file stay on the phone. Opening a map file from another app (**Open with OSTIE**) works in both modes.
 
-1. **Y · Maps** → **Add a map source…**: give it a name and paste its address. This is done once.
+1. **Maps** → **Add a map source…**: give it a name and paste its address. This is done once.
 2. Put on screen the area you want, at the zoom you want to start from.
-3. **Y · Maps** → the line of your source (**Cut this view**) → **A · Cut**.
+3. **Maps** → the line of your source (**Cut this view**) → **A · Cut**.
 4. Choose the detail with the arrows (or ▲ ▼): the panel says how many tiles and about how many MB. **A · Download**.
 
 Good to know:
@@ -60,7 +60,7 @@ Good to know:
 
 ### Keep OSTIE usable over the lock screen
 
-Also for experts: it only works while expert mode is on. **START · Menu** → **Over lock screen: off** (A) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart.
+Also for experts: it only works while expert mode is on. **Menu** → **Over lock screen** (the line says *off*) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart.
 
 When it is on, the screen still switches off as usual, and when you wake the phone you find OSTIE at once, without typing the password. **Whoever wakes the phone sees your map, your position and your points without the password.** The phone stays locked for everything else: pressing Home or opening another app asks for the password. Turn expert mode off and OSTIE goes back behind the lock screen at once; the choice comes back when you turn expert mode on again. Importing a map file opens the phone's file picker, which asks for the password first.
 
@@ -70,7 +70,7 @@ When it is on, the screen still switches off as usual, and when you wake the pho
 | --- | --- |
 | Centre | The **crosshair** (a small cross). Everything happens "where the crosshair is": you move the map under it, not the other way round. |
 | Top left | The **position of the crosshair**, in MGRS. The second line ("92 99-6") is the short form, easy to say aloud. Under it, the **altitude** of the ground there ("alt. 524 m"). |
-| Bottom right | The **buttons**. The letter before each one is the gamepad button that does the same. |
+| Bottom right | Three **buttons**: **My position**, **Search** and **Menu**. Everything else is a line of the menu. While a gamepad is connected, the letter of the gamepad button that does the same is written before the name (**A · My position**); without a gamepad there is no letter anywhere. |
 | Bottom left | The map credit (OpenStreetMap). |
 | On the map | The **grid**: thin dark lines with numbers (see below). |
 
@@ -80,11 +80,12 @@ Move the map with one finger and zoom with two, as everywhere.
 
 | I want to… | I do |
 | --- | --- |
-| See where I am | **A · My position**. The first time, accept the location request. A blue dot appears; outdoors, allow up to 30 seconds. |
+| See where I am | The **My position** button (**A** on a gamepad). The first time, accept the location request. A blue dot appears; outdoors, allow up to 30 seconds. |
 | Drop a point | Put the crosshair on the place, then press **Volume +**. |
-| Find a place | **X · Search**, then type a name, an address or coordinates. Touch a result: the map goes there. |
-| Go somewhere | Put the crosshair on the destination, then **B · Go there**. An arrow, a bearing and a distance appear. **B** again to stop. |
-| Everything, these included | **START · Menu**: every action is a line there. Arrows to choose, **A** to do it, **B** to close. |
+| Find a place | The **Search** button (**X** on a gamepad), then type a name, an address or coordinates. Touch a result: the map goes there. |
+| Go somewhere | Put the crosshair on the destination, then **Menu** → **Go there** (**B** on a gamepad). An arrow, a bearing and a distance appear. The same line, now **Stop navigating**, ends it. |
+| See the other map | **Volume −**, or **Menu** → **Next map on top**. The map on top goes under the others, so each map you have comes up in turn (with two maps they swap). A short message says which map is now on top; with one map it says there is nothing to swap. The order is kept after a restart, like **Put on top** in **Maps**. |
+| Everything, these included | **Menu**: every action is a line there, in three groups (**Map**, **Points and measures**, **Settings**), one line each. A setting shows its state on the right (**Grid** *on*). Arrows to choose (left and right jump to the next group), confirm (**A**) to do it, close (**B**) or **Menu** to close. |
 
 ## The grid
 
@@ -96,7 +97,7 @@ The grid is the MGRS grid, the one the position at the top left is written in. W
 | Medium | 1 km squares, numbered like the short position: in "92 99-6", the square is right of line **92** and above line **99**. |
 | Close | The same, and each square cut in nine by thinner lines. They are numbered like a phone keypad upside down: 1 2 3 at the bottom, 7 8 9 at the top. The "-6" of the position says which one. |
 
-To hide it, or show it again: **START · Menu** → **Hide the grid** / **Show the grid**. The app remembers your choice.
+To hide it, or show it again: **Menu** → **Grid** (the line says *on* or *off*). The app remembers your choice.
 
 The **thick line** marks the junction of two UTM zones (the 6° E meridian passes through Luxembourg, near Useldange). On either side the grids lean opposite ways, the lines stop at the thick line and the numbers change: that is normal, as on a paper map. Each line is numbered at the top edge of the screen (vertical lines) or the left edge (horizontal ones); a horizontal line that stops at the thick line is numbered there. The panels at the top left (position, navigation, measure) never hide a number: a number that would fall under them is written just past them, to their right for a horizontal line and below them for a vertical one.
 
@@ -113,13 +114,13 @@ The **123** button switches to a digit pad with large keys; **ABC** brings the f
 
 Each result shows its distance. If it is huge, you probably made a typing mistake.
 
-Places and addresses come from a file downloaded with the region. If the search finds no name at all, download your region again (**Y · Maps**).
+Places and addresses come from a file downloaded with the region. If the search finds no name at all, download your region again (**Maps**).
 
 ## 5. Points and their symbols
 
-**Volume +** drops a plain point, in one press (or **START · Menu** → **Drop a point**).
+**Volume +** drops a plain point, in one press (or **Menu** → **Drop a point**).
 
-For a point with a symbol: **START · Menu** → **Point with a symbol…**, choose, then **A · Drop**.
+For a point with a symbol: **Menu** → **Symbol point…**, choose, then **A · Drop**.
 
 | Symbols | For |
 | --- | --- |
@@ -134,7 +135,7 @@ Good to know:
 
 ## 6. Measuring
 
-**START · Menu** → **Measure**. The start is under the crosshair. Then move the map: a line follows, with the distance and the bearing. Rings around the start give the scale; the panel says how far apart they are ("Rings every 500 m").
+**Menu** → **Measure**. The start is under the crosshair. Then move the map: a line follows, with the distance and the bearing. Rings around the start give the scale; the panel says how far apart they are ("Rings every 500 m").
 
 When the map stops moving, the panel adds what the ground does along that straight line:
 
@@ -142,17 +143,17 @@ When the map stops moving, the panel adds what the ground does along that straig
 - **Up / down**: what there is to climb and descend going straight;
 - **In sight** or **Hidden at 1.2 km**: can someone standing at the start see someone standing at the end, and if not, how far away the ground cuts the view. Trees and buildings are not counted.
 
-To finish: **START · Menu** → **End measure**.
+To finish: **Menu** → **End measure**.
 
 ## 7. Recording my track
 
-**START · Menu** → **Record my track**. Your way is drawn in blue and stays in the app after it is closed. To stop: same menu → **Stop the track**.
+**Menu** → **Record my track**. Your way is drawn in blue and stays in the app after it is closed. To stop: same menu → **Stop the track**.
 
 **Careful: the track is recorded only while OSTIE is on screen.** With the phone locked or in a pocket, nothing is recorded for now.
 
 ## 8. Giving my position to someone
 
-Touch the position at the top left (or **START · Menu** → **Position formats**). You see the same position written three ways:
+Touch the position at the top left (or **Menu** → **Position formats**). You see the same position written three ways:
 
 - **MGRS**: for someone with a military map or OSTIE;
 - **latitude, longitude**: for emergency services, Google Maps and nearly everything else;
@@ -173,13 +174,14 @@ Everything can be done without touching the screen, except typing text.
 | Button | Action |
 | --- | --- |
 | Volume + | Drop a point |
+| Volume − | Next map on top |
 | A | My position; in a panel: confirm |
-| B | Go there / Stop; in a panel: close |
+| B | Go there / Stop navigating; in a panel: close |
 | X | Search |
 | Y | Maps |
 | START | Menu (every action is in it) |
 | SELECT | Position formats |
-| Arrows | Move in a panel |
+| Arrows | Move in a panel; in the menu, left and right change group |
 
 ## 11. It does not work
 
@@ -189,6 +191,6 @@ Everything can be done without touching the screen, except typing text.
 | The map is blurry when I zoom in | You are outside the downloaded region: only the world map is left, with little detail. |
 | "No connection" in Maps | Downloading a region needs a network, once. Everything else works without. |
 | The search does not find my address | Not every house number is in the data, especially in France. Search for the street alone. |
-| No altitude and no shaded relief | The relief is a file downloaded with the region. Download your region again (**Y · Maps**), or press **Y · Get what is missing** if the map's line says the relief is missing. |
-| No contour lines | They show from zoom 11, only for the regions that have them (Luxembourg for now), and come with a region downloaded since December 2026. Download your region again (**Y · Maps**). |
+| No altitude and no shaded relief | The relief is a file downloaded with the region. Download your region again (**Maps**), or press **Y · Get what is missing** if the map's line says the relief is missing. |
+| No contour lines | They show from zoom 11, only for the regions that have them (Luxembourg for now), and come with a region downloaded since December 2026. Download your region again (**Maps**). |
 | The arrow jumps around | Keep the phone away from metal and magnets (magnetic case, car) and hold it flat. |

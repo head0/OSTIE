@@ -6,7 +6,6 @@
     <string name="session_save_failed">La session n\'a pas pu être enregistrée. Le stockage du téléphone est-il plein ?</string>
     <string name="point_name">Point %1$d</string>
     <string name="point_dropped">Point %1$d · %2$s</string>
-    <string name="coming_display_modes">Modes plan / relief / satellite : à venir</string>
     <string name="coming_action">Action « %1$s » : à venir</string>
     <string name="no_map_found">Pas encore de carte : ouvre un fichier carte avec OSTIE</string>
     <string name="map_copying">Copie de la carte…</string>
@@ -32,7 +31,6 @@
     <string name="search_nothing">Rien trouvé</string>
     <string name="my_position">Ma position</string>
     <string name="go_there">Y aller</string>
-    <string name="stop">Arrêter</string>
     <string name="waiting_gps">En attente du GPS…</string>
     <string name="magnetic_bearing">%1$d° mag</string>
     <string name="copy">Copier</string>
@@ -48,7 +46,7 @@
     <string name="track_started">Trace démarrée</string>
     <string name="track_stopped">Trace enregistrée</string>
     <string name="position_formats">Formats de position</string>
-    <string name="point_symbol">Point avec un symbole…</string>
+    <string name="point_symbol">Point symbole…</string>
     <string name="new_point">Nouveau point</string>
     <string name="sym_point">Point</string>
     <string name="sym_danger">Danger</string>
@@ -97,12 +95,6 @@
     <string name="cut_size">%1$d tuiles, environ %2$d Mo</string>
     <string name="cut_too_many">Trop : demande moins de détail, ou zoome d\'abord sur la carte.</string>
     <string name="stop_navigation">Arrêter la navigation</string>
-    <string name="show_grid">Afficher la grille</string>
-    <string name="hide_grid">Masquer la grille</string>
-    <string name="expert_mode_on">Mode expert : activé</string>
-    <string name="expert_mode_off">Mode expert : désactivé</string>
-    <string name="lock_screen_on">Sur l\'écran verrouillé : activé</string>
-    <string name="lock_screen_off">Sur l\'écran verrouillé : désactivé</string>
     <string name="lock_screen_warning">Qui rallume le téléphone voit ta carte et tes points, sans code.</string>
     <string name="drop_point">Poser un point</string>
     <string name="maps_installed">Sur le téléphone, la carte du dessus en premier</string>
@@ -123,9 +115,20 @@
     <string name="map_update_available">Mise à jour disponible</string>
     <string name="map_update_action">Mettre à jour · %1$d Mo</string>
     <string name="map_fetch_action">Récupérer ce qui manque · %1$d Mo</string>
-    <string name="map_partial">Pas téléchargé : %1$s. Choisis la carte et appuie sur Y pour le récupérer.</string>
+    <string name="map_partial">Pas téléchargé : %1$s. Choisis la carte pour le récupérer.</string>
     <string name="part_map">la carte</string>
     <string name="part_names">les noms</string>
     <string name="part_relief">le relief</string>
     <string name="part_contours">les courbes de niveau</string>
+    <string name="menu_group_map">Carte</string>
+    <string name="menu_group_points">Points et mesures</string>
+    <string name="menu_group_settings">Réglages</string>
+    <string name="menu_next_map">Autre carte dessus</string>
+    <string name="menu_grid">Grille</string>
+    <string name="menu_expert">Mode expert</string>
+    <string name="menu_lock_screen">Sur écran verrouillé</string>
+    <string name="state_on">oui</string>
+    <string name="state_off">non</string>
+    <string name="map_next_on_top">Carte dessus : %1$s</string>
+    <string name="map_only_one">Une seule carte : rien à changer</string>
 </resources>

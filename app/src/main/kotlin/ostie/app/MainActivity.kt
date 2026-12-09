@@ -7,6 +7,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.hardware.GeomagneticField
+import android.hardware.input.InputManager
 import android.location.LocationListener
 import android.location.LocationManager
 import android.net.Uri
@@ -18,6 +19,7 @@ import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -89,6 +91,28 @@ class MainActivity : ComponentActivity() {
     private val maps by lazy { MapFiles(this) }
     private val stack by lazy { MapStack(maps) }
 
+    /** A gamepad is connected (D-59): the letters of its buttons are shown on the screen only then. */
+    private var gamepad by mutableStateOf(false)
+    private val deviceListener =
+        object : InputManager.InputDeviceListener {
+            override fun onInputDeviceAdded(deviceId: Int) {
+                gamepad = gamepadConnected()
+            }
+
+            override fun onInputDeviceRemoved(deviceId: Int) {
+                gamepad = gamepadConnected()
+            }
+
+            override fun onInputDeviceChanged(deviceId: Int) {
+                gamepad = gamepadConnected()
+            }
+        }
+
+    override fun onDestroy() {
+        (getSystemService(INPUT_SERVICE) as InputManager).unregisterInputDeviceListener(deviceListener)
+        super.onDestroy()
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         MapLibre.getInstance(this)
@@ -104,43 +128,47 @@ class MainActivity : ComponentActivity() {
         lifecycle.addObserver(MapViewLifecycle(mapView))
         mapView.getMapAsync(::onMapReady)
 
+        gamepad = gamepadConnected()
+        (getSystemService(INPUT_SERVICE) as InputManager).registerInputDeviceListener(deviceListener, null)
+
         setContent {
-            MapScreen(
-                mapView,
-                position,
-                mapsPanel,
-                onOpenChooser = ::openChooser,
-                search = search,
-                onOpenSearch = ::openSearch,
-                onQuery = ::setQuery,
-                onSelectHit = ::selectHit,
-                onGoToHit = ::goToHit,
-                onCloseSearch = { search = null },
-                nav = navInfo(),
-                onRecenter = ::recenter,
-                onToggleNav = ::toggleNavigation,
-                formats = formats,
-                shownFormat = coordinateFormat,
-                onOpenFormats = ::openFormats,
-                onSelectFormat = ::selectFormat,
-                onCopyPosition = ::copyPosition,
-                onShowFormat = ::showFormat,
-                onCloseFormats = { formats = null },
-                measure = measure,
-                terrain = terrain,
-                menuItems = menu?.let { menuActions(expertSetting.on).map(::menuLabel) },
-                menuSelected = menu ?: 0,
-                onOpenMenu = ::openMenu,
-                onChooseMenu = ::chooseMenu,
-                onCloseMenu = { menu = null },
-                symbols = symbols,
-                onSelectSymbol = { symbols = symbols?.copy(selected = it) },
-                onGlyph = { if (it.length <= MAX_GLYPH) symbols = symbols?.copy(glyph = it) },
-                onChooseSymbol = ::chooseSymbol,
-                onDeletePoint = ::deletePoint,
-                onCloseSymbols = { symbols = null },
-                onPanelsMeasured = ::panelsMeasured,
-            )
+            CompositionLocalProvider(LocalGamepad provides gamepad) {
+                MapScreen(
+                    mapView,
+                    position,
+                    mapsPanel,
+                    search = search,
+                    onOpenSearch = ::openSearch,
+                    onQuery = ::setQuery,
+                    onSelectHit = ::selectHit,
+                    onGoToHit = ::goToHit,
+                    onCloseSearch = { search = null },
+                    nav = navInfo(),
+                    onRecenter = ::recenter,
+                    formats = formats,
+                    shownFormat = coordinateFormat,
+                    onOpenFormats = ::openFormats,
+                    onSelectFormat = ::selectFormat,
+                    onCopyPosition = ::copyPosition,
+                    onShowFormat = ::showFormat,
+                    onCloseFormats = { formats = null },
+                    measure = measure,
+                    terrain = terrain,
+                    menuGroups = menuGroups(expertSetting.on),
+                    menuLines = menu?.let { menuActions(expertSetting.on).map { menuLine(it, menuState()) } },
+                    menuSelected = menu ?: 0,
+                    onOpenMenu = ::openMenu,
+                    onChooseMenu = ::chooseMenu,
+                    onCloseMenu = { menu = null },
+                    symbols = symbols,
+                    onSelectSymbol = { symbols = symbols?.copy(selected = it) },
+                    onGlyph = { if (it.length <= MAX_GLYPH) symbols = symbols?.copy(glyph = it) },
+                    onChooseSymbol = ::chooseSymbol,
+                    onDeletePoint = ::deletePoint,
+                    onCloseSymbols = { symbols = null },
+                    onPanelsMeasured = ::panelsMeasured,
+                )
+            }
         }
         // After setContent, which replaces whatever the window held.
         addContentView(keyCatcher, ViewGroup.LayoutParams(1, 1))
@@ -275,6 +303,19 @@ class MainActivity : ComponentActivity() {
             onChanged = { loadStyle(moveToMap = false) },
             expert = { expertSetting.on },
         )
+    }
+
+    /** Volume − (D-59): the top map goes under the others, so each map comes up in turn. */
+    private fun nextMapOnTop() {
+        lifecycleScope.launch {
+            val name = withContext(Dispatchers.IO) { maps.nextOnTop() }
+            if (name == null) {
+                toast(getString(R.string.map_only_one))
+            } else {
+                loadStyle(moveToMap = false)
+                toast(getString(R.string.map_next_on_top, name))
+            }
+        }
     }
 
     private fun openChooser() {
@@ -562,25 +603,14 @@ class MainActivity : ComponentActivity() {
     /** The selected line, or `null` while the menu is closed. */
     private var menu by mutableStateOf<Int?>(null)
 
-    private fun menuLabel(actionId: String): String =
-        getString(
-            when (actionId) {
-                BuiltinModules.RECENTER -> R.string.my_position
-                BuiltinModules.NAVIGATE -> if (navTarget == null) R.string.go_there else R.string.stop_navigation
-                BuiltinModules.SEARCH -> R.string.search_button
-                BuiltinModules.CHOOSE_MAP -> R.string.maps_button
-                BuiltinModules.GRID -> if (gridSetting.shown) R.string.hide_grid else R.string.show_grid
-                BuiltinModules.EXPERT_MODE ->
-                    if (expertSetting.on) R.string.expert_mode_on else R.string.expert_mode_off
-                BuiltinModules.LOCK_SCREEN ->
-                    if (lockScreenSetting.on) R.string.lock_screen_on else R.string.lock_screen_off
-                BuiltinModules.DROP_POINT -> R.string.drop_point
-                BuiltinModules.POINT_SYMBOL -> R.string.point_symbol
-                BuiltinModules.MEASURE -> if (measureFrom == null) R.string.measure else R.string.stop_measure
-                BuiltinModules.TRACK -> if (track.recording) R.string.stop_track else R.string.record_track
-                BuiltinModules.POSITION_FORMATS -> R.string.position_formats
-                else -> error("No menu label for $actionId")
-            },
+    private fun menuState() =
+        MenuState(
+            navigating = navTarget != null,
+            measuring = measureFrom != null,
+            tracking = track.recording,
+            grid = gridSetting.shown,
+            expert = expertSetting.on,
+            lockScreen = lockScreenSetting.on,
         )
 
     // --- Grid (F-15, D-48) ---
@@ -721,10 +751,10 @@ class MainActivity : ComponentActivity() {
         val selected = menu ?: return false
         val actions = menuActions(expertSetting.on)
         val last = actions.lastIndex
-        val column = menuRows(actions.size)
+        val groups = menuGroups(expertSetting.on)
         when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_LEFT -> menu = (selected - column).coerceAtLeast(0)
-            KeyEvent.KEYCODE_DPAD_RIGHT -> menu = (selected + column).coerceAtMost(last)
+            KeyEvent.KEYCODE_DPAD_LEFT -> menu = menuAcross(groups, selected, -1)
+            KeyEvent.KEYCODE_DPAD_RIGHT -> menu = menuAcross(groups, selected, +1)
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_VOLUME_UP -> menu = (selected - 1).coerceAtLeast(0)
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN -> menu = (selected + 1).coerceAtMost(last)
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> chooseMenu(selected)
@@ -766,7 +796,7 @@ class MainActivity : ComponentActivity() {
     private fun perform(actionId: String) {
         when (actionId) {
             BuiltinModules.DROP_POINT -> dropPointAtCenter()
-            BuiltinModules.NEXT_MODE -> toast(getString(R.string.coming_display_modes))
+            BuiltinModules.NEXT_MAP -> nextMapOnTop()
             BuiltinModules.RECENTER -> recenter()
             BuiltinModules.NAVIGATE -> toggleNavigation()
             BuiltinModules.CHOOSE_MAP -> openChooser()

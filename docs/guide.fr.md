@@ -10,11 +10,11 @@ OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fo
 2. Au premier lancement, elle te propose des régions. Choisis-en une et télécharge-la, en Wi-Fi de préférence : une région pèse entre 70 et 400 Mo.
 3. C'est tout. La carte reste sur le téléphone et n'expire jamais.
 
-Pas de réseau, ou une carte faite ailleurs ? Allume le **Mode expert** (voir plus bas), puis sur l'écran **Y · Cartes** la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux, son relief ni ses courbes de niveau.
+Pas de réseau, ou une carte faite ailleurs ? Allume le **Mode expert** (voir plus bas), puis sur l'écran **Cartes** la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux, son relief ni ses courbes de niveau.
 
 ### Plusieurs cartes
 
-Chaque carte que tu télécharges, ouvres ou découpes s'ajoute aux autres : rien n'est effacé. **Y · Cartes** les liste sous *Sur le téléphone*, celle qui est dessinée au-dessus en premier. La dernière carte installée passe au-dessus.
+Chaque carte que tu télécharges, ouvres ou découpes s'ajoute aux autres : rien n'est effacé. **Cartes** les liste sous *Sur le téléphone*, celle qui est dessinée au-dessus en premier. La dernière carte installée passe au-dessus.
 
 Là où deux cartes couvrent le même endroit, **une seule est dessinée** : celle du dessus cache celle du dessous sur tout son rectangle, si bien qu'aucune route ni aucun nom n'apparaît en double. Chaque carte garde son ombrage et ses courbes de niveau.
 
@@ -33,7 +33,7 @@ Là où deux cartes couvrent le même endroit, **une seule est dessinée** : cel
 
 Pour les experts : c'est caché tant que le mode expert est éteint (voir plus bas), et mode éteint chaque carte est dessinée opaque et complète, quoi que tu aies choisi. Ton choix revient quand tu rallumes le mode expert et il est gardé après un redémarrage.
 
-Sur **Y · Cartes**, une carte du téléphone a un **aspect**, affiché sous son nom et sur la touche **SELECT**. **SELECT** le change :
+Sur **Cartes**, une carte du téléphone a un **aspect**, affiché sous son nom et sur la touche **SELECT**. **SELECT** le change :
 
 - **Une carte découpée depuis un serveur de photos ou de tuiles (carte image) :** opaque → 60 % → 30 % → *à moi* → opaque. Une carte image transparente laisse voir la carte dessous : mets-la **au-dessus** de la carte à voir à travers (**A · Passer au-dessus**). Le palier *à moi* est une valeur que tu règles : la carte étant sur ce palier, **gauche** et **droite** la changent de 10 % (de 10 à 90 %) ; c'est la même valeur pour toutes les cartes.
 - **Une carte dessinée (une région toute faite) :** complète → *traits seuls* → complète. Les traits seuls enlèvent les couleurs du sol et l'ombrage du relief et gardent chemins, routes, courbes de niveau, rivières, bâtiments et noms de lieux, avec un liseré clair pour rester lisibles sur la forêt sombre comme sur un sol clair. Mets-la au-dessus d'une photo pour lire la photo avec les traits de la carte.
@@ -44,11 +44,11 @@ La recherche, l'altitude, le profil et la ligne de vue ne changent pas.
 
 OSTIE peut aussi découper une carte dans un serveur de cartes que tu connais, du moment qu'il publie son adresse sous la forme habituelle (avec `{z}`, `{x}` et `{y}` dedans).
 
-C'est pour les experts : les lignes ci-dessous sont cachées tant que le mode expert est éteint. **START · Menu** → **Mode expert : désactivé** (A) l'allume ; la même ligne l'éteint. Il est éteint au départ et le choix est gardé après un redémarrage. L'éteindre cache ces lignes sans rien perdre : tes sources reviennent quand tu le rallumes, et les cartes déjà découpées ou ouvertes depuis un fichier restent sur le téléphone. Ouvrir un fichier carte depuis une autre app (**Ouvrir avec OSTIE**) marche dans les deux modes.
+C'est pour les experts : les lignes ci-dessous sont cachées tant que le mode expert est éteint. **Menu** → **Mode expert** (la ligne dit *non*) l'allume ; la même ligne l'éteint. Il est éteint au départ et le choix est gardé après un redémarrage. L'éteindre cache ces lignes sans rien perdre : tes sources reviennent quand tu le rallumes, et les cartes déjà découpées ou ouvertes depuis un fichier restent sur le téléphone. Ouvrir un fichier carte depuis une autre app (**Ouvrir avec OSTIE**) marche dans les deux modes.
 
-1. **Y · Cartes** → **Ajouter une source de carte…** : donne-lui un nom et colle son adresse. Ça se fait une seule fois.
+1. **Cartes** → **Ajouter une source de carte…** : donne-lui un nom et colle son adresse. Ça se fait une seule fois.
 2. Affiche à l'écran la zone que tu veux, au zoom de départ que tu veux.
-3. **Y · Cartes** → la ligne de ta source (**Découper cette vue**) → **A · Découper**.
+3. **Cartes** → la ligne de ta source (**Découper cette vue**) → **A · Découper**.
 4. Choisis le détail avec les flèches (ou ▲ ▼) : le panneau annonce le nombre de tuiles et le poids approximatif en Mo. **A · Télécharger**.
 
 Bon à savoir :
@@ -60,7 +60,7 @@ Bon à savoir :
 
 ### Garder OSTIE utilisable par-dessus l'écran de verrouillage
 
-Aussi pour les experts : ça ne marche que si le mode expert est allumé. **START · Menu** → **Sur l'écran verrouillé : désactivé** (A) l'allume ; la même ligne l'éteint. C'est éteint au départ et le choix est gardé après un redémarrage.
+Aussi pour les experts : ça ne marche que si le mode expert est allumé. **Menu** → **Sur écran verrouillé** (la ligne dit *non*) l'allume ; la même ligne l'éteint. C'est éteint au départ et le choix est gardé après un redémarrage.
 
 Quand c'est allumé, l'écran s'éteint comme d'habitude, et en rallumant le téléphone tu retrouves OSTIE tout de suite, sans taper le mot de passe. **Quiconque rallume le téléphone voit ta carte, ta position et tes points sans le mot de passe.** Le téléphone reste verrouillé pour tout le reste : la touche Accueil ou une autre application demande le mot de passe. Si tu éteins le mode expert, OSTIE repasse tout de suite derrière l'écran de verrouillage ; le choix revient quand tu rallumes le mode expert. Importer un fichier carte ouvre le sélecteur de fichiers du téléphone, qui demande d'abord le mot de passe.
 
@@ -70,7 +70,7 @@ Quand c'est allumé, l'écran s'éteint comme d'habitude, et en rallumant le té
 | --- | --- |
 | Au centre | Le **réticule** (une petite croix). Tout se fait « là où est le réticule » : tu déplaces la carte dessous, pas l'inverse. |
 | En haut à gauche | La **position du réticule**, en MGRS. La deuxième ligne (« 92 99-6 ») est la version courte, facile à dire à la voix. En dessous, l'**altitude** du sol à cet endroit (« alt. 524 m »). |
-| En bas à droite | Les **boutons**. La lettre devant chaque bouton est celle de la manette qui fait la même chose. |
+| En bas à droite | Trois **boutons** : **Ma position**, **Chercher** et **Menu**. Tout le reste est une ligne du menu. Quand une manette est branchée, la lettre du bouton de la manette qui fait la même chose s'écrit devant le nom (**A · Ma position**) ; sans manette, il n'y a aucune lettre nulle part. |
 | En bas à gauche | Le crédit de la carte (OpenStreetMap). |
 | Sur la carte | La **grille** : des traits sombres fins avec des numéros (voir plus bas). |
 
@@ -80,11 +80,12 @@ Tu déplaces la carte avec un doigt et tu zoomes avec deux, comme partout.
 
 | Je veux… | Je fais |
 | --- | --- |
-| Voir où je suis | **A · Ma position**. La première fois, accepte la demande de localisation. Un point bleu apparaît ; dehors, compte jusqu'à 30 secondes. |
+| Voir où je suis | Le bouton **Ma position** (**A** sur une manette). La première fois, accepte la demande de localisation. Un point bleu apparaît ; dehors, compte jusqu'à 30 secondes. |
 | Poser un point | Mets le réticule à l'endroit voulu, puis appuie sur **Volume +**. |
-| Trouver un endroit | **X · Chercher**, puis tape un nom, une adresse ou des coordonnées. Touche un résultat : la carte s'y rend. |
-| Aller quelque part | Mets le réticule sur la destination, puis **B · Y aller**. Une flèche, un cap et une distance s'affichent. **B** à nouveau pour arrêter. |
-| Tout, y compris ce qui précède | **START · Menu** : chaque action y a sa ligne. Les flèches pour choisir, **A** pour faire, **B** pour fermer. |
+| Trouver un endroit | Le bouton **Chercher** (**X** sur une manette), puis tape un nom, une adresse ou des coordonnées. Touche un résultat : la carte s'y rend. |
+| Aller quelque part | Mets le réticule sur la destination, puis **Menu** → **Y aller** (**B** sur une manette). Une flèche, un cap et une distance s'affichent. La même ligne, devenue **Arrêter la navigation**, y met fin. |
+| Voir l'autre carte | **Volume −**, ou **Menu** → **Autre carte dessus**. La carte du dessus passe sous les autres, donc chaque carte que tu as monte à son tour (avec deux cartes, elles s'échangent). Un court message dit quelle carte est maintenant dessus ; avec une seule carte, il dit qu'il n'y a rien à changer. L'ordre est gardé après un redémarrage, comme **Passer au-dessus** dans **Cartes**. |
+| Tout, y compris ce qui précède | **Menu** : chaque action y a sa ligne, en trois groupes (**Carte**, **Points et mesures**, **Réglages**), une ligne chacune. Un réglage montre son état à droite (**Grille** *oui*). Les flèches pour choisir (gauche et droite sautent au groupe voisin), valider (**A**) pour faire, fermer (**B**) ou **Menu** pour fermer. |
 
 ## La grille
 
@@ -96,7 +97,7 @@ C'est la grille MGRS, celle dans laquelle est écrite la position en haut à gau
 | Moyenne | Des carrés de 1 km, numérotés comme la position courte : dans « 92 99-6 », le carré est à droite du trait **92** et au-dessus du trait **99**. |
 | Proche | La même chose, et chaque carré coupé en neuf par des traits plus fins. Ils se numérotent comme un pavé de chiffres : 1 2 3 en bas, 7 8 9 en haut. Le « -6 » de la position dit lequel. |
 
-Pour la cacher ou la remontrer : **START · Menu** → **Masquer la grille** / **Afficher la grille**. L'appli retient ton choix.
+Pour la cacher ou la remontrer : **Menu** → **Grille** (la ligne dit *oui* ou *non*). L'appli retient ton choix.
 
 Le **trait épais** marque la jonction de deux fuseaux UTM (le méridien 6° E traverse le Luxembourg, près d'Useldange). De part et d'autre, les grilles penchent en sens inverse, les traits s'arrêtent au trait épais et les numéros changent : c'est normal, comme sur une carte papier. Chaque trait est numéroté au bord haut de l'écran (traits verticaux) ou au bord gauche (traits horizontaux) ; un trait horizontal qui s'arrête au trait épais est numéroté à cet endroit. Les encarts en haut à gauche (position, navigation, mesure) ne cachent jamais un numéro : un numéro qui tomberait dessous est écrit juste après eux, à leur droite pour un trait horizontal et en dessous pour un trait vertical.
 
@@ -113,13 +114,13 @@ Le bouton **123** passe sur un clavier de chiffres à grosses touches, **ABC** r
 
 Chaque résultat affiche sa distance. Si elle est énorme, tu as sans doute fait une faute de frappe.
 
-Les lieux et adresses viennent d'un fichier téléchargé avec la région. Si la recherche ne trouve aucun nom, retélécharge ta région (**Y · Cartes**).
+Les lieux et adresses viennent d'un fichier téléchargé avec la région. Si la recherche ne trouve aucun nom, retélécharge ta région (**Cartes**).
 
 ## 5. Les points et leurs symboles
 
-**Volume +** pose un point simple, d'un seul appui (ou **START · Menu** → **Poser un point**).
+**Volume +** pose un point simple, d'un seul appui (ou **Menu** → **Poser un point**).
 
-Pour un point avec un symbole : **START · Menu** → **Point avec un symbole…**, choisis, puis **A · Poser**.
+Pour un point avec un symbole : **Menu** → **Point symbole…**, choisis, puis **A · Poser**.
 
 | Symboles | Pour quoi |
 | --- | --- |
@@ -134,7 +135,7 @@ Bon à savoir :
 
 ## 6. Mesurer
 
-**START · Menu** → **Mesurer**. Le départ est sous le réticule. Déplace ensuite la carte : une ligne suit, avec la distance et le cap. Des cercles autour du départ donnent l'échelle ; le panneau dit leur écart (« Cercles tous les 500 m »).
+**Menu** → **Mesurer**. Le départ est sous le réticule. Déplace ensuite la carte : une ligne suit, avec la distance et le cap. Des cercles autour du départ donnent l'échelle ; le panneau dit leur écart (« Cercles tous les 500 m »).
 
 Quand la carte s'arrête de bouger, le panneau ajoute ce que fait le terrain sur cette ligne droite :
 
@@ -142,17 +143,17 @@ Quand la carte s'arrête de bouger, le panneau ajoute ce que fait le terrain sur
 - **D+ / D−** : ce qu'il faut monter et descendre en allant tout droit ;
 - **En vue** ou **Masqué à 1.2 km** : est-ce que quelqu'un debout au départ voit quelqu'un debout à l'arrivée, et sinon à quelle distance le terrain coupe la vue. Les arbres et les bâtiments ne sont pas comptés.
 
-Pour finir : **START · Menu** → **Fin de mesure**.
+Pour finir : **Menu** → **Fin de mesure**.
 
 ## 7. Enregistrer ma trace
 
-**START · Menu** → **Enregistrer ma trace**. Ton trajet se dessine en bleu et reste dans l'appli après fermeture. Pour arrêter : même menu → **Arrêter la trace**.
+**Menu** → **Enregistrer ma trace**. Ton trajet se dessine en bleu et reste dans l'appli après fermeture. Pour arrêter : même menu → **Arrêter la trace**.
 
 **Attention : la trace ne s'enregistre que quand OSTIE est à l'écran.** Téléphone verrouillé ou dans la poche, rien n'est enregistré pour l'instant.
 
 ## 8. Donner ma position à quelqu'un
 
-Touche la position en haut à gauche (ou **START · Menu** → **Formats de position**). Tu vois la même position écrite de trois façons :
+Touche la position en haut à gauche (ou **Menu** → **Formats de position**). Tu vois la même position écrite de trois façons :
 
 - **MGRS** : pour quelqu'un qui a une carte militaire ou OSTIE ;
 - **latitude, longitude** : pour les secours, Google Maps et à peu près tout le reste ;
@@ -173,13 +174,14 @@ Tout se fait sans toucher l'écran, sauf taper du texte.
 | Bouton | Action |
 | --- | --- |
 | Volume + | Poser un point |
+| Volume − | Autre carte dessus |
 | A | Ma position ; dans un panneau : valider |
-| B | Y aller / Arrêter ; dans un panneau : fermer |
+| B | Y aller / Arrêter la navigation ; dans un panneau : fermer |
 | X | Chercher |
 | Y | Cartes |
 | START | Menu (toutes les actions y sont) |
 | SELECT | Formats de position |
-| Flèches | Se déplacer dans un panneau |
+| Flèches | Se déplacer dans un panneau ; dans le menu, gauche et droite changent de groupe |
 
 ## 11. Ça ne marche pas
 
@@ -189,6 +191,6 @@ Tout se fait sans toucher l'écran, sauf taper du texte.
 | La carte est floue quand je zoome | Tu es en dehors de la région téléchargée : il ne reste que la carte du monde, peu détaillée. |
 | « Pas de connexion » dans Cartes | Le téléchargement d'une région a besoin de réseau, une seule fois. Tout le reste marche sans. |
 | La recherche ne trouve pas mon adresse | Tous les numéros de maison ne sont pas dans les données, surtout en France. Cherche la rue seule. |
-| Pas d'altitude ni d'ombrage du relief | Le relief est un fichier téléchargé avec la région. Retélécharge ta région (**Y · Cartes**), ou appuie sur **Y · Récupérer ce qui manque** si la ligne de la carte dit que le relief manque. |
-| Pas de courbes de niveau | Elles s'affichent à partir du zoom 11, seulement pour les régions qui en ont (le Luxembourg pour l'instant), et viennent avec une région téléchargée depuis décembre 2026. Retélécharge ta région (**Y · Cartes**). |
+| Pas d'altitude ni d'ombrage du relief | Le relief est un fichier téléchargé avec la région. Retélécharge ta région (**Cartes**), ou appuie sur **Y · Récupérer ce qui manque** si la ligne de la carte dit que le relief manque. |
+| Pas de courbes de niveau | Elles s'affichent à partir du zoom 11, seulement pour les régions qui en ont (le Luxembourg pour l'instant), et viennent avec une région téléchargée depuis décembre 2026. Retélécharge ta région (**Cartes**). |
 | La flèche part dans tous les sens | Éloigne le téléphone du métal et des aimants (coque aimantée, voiture) et tiens-le à plat. |

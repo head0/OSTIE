@@ -112,9 +112,13 @@ fun SymbolPanel(
         }
         Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             val act = if (state.target == null) R.string.drop else R.string.change
-            PanelButton("A · " + stringResource(act), primary = true, onChoose)
-            if (state.target != null) PanelButton("X · " + stringResource(R.string.delete), primary = false, onDelete)
-            PanelButton("B · " + stringResource(R.string.close), primary = false, onClose)
+            PanelButton(keyLabel("A", stringResource(act)), primary = true, onChoose)
+            if (state.target !=
+                null
+            ) {
+                PanelButton(keyLabel("X", stringResource(R.string.delete)), primary = false, onDelete)
+            }
+            PanelButton(keyLabel("B", stringResource(R.string.close)), primary = false, onClose)
         }
     }
 }
