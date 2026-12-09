@@ -388,3 +388,7 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Order:** 1c, 1d, the audit, its fixes, M4, C7a, C7b, C8, then 2, 4, 5, 6, 7, 8, 9.
 **Not decided:** whether the audit also covers `OSTIE-Maps` (the orchestrator proposes the app repository first, the maps repository in a second pass if the first one pays).
 **Refines** D-50 and D-57: the other regions no longer come before block 2. **Keeps** D-41, except for the model of the audit.
+
+### D-61 — The audit covers the app repository first · accepted · 09/12/2026
+**Choice (Hugo, "deal" on the orchestrator's proposal):** the audit of D-60 reads `head0/OSTIE` (app, core, transport, tools). `OSTIE-Maps` gets a second pass only if the first one pays.
+**Settles** what D-60 left open.
