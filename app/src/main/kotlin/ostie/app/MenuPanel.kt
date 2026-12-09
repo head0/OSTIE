@@ -40,21 +40,28 @@ fun MenuPanel(
     modifier: Modifier = Modifier,
 ) {
     val text = TextStyle(color = Color(0xFF222222), fontSize = 15.sp)
-    val titleStyle = TextStyle(color = Color(0xFF5A6B7D), fontSize = 13.sp, fontWeight = FontWeight.Bold)
+    val titleStyle = TextStyle(color = Color(0xFF1F4E79), fontSize = 14.sp, fontWeight = FontWeight.Bold)
 
     @Composable
     fun Group(
         group: MenuGroup,
         first: Int,
+        stacked: Boolean = false,
     ) {
-        Column(Modifier.width(IntrinsicSize.Max)) {
+        // Each group is a block of its own: a tinted background, a stronger title.
+        Column(
+            Modifier
+                .then(if (stacked) Modifier.fillMaxWidth() else Modifier.width(IntrinsicSize.Max))
+                .background(Color(0xFFDCE6F2), RoundedCornerShape(10.dp))
+                .padding(horizontal = 2.dp, vertical = 4.dp),
+        ) {
             // A title is not a line: it is never selected and does nothing when touched.
             BasicText(
                 stringResource(group.title).uppercase(),
                 style = titleStyle,
                 maxLines = 1,
                 softWrap = false,
-                modifier = Modifier.padding(start = 10.dp, top = 2.dp, bottom = 3.dp),
+                modifier = Modifier.padding(start = 10.dp, top = 0.dp, bottom = 3.dp),
             )
             for (i in first until first + group.actions.size) {
                 val line = lines[i]
@@ -65,13 +72,13 @@ fun MenuPanel(
                             if (i ==
                                 selected
                             ) {
-                                Color(0xFFC9DDF2)
+                                Color(0xFF9CC2EC)
                             } else {
                                 Color.Transparent
                             },
                             RoundedCornerShape(8.dp),
                         ).clickable { onChoose(i) }
-                        .padding(horizontal = 10.dp, vertical = 5.dp),
+                        .padding(horizontal = 10.dp, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     BasicText(
@@ -108,7 +115,10 @@ fun MenuPanel(
                     groups.forEachIndexed { g, group -> Group(group, starts[g]) }
                 }
             } else {
-                groups.forEachIndexed { g, group -> Group(group, starts[g]) }
+                // One width for the three blocks, so they line up.
+                Column(Modifier.width(IntrinsicSize.Max), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    groups.forEachIndexed { g, group -> Group(group, starts[g], stacked = true) }
+                }
             }
             BasicText(
                 keyLabel("B", stringResource(R.string.close)),
