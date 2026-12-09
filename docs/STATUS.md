@@ -1,6 +1,6 @@
 # Status
 
-*Updated 08/12/2026, block 1 of phase 2 merged. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
+*Updated 09/12/2026, block C4 (map style) in review; block 1 of phase 2 merged on 08/12/2026. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
 
 ## Phase 1: where each stream stands
 
@@ -37,6 +37,8 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 - RGE ALTI on a region larger than Thionville – Metz (45 km by 50 km, which built without a code change on 09/12/2026; the altitude of a known summit was not checked there), and on sharp crests (the 5 m grid read up to 7 m low on two limestone crests).
 - The protocol on iOS (CryptoKit): only Python and Tink agree so far. An independent review is still required before the first group release (D-20).
 
+- Style of block C4 (09/12/2026): checked on the emulator at five framings (before and after pictures), with the GPU of the PC (the software GPU draws neither text nor dashes). Not checked on the Galaxy S7: speed with 4 more layers, legibility in sunlight. No tree pattern, no bold font, no long/short dashes (backlog: they need an icon sheet, a font or a new tile attribute).
+
 ## Known limits to settle before the features that hit them
 
 - **Import of a backup (F-18):** the creator of an object is the device's identity, and a new install gets a new one, so a backup restored there would hide its private objects. The identity must travel with the backup, or the rule must name a person rather than a device.
@@ -66,7 +68,7 @@ Settled on 09/12/2026: the maps come first, by whole regions with relief, and no
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
 1. Hugo downloads Luxembourg again and looks at the 5 m contours and at the junction line of the grid (APK of `main`).
-2. The maps chapter (D-50), before block 2. C1 (Thionville – Metz from BD TOPO) is done and seen on the Galaxy S7. Block C4 is running: the style towards the 1:25,000 map (D-52). The other blocks of the chapter are a draft in the plan.
+2. The maps chapter (D-50), before block 2. C1 (Thionville – Metz from BD TOPO) is done and seen on the Galaxy S7. Block C4 (the style towards the 1:25,000 map, D-52) is done and in review: black buildings, black dashes for paths, white streets with a dark edge, plain light green woods, blue water, black place names with a white halo, bistre contours, a discreet commune limit, an almost white ground, and a magenta MGRS grid so that it cannot be mistaken for a path. Seen on the emulator only; Hugo has not yet looked on the Galaxy S7. In `OSTIE-Maps` the copy of the style and of `map-tiles.json` must be synchronised (four new style layers, the `-casing` ones; `highways-casing` joins `highways` in the BD TOPO checks' `--may-be-empty`). The other blocks of the chapter are a draft in the plan.
 3. Block 2: the track is recorded with the screen off (F-02).
 
 On 09/12/2026 Hugo put the maps first (D-50): every region with hillshade and contours, which replaces his choice of 08/12/2026 to keep Luxembourg alone.

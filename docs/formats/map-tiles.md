@@ -11,24 +11,24 @@ What a base map file must hold so that the app's one style (`app/src/main/assets
 | Tile layer | Geometry | Attributes read | Drawn as (style layers) |
 | --- | --- | --- | --- |
 | `earth` | areas | none | Land (`earth`). Every zoom needs at least this. |
-| `landcover` | areas | `kind` = `forest` | Forest at small scales (`forest`). In Protomaps files it only exists up to zoom 7. |
-| `landuse` | areas | `kind` = `wood`, `forest`, `park`, `nature_reserve` | Green areas (`landuse`). |
-| `water` | areas and lines | `name` (optional) | Lakes and wide rivers (`water`), streams and river axes (`waterways`); names of areas from zoom 10 (`water-names`), of lines from zoom 12 (`waterway-names`). |
-| `buildings` | areas | none | Buildings from zoom 14 (`buildings`). |
+| `landcover` | areas | `kind` = `forest` | Light green wood (`forest`). In Protomaps files it only exists up to zoom 7. |
+| `landuse` | areas | `kind` = `wood`, `forest`, `park`, `nature_reserve` | Light green wood, same colour (`landuse`). |
+| `water` | areas and lines | `name` (optional) | Blue lakes and wide rivers with a darker blue outline (`water`), streams and river axes (`waterways`); names in blue italics, of areas from zoom 10 (`water-names`), of lines from zoom 12 (`waterway-names`). |
+| `buildings` | areas | none | Buildings from zoom 14 (`buildings`): light grey at zoom 14, black from zoom 16, so that a town does not become a black block when seen from afar. |
 | `roads` | lines | `kind`, `kind_detail`, `name` (optional) | See below. Names from zoom 15 (`road-names`). |
-| `boundaries` | lines (areas are drawn by their outline) | none | Administrative limits, dashed (`boundaries`). |
-| `places` | points | `kind` = `locality`, `region`, `country`; `name`; `population_rank` (optional, 0 when absent) | Place names: `locality` at every zoom, bigger and first when `population_rank` is higher (2 = smallest text, 12 = largest); `region` from zoom 5 to 8; `country` up to zoom 7. |
+| `boundaries` | lines (areas are drawn by their outline) | none | Administrative limits: one thin pale line (`boundaries`). BD TOPO draws each commune limit twice (once for each side), so the line must stay discreet and solid. |
+| `places` | points | `kind` = `locality`, `region`, `country`; `name`; `population_rank` (optional, 0 when absent) | Place names: `locality` at every zoom, black with a white halo, bigger and first when `population_rank` is higher (2 = 11 px, 6 = 16 px, 12 = 28 px; the app has no bold font, so size and halo do the work); `region` from zoom 5 to 8; `country` up to zoom 7. |
 
 ### Roads
 
 | `kind` | `kind_detail` | Drawn as |
 | --- | --- | --- |
-| `highway` | any | Motorway, red (`highways`). |
-| `major_road` | `secondary`, `secondary_link`, `tertiary`, `tertiary_link` | Yellow road (`roads-yellow`). |
-| `major_road` | anything else (`trunk`, `primary`…) | Orange road (`roads-orange`). |
-| `minor_road`, `other` | any | White street (`roads-minor`). |
-| `path` | any (tracks, footpaths, steps) | Thin dashed line (`paths`). |
-| `rail` | any | Grey dashed line (`rail`). |
+| `highway` | any | Motorway, red with a dark edge (`highways`, `highways-casing`). |
+| `major_road` | `secondary`, `secondary_link`, `tertiary`, `tertiary_link` | Yellow road with a dark edge (`roads-yellow`, `roads-yellow-casing`). |
+| `major_road` | anything else (`trunk`, `primary`…) | Orange road with a dark edge (`roads-orange`, `roads-orange-casing`). |
+| `minor_road`, `other` | any | White street with a thin dark edge (`roads-minor`, `roads-minor-casing`). |
+| `path` | any (tracks, footpaths, steps) | Thin black dashes (`paths`). One pattern for every path: the tile files do not say a track from a footpath (backlog). |
+| `rail` | any | Dark dashed line, heavier than a path (`rail`). |
 
 A feature with another `kind`, or in another layer, is not drawn.
 

@@ -188,6 +188,67 @@
       }
     },
     {
+      "id": "roads-minor-casing",
+      "layer": "roads",
+      "geometry": [],
+      "minzoom": 0,
+      "maxzoom": 24,
+      "reads": {
+        "kind": [
+          "minor_road",
+          "other"
+        ]
+      }
+    },
+    {
+      "id": "roads-yellow-casing",
+      "layer": "roads",
+      "geometry": [],
+      "minzoom": 0,
+      "maxzoom": 24,
+      "reads": {
+        "kind": [
+          "major_road"
+        ],
+        "kind_detail": [
+          "secondary",
+          "secondary_link",
+          "tertiary",
+          "tertiary_link"
+        ]
+      }
+    },
+    {
+      "id": "roads-orange-casing",
+      "layer": "roads",
+      "geometry": [],
+      "minzoom": 0,
+      "maxzoom": 24,
+      "reads": {
+        "kind": [
+          "major_road"
+        ],
+        "kind_detail": [
+          "secondary",
+          "secondary_link",
+          "tertiary",
+          "tertiary_link"
+        ]
+      }
+    },
+    {
+      "id": "highways-casing",
+      "layer": "roads",
+      "geometry": [],
+      "minzoom": 0,
+      "maxzoom": 24,
+      "reads": {
+        "kind": [
+          "highway"
+        ]
+      }
+    },
+    {
       "id": "roads-minor",
       "layer": "roads",
       "geometry": [],
