@@ -90,7 +90,7 @@ data class GridLabel(
 internal const val CORNER = 0.15
 
 // The stretch a number is written along, as a share of the view's height (vertical lines) or width.
-private const val STRETCH_VERTICAL = 0.12
+private const val STRETCH_VERTICAL = 0.07
 private const val STRETCH_HORIZONTAL = 0.1
 
 /**
