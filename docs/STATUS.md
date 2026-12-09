@@ -1,6 +1,6 @@
 # Status
 
-*Updated 09/12/2026, blocks C4 (map style) and M3 (its copy in `OSTIE-Maps`) merged, C2a, C2b, C6, C6b, C2c, 1b, 1c and 1d done in code and waiting for Hugo's check, the code audit (A1) done and its report waiting for Hugo, who picks the fixes (D-60): [`AUDIT-2026-12.md`](AUDIT-2026-12.md); block 1 of phase 2 merged on 08/12/2026. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
+*Updated 09/12/2026, blocks C4 (map style) and M3 (its copy in `OSTIE-Maps`) merged, C2a, C2b, C6, C6b, C2c, 1b, 1c and 1d done in code and waiting for Hugo's check, the code audit (A1) done, all its fix blocks A2 to A7 to run, A2 next (D-63): [`AUDIT-2026-12.md`](AUDIT-2026-12.md); block 1 of phase 2 merged on 08/12/2026. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
 
 ## Phase 1: where each stream stands
 
@@ -95,7 +95,7 @@ The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its or
 
 On 09/12/2026 Hugo put the maps first (D-50): every region with hillshade and contours, which replaces his choice of 08/12/2026 to keep Luxembourg alone.
 
-**Order since D-60 (09/12/2026), which replaces the order written above:** 1d (done in code); the audit (block A1, done: [`AUDIT-2026-12.md`](AUDIT-2026-12.md)); **now: Hugo picks the fixes**, each pick a block (the report proposes A2 and A3 before M4, A5 before C7a, A6 before C8); block 1e (the pale edge of *lines only* and the detail levels of a cut, D-62); M4, C7a, C7b, C8; then blocks 2, 4, 5, 6, 7, 8, 9. The other regions (C3, C5, C9) come after solo mode is complete. Each block still waits for Hugo's word to start. **The interface is rethought from Hugo's own design (D-62):** he found the menu of blocks 1c and 1d better but not logical; no interface block runs before his design, which starts from [`INTERFACE-today.md`](INTERFACE-today.md) (every screen and action as it is, also in French).
+**Order since D-60 (09/12/2026), which replaces the order written above:** 1d (done in code); the audit (block A1, done: [`AUDIT-2026-12.md`](AUDIT-2026-12.md)); **now: all the fix blocks of the audit (Hugo, D-63)**, in the report's order: A2, then A3 and A4 in one session, A5, A6, A7; block 1e (the pale edge of *lines only* and the detail levels of a cut, D-62); M4, C7a, C7b, C8; then blocks 2, 4, 5, 6, 7, 8, 9. The other regions (C3, C5, C9) come after solo mode is complete. Each block still waits for Hugo's word to start. **The interface is rethought from Hugo's own design (D-62):** he found the menu of blocks 1c and 1d better but not logical; no interface block runs before his design, which starts from [`INTERFACE-today.md`](INTERFACE-today.md) (every screen and action as it is, also in French).
 
 ## What existed before phase 1 (audit of 08/12/2026)
 
