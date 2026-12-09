@@ -1,41 +1,102 @@
+<div align="center">
+
 # OSTIE
 
-*Open Source Tactical and Informational Exchange*
+**Open Source Tactical and Informational Exchange**
 
-An Android app so that a small group knows where everyone is, shares points of interest and communicates, **with no server, no account and even no network**. Made for people who are not operators: what ATAK does in 25 minutes, OSTIE should do with one button press.
+*A map for a small group, with no server, no account and no network.*
+*What ATAK does after 25 minutes of set-up, OSTIE does with one button.*
 
-> **Status: skeleton (V0.1 under construction).** The core (event journal, sessions, MGRS grid, module registry) is written and tested on the JVM and iOS. The Android app is a first map screen.
+[![Build and test](https://github.com/head0/OSTIE/actions/workflows/build.yml/badge.svg)](https://github.com/head0/OSTIE/actions/workflows/build.yml)
+![Android 12+](https://img.shields.io/badge/Android-12%2B-3ddc84)
+![Works offline](https://img.shields.io/badge/works-offline-2b6cb0)
+![Licence GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-b07a45)
 
-Read [MANIFESTO.md](MANIFESTO.md) for what OSTIE stands for, and [NEXT.md](NEXT.md) for where the project is.
+<img src="docs/img/screen-map.png" alt="The OSTIE map: MGRS grid, contour lines, hillshade and a few points" width="820">
 
-## The idea
+</div>
 
-1. **I explore my area and take notes** (V0.1, solo): a session = an area, its offline map, my points, notes and tracks.
-2. **I share with my crew** (V0.2): the session becomes a group, the others join it with a QR code.
-3. **We work together** (V0.3+): live shared map, chat, PTT, over the first available channel (local Wi-Fi or OpenMANET mesh, mobile network, Meshtastic, walkie-talkie).
+## What it is
 
-Solo is designed as already shared: everything is an event journal, every object has an id, an author and a visibility (private or shared). Sharing means sending the events the other side does not have.
+You download a region once. After that the phone is a topographic map that works in airplane mode: where you are, where to go, what you marked, how far and how steep. Nothing leaves the device.
 
-Full specification: [docs/specification.md](docs/specification.md). Decisions: [docs/DECISIONS.md](docs/DECISIONS.md). Rules: [CONTRIBUTING.md](CONTRIBUTING.md).
+Later, the same map becomes a shared one: a handful of people see each other, exchange points and talk, over whatever channel is there (local Wi-Fi, a mesh, the mobile network, a LoRa radio), encrypted end to end. Solo is built as already shared, so that step is an addition and not a rewrite.
 
-## Code layout
+Read the [manifesto](MANIFESTO.md) for what OSTIE stands for.
+
+## What works today
+
+Solo mode, on a real phone (tested on a 2016 Galaxy S7). The up-to-date state is always [`docs/STATUS.md`](docs/STATUS.md).
+
+| | |
+| --- | --- |
+| **Offline map** | A light world map inside the app; detailed regions downloaded from the [OSTIE maps](https://github.com/head0/OSTIE-Maps) catalogue; your own map file; an area cut from any tile server you add |
+| **Relief** | Contour lines (every 5 m in the close view), hillshade, altitude under the crosshair |
+| **MGRS grid** | Drawn on the map and adapted to the zoom; the position is also given in a short form that is easy to say out loud ("92 99-6") |
+| **Points** | One button drops a point; everyday symbols, NATO symbols, or your own |
+| **Search** | Places, addresses and coordinates in any format, offline |
+| **Go there** | An arrow, the magnetic bearing and the distance |
+| **Measure** | Distance, bearing, range rings, elevation profile, climb, line of sight |
+| **Track** | Your path, recorded and kept |
+| **No touch needed** | Everything is in one menu, driven with a few buttons or a gamepad |
+
+<div align="center">
+<img src="docs/img/screen-menu.png" alt="The OSTIE menu, driven with buttons" width="640">
+</div>
+
+Not there yet: the group. Sharing, positions of the others, messages, radio channels and voice come after solo mode is solid ([plan](docs/PLAN-phase2.md)).
+
+## Try it
+
+1. **The app:** *Actions* tab → latest [*Build and test*](https://github.com/head0/OSTIE/actions/workflows/build.yml) run → `ostie-debug-apk`. Unzip, copy the APK to the phone, open it.
+2. **A map:** at first launch the app offers the regions of the catalogue. Pick one, on Wi-Fi. It never expires.
+3. **The guide:** [OSTIE for beginners](docs/guide.md) · [OSTIE pour les nuls](docs/guide.fr.md).
+
+## The rules it is built on
+
+- **No server, no account.** Identity is a key pair made on the phone. Nothing to host, nothing to take down.
+- **Offline first.** Everything solo works with no network at all.
+- **Yours first.** A point is private until you decide to share it.
+- **Buttons over fingers.** Usable with gloves on, without looking.
+- **Light on old phones.** If it runs well on a 2016 phone, it runs well everywhere.
+- **Standards, not inventions.** MGRS, NATO symbols, PMTiles, open map data.
+
+## Controls
+
+Everything is a line of the menu; the other buttons are shortcuts.
+
+| Button | Action |
+| --- | --- |
+| START | Menu |
+| Arrows, A, B | Move in a panel, confirm, close |
+| Volume + | Drop a point at the crosshair |
+| A | My position |
+| B | Go there / stop |
+| X | Search |
+| Y | Maps |
+| SELECT | Position formats |
+
+## Where things are
+
+| | |
+| --- | --- |
+| [`docs/STATUS.md`](docs/STATUS.md) | What is done, how it was checked, what is next |
+| [`docs/PLAN-phase2.md`](docs/PLAN-phase2.md) | The current plan, block by block |
+| [`docs/DECISIONS.md`](docs/DECISIONS.md) | Every structural decision and its reason |
+| [`docs/specification.md`](docs/specification.md) | The requirements (F-xx) |
+| [`docs/formats/`](docs/formats) · [`docs/protocol/`](docs/protocol) | File formats and the encrypted protocol, so that anyone can interoperate |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | The project rules |
 
 | Folder | Content |
 | --- | --- |
-| `core/` | Common Kotlin (Kotlin Multiplatform), no Android or Java: event journal, sessions, `.ostie` files, MGRS grid and short reference, module registry, crypto interfaces. Tested. |
-| `transport/` | Common interface of the channels and the router (first available channel, radio silence, SOS on every channel). Tested. |
-| `app/` | The Android app (Jetpack Compose): offline MapLibre map, physical buttons and gamepad. |
-| `tools/map/` | Building the offline map file (PMTiles). |
-| `docs/` | Specification, decisions, file formats. |
+| `core/` | Common Kotlin (Kotlin Multiplatform), no Android API: event journal, sessions, MGRS, map files, relief, search, session log. Runs unchanged on iOS |
+| `transport/` | The interface of the channels and their router |
+| `app/` | The Android app (Jetpack Compose, MapLibre) |
+| `tools/` | Reference values and test vectors (MGRS, protocol), map recipes |
 
 ## Build and test
 
-Nothing to install: GitHub Actions builds and tests every change.
-
-- **Test APK:** *Actions* tab → latest *Build and test* run → `ostie-debug-apk`.
-- **Map file:** *Actions* tab → *Build map* → *Run workflow* → `luxembourg-map`. See [tools/map](tools/map/README.md).
-
-With a local Android SDK:
+Nothing to install: GitHub Actions builds and tests every change. With a local Android SDK:
 
 ```bash
 ./gradlew ktlintCheck                      # formatting
@@ -43,17 +104,8 @@ With a local Android SDK:
 ./gradlew :app:assembleDebug               # test APK
 ```
 
-## Controls (V0.1)
+## Licence and credits
 
-| Button | Action |
-| --- | --- |
-| Volume + | Drop a point at the centre of the map (private by default) |
-| Volume − | Change display mode |
-| A (gamepad) | Back to my position |
-| Y (gamepad) | Choose a map (also the *Maps* button on screen) |
+Code: GPL-3.0, like Meshtastic and OpenMANET. See [LICENSE](LICENSE).
 
-Bindings come from the module registry and will be adjustable.
-
-## Licence
-
-GPL-3.0, like Meshtastic and OpenMANET. See [LICENSE](LICENSE).
+Maps: © [OpenStreetMap](https://www.openstreetmap.org/copyright) contributors (ODbL), tiles made with [Protomaps](https://protomaps.com). Elevation of Luxembourg: LiDAR terrain model, Administration du cadastre et de la topographie (CC0). Details in [OSTIE maps](https://github.com/head0/OSTIE-Maps).

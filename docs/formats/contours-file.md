@@ -1,4 +1,4 @@
-# Contours file (`<region>.contours.pmtiles`), version 1
+# Contours file (`<region>.contours.pmtiles`), versions 1 and 2
 
 The contour lines of one region (D-19, D-31): lines of equal altitude, drawn over the map and its hillshade. Published next to each region map by the [OSTIE maps](https://github.com/head0/ostie-maps) repository (`contours.py`) for the regions built from a named elevation source, listed in the map catalogue (`contours` key), downloaded with the map. A region without this file simply shows no contour lines.
 
@@ -10,14 +10,20 @@ A [PMTiles version 3](https://github.com/protomaps/PMTiles/blob/main/spec/v3/spe
 | --- | --- |
 | Tiles | [Mapbox Vector Tiles](https://github.com/mapbox/vector-tile-spec), gzip (tile type 1, tile compression 2), Web Mercator. |
 | Layer | One, named `contours`. Lines only. |
-| `ele` | Altitude of the line in metres above sea level: a whole number, always a multiple of 10. |
+| `ele` | Altitude of the line in metres above sea level: a whole number. Version 1: always a multiple of 10. Version 2: a multiple of 5; the lines that are not multiples of 10 are only in the tiles of zoom 14. |
 | `index` | `true` for an index line, one line in five: exactly when `ele` is a multiple of 50. Otherwise `false`. |
 | Zooms | 11 to 14. Beyond 14 the map over-zooms the tiles of zoom 14. |
 | Zooms 11 and 12 | Only the index lines (every 50 m). |
-| Zooms 13 and 14 | Every line (every 10 m). |
-| Metadata | `format` = `ostie-contours`, `version` = `1`, `interval` = `10`, `attribution` (credit of the elevation source), `name`, `vector_layers`. |
+| Zoom 13 | Every line of 10 m. |
+| Zoom 14 | Version 1: every line of 10 m. Version 2: a line every 5 m. |
+| Metadata | `format` = `ostie-contours`, `version` = `1` and `interval` = `10`, or `version` = `2` and `interval` = `5`, `attribution` (credit of the elevation source), `name`, `vector_layers`. |
 
 Any tool that reads PMTiles and vector tiles reads this file; MapLibre uses it directly as a `vector` source.
+
+## Versions
+
+- **Version 1:** a line every 10 m at zooms 13 and 14. Regions built from Copernicus, whose 30 m grid does not hold finer lines.
+- **Version 2 (D-49):** the same, plus a line every 5 m in the tiles of zoom 14, for the regions built from the Luxembourg LiDAR or IGN RGE ALTI. Zooms 11 to 13 are the same as in version 1. The 5 m lines are ordinary lines (`index` false), so a reader written for version 1 draws a version 2 file without change. First published on 08/12/2026: Luxembourg, 25.5 MB (17.2 MB in version 1).
 
 ## Why these zooms
 
@@ -28,7 +34,7 @@ At zoom 12 a pixel of the screen is about 20 m of ground: on a slope of one in t
 From the region's elevation grid (5 m per pixel from the Luxembourg LiDAR or IGN RGE ALTI, 15 m from Copernicus), with GDAL and tippecanoe:
 
 1. The grid is blurred a little (Gaussian, 15 m wide) so that a line does not follow every pixel.
-2. `gdal_contour` draws a line every 10 m.
+2. `gdal_contour` draws a line every 10 m, and a line every 5 m for the zoom-14 tiles of a version 2 file.
 3. Closed lines shorter than 60 m are dropped (a bump or a hole a few metres wide), and points less than 1.5 m off the line are removed.
 4. tippecanoe cuts the lines into tiles. Nothing is dropped to fit a size limit.
 
