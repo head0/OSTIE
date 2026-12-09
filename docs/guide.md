@@ -10,7 +10,7 @@ OSTIE is a map that works without a network. You download a region once; after t
 2. At first launch it offers regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
 3. That is all. The map stays on the phone and never expires.
 
-No network, or a map made elsewhere? On the **Y · Maps** screen, the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now.
+No network, or a map made elsewhere? Turn **Expert mode** on (see below), then on the **Y · Maps** screen the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now.
 
 ### Several maps
 
@@ -32,6 +32,8 @@ Where two maps cover the same place, **one only is drawn**: the upper one hides 
 ### A map from another server
 
 OSTIE can also cut a map out of a map server you know, as long as it publishes its address in the usual form (with `{z}`, `{x}` and `{y}` in it).
+
+This is for experts: the lines below are hidden until you turn expert mode on. **START · Menu** → **Expert mode: off** (A) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart. Turning it off hides these lines and loses nothing: your sources are back when you turn it on, and maps already cut or opened from a file stay on the phone. Opening a map file from another app (**Open with OSTIE**) works in both modes.
 
 1. **Y · Maps** → **Add a map source…**: give it a name and paste its address. This is done once.
 2. Put on screen the area you want, at the zoom you want to start from.

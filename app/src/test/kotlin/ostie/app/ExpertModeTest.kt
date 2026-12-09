@@ -1,0 +1,98 @@
+package ostie.app
+
+import ostie.core.map.CatalogueEntry
+import ostie.core.map.InstalledMap
+import ostie.core.map.TileSource
+import ostie.core.module.BuiltinModules
+import java.io.File
+import java.nio.file.Files
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
+
+class ExpertModeTest {
+    private val region =
+        CatalogueEntry("lux", "Luxembourg", "lux.pmtiles", "https://x/lux", 1, "00", listOf(5.0, 49.0, 7.0, 50.0), 14)
+    private val source = TileSource("Aerial", "https://x/{z}/{x}/{y}.png")
+    private val onPhone = OnPhone(InstalledMap("cut", "A cut area"), emptySet(), 1_000_000)
+
+    private fun browsing(expert: Boolean) =
+        ChooserState.Browsing(
+            regions = listOf(region),
+            installed = listOf(onPhone),
+            sources = listOf(source),
+            selected = 0,
+            expert = expert,
+        )
+
+    @Test
+    fun D51_expertModeIsOffByDefault() {
+        val dir = Files.createTempDirectory("expert").toFile()
+        try {
+            assertFalse(ExpertSetting(dir).on)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun D51_theChoiceIsKeptAfterARestart() {
+        val dir = Files.createTempDirectory("expert").toFile()
+        try {
+            ExpertSetting(dir).on = true
+            assertTrue(ExpertSetting(dir).on)
+            ExpertSetting(dir).on = false
+            assertFalse(ExpertSetting(dir).on)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun D51_off_theMapsScreenHasOnlyInstalledMapsAndRegions() {
+        val rows = browsing(expert = false).rows
+        assertEquals(listOf(MapRow.Installed::class, MapRow.Region::class), rows.map { it::class })
+    }
+
+    @Test
+    fun D51_on_sourcesCuttingAndFilesAreThere() {
+        val rows = browsing(expert = true).rows
+        assertTrue(rows.any { it is MapRow.Source })
+        assertTrue(rows.contains(MapRow.Import))
+        assertTrue(rows.contains(MapRow.AddSource))
+    }
+
+    @Test
+    fun D51_switchingOffLosesNothing() {
+        val off = browsing(expert = false)
+        assertEquals(listOf(source), off.sources)
+        assertEquals(listOf(MapRow.Source(source)), off.copy(expert = true).rows.filterIsInstance<MapRow.Source>())
+    }
+
+    @Test
+    fun D51_offWithNoMapAndNoCatalogueTheListIsEmptyAndHasNoCurrentLine() {
+        val empty =
+            ChooserState.Browsing(
+                regions = null,
+                installed = emptyList(),
+                sources = listOf(source),
+                selected = 0,
+            )
+        assertEquals(emptyList(), empty.rows)
+        assertEquals(null, empty.current)
+    }
+
+    @Test
+    fun D51_theMenuHasTheExpertLineAndItSaysTheState() {
+        assertTrue(BuiltinModules.EXPERT_MODE in MENU_ACTIONS)
+        for (dir in listOf("values", "values-fr")) {
+            val xml = File("src/main/res/$dir/strings.xml").readText()
+            val on = Regex("""<string name="expert_mode_on">([^<]+)""").find(xml)?.groupValues?.get(1)
+            val off = Regex("""<string name="expert_mode_off">([^<]+)""").find(xml)?.groupValues?.get(1)
+            assertTrue(on != null && off != null, dir)
+            assertNotEquals(on, off, dir)
+        }
+    }
+}

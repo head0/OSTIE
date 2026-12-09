@@ -271,6 +271,7 @@ class MainActivity : ComponentActivity() {
                 loadStyle(moveToMap = true)
             },
             onChanged = { loadStyle(moveToMap = false) },
+            expert = { expertSetting.on },
         )
     }
 
@@ -567,6 +568,8 @@ class MainActivity : ComponentActivity() {
                 BuiltinModules.SEARCH -> R.string.search_button
                 BuiltinModules.CHOOSE_MAP -> R.string.maps_button
                 BuiltinModules.GRID -> if (gridSetting.shown) R.string.hide_grid else R.string.show_grid
+                BuiltinModules.EXPERT_MODE ->
+                    if (expertSetting.on) R.string.expert_mode_on else R.string.expert_mode_off
                 BuiltinModules.DROP_POINT -> R.string.drop_point
                 BuiltinModules.POINT_SYMBOL -> R.string.point_symbol
                 BuiltinModules.MEASURE -> if (measureFrom == null) R.string.measure else R.string.stop_measure
@@ -579,6 +582,7 @@ class MainActivity : ComponentActivity() {
     // --- Grid (F-15, D-48) ---
 
     private val gridSetting by lazy { GridSetting(filesDir) }
+    private val expertSetting by lazy { ExpertSetting(filesDir) }
 
     private fun updateGrid() {
         map?.drawGrid(mapView.width, mapView.height, gridSetting.shown)
@@ -749,6 +753,7 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.POINT_SYMBOL -> openSymbols()
             BuiltinModules.MENU -> openMenu()
             BuiltinModules.GRID -> toggleGrid()
+            BuiltinModules.EXPERT_MODE -> expertSetting.on = !expertSetting.on
             else -> toast(getString(R.string.coming_action, actionId))
         }
     }

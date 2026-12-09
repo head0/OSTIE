@@ -99,6 +99,8 @@
     <string name="stop_navigation">Arrêter la navigation</string>
     <string name="show_grid">Afficher la grille</string>
     <string name="hide_grid">Masquer la grille</string>
+    <string name="expert_mode_on">Mode expert : activé</string>
+    <string name="expert_mode_off">Mode expert : désactivé</string>
     <string name="drop_point">Poser un point</string>
     <string name="maps_installed">Sur le téléphone, la carte du dessus en premier</string>
     <string name="maps_available">Régions toutes faites</string>
