@@ -3,6 +3,7 @@ package ostie.app
 import org.json.JSONArray
 import org.json.JSONObject
 import ostie.core.grid.LatLon
+import ostie.core.map.MapLook
 import java.io.File
 
 /** One installed map as the style draws it (D-53). The rectangle and `minZoom` come from the map's header. */
@@ -14,6 +15,8 @@ class StyleMap(
     val southWest: LatLon? = null,
     val northEast: LatLon? = null,
     val minZoom: Int = 0,
+    /** How it is drawn over the map below (D-55): the see-through of an image map, lines only for a drawn one. */
+    val look: MapLook = MapLook(),
 )
 
 /**
@@ -26,6 +29,10 @@ class StyleMap(
  * that nothing of the maps below shows through it, empty corners included. The relief file of a
  * map, when there is one, shades the ground under the water, the roads and the names (D-19); its
  * contours go with it (D-31).
+ *
+ * D-55: an image map can be see-through (`look.opacity`), and then has no ground rectangle under
+ * it; a drawn map can be lines only (`look.linesOnly`): no ground colours, no hillshade and no
+ * rectangle, so the map below shows through between its lines.
  */
 object MapStyle {
     fun compose(
@@ -61,7 +68,9 @@ object MapStyle {
             val name = "region$suffix"
             val sw = map.southWest
             val ne = map.northEast
-            if (index > 0 && sw != null && ne != null) {
+            val seeThrough = !map.vector && map.look.opacity < 1.0
+            val linesOnly = map.vector && map.look.linesOnly
+            if (index > 0 && sw != null && ne != null && !seeThrough && !linesOnly) {
                 sources.put("$name-area", cover(sw, ne))
                 layers.put(
                     JSONObject()
@@ -75,12 +84,15 @@ object MapStyle {
             // A map made of images (an area cut out of a source, F-25) is drawn as it is: one layer.
             if (!map.vector) {
                 sources.put(name, JSONObject().put("type", "raster").put("url", url(map.file)).put("tileSize", 256))
-                layers.put(JSONObject().put("id", "$name-images").put("type", "raster").put("source", name))
+                val images = JSONObject().put("id", "$name-images").put("type", "raster").put("source", name)
+                if (seeThrough) images.put("paint", JSONObject().put("raster-opacity", map.look.opacity))
+                layers.put(images)
                 continue
             }
-            addLayers(name, suffix, map.file, templateLayers, templateSource, sources, layers) { layer ->
+            addLayers(name, suffix, map.file, templateLayers, templateSource, sources, layers, linesOnly) { layer ->
                 if (layer.getString("id") != SHADE_BELOW) return@addLayers
-                if (map.relief != null) {
+                // A photo has its own shadows: lines only drops the hillshade too.
+                if (map.relief != null && !linesOnly) {
                     sources.put(
                         "relief$suffix",
                         JSONObject()
@@ -112,6 +124,9 @@ object MapStyle {
                     val lines = JSONObject(contoursLayers).getJSONArray("layers")
                     for (j in 0 until lines.length()) {
                         val line = lines.getJSONObject(j)
+                        if (linesOnly && line.getString("type") == "line") {
+                            layers.put(contoursHalo(line, "contours$suffix", suffix))
+                        }
                         layers.put(
                             JSONObject(line.toString())
                                 .put("id", line.getString("id") + suffix)
@@ -133,6 +148,7 @@ object MapStyle {
         templateSource: JSONObject,
         sources: JSONObject,
         layers: JSONArray,
+        linesOnly: Boolean = false,
         before: (JSONObject) -> Unit = {},
     ) {
         sources.put(name, JSONObject(templateSource.toString()).put("url", "pmtiles://file://${file.absolutePath}"))
@@ -140,8 +156,29 @@ object MapStyle {
             val layer = templateLayers.getJSONObject(i)
             if (!layer.has("source")) continue
             before(layer)
-            layers.put(JSONObject(layer.toString()).put("id", "$name-${layer.getString("id")}").put("source", name))
+            val id = layer.getString("id")
+            if (linesOnly && id in GROUND_LAYERS) continue
+            val copy = JSONObject(layer.toString()).put("id", "$name-$id").put("source", name)
+            // A lake keeps its edge, as a line, when its colour is gone.
+            if (linesOnly && id == WATER_AREA) {
+                copy.put("type", "line").put("paint", JSONObject().put("line-color", WATER_EDGE).put("line-width", 1.2))
+            }
+            layers.put(copy)
         }
+    }
+
+    /** A wide pale line under a contour, so that it reads over a dark forest as well as over bare ground (D-55). */
+    private fun contoursHalo(
+        line: JSONObject,
+        source: String,
+        suffix: String,
+    ): JSONObject {
+        val halo = JSONObject(line.toString()).put("id", line.getString("id") + "-halo" + suffix).put("source", source)
+        val width = JSONArray("[\"interpolate\",[\"linear\"],[\"zoom\"],11,2,13,3,16,4.2]")
+        return halo.put(
+            "paint",
+            JSONObject().put("line-color", "#FFFFFF").put("line-opacity", 0.55).put("line-width", width),
+        )
     }
 
     private fun cover(
@@ -167,4 +204,9 @@ object MapStyle {
 
     // The template layer the hillshade and the contours go under: ground colours below it, water and all lines above.
     private const val SHADE_BELOW = "water"
+
+    // What lines only drops (D-55): the ground colours. Water keeps its edge; buildings, roads, paths and names stay.
+    private val GROUND_LAYERS = setOf("earth", "forest", "landuse")
+    private const val WATER_AREA = "water"
+    private const val WATER_EDGE = "#2F7FBF"
 }

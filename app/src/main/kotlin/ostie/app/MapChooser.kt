@@ -32,6 +32,7 @@ import ostie.core.map.CatalogueEntry
 import ostie.core.map.CatalogueFile
 import ostie.core.map.InstalledMap
 import ostie.core.map.MapPart
+import ostie.core.map.SeeThrough
 import ostie.core.map.TileArea
 import ostie.core.map.TileSource
 import ostie.core.map.missing
@@ -54,6 +55,8 @@ sealed interface MapRow {
         val entry: CatalogueEntry?,
         val update: Boolean,
         val fetch: Map<String, CatalogueFile>,
+        /** The look setting of the map (D-55); `null` when expert mode is off: the setting is then not shown. */
+        val look: LookSetting? = null,
     ) : MapRow {
         /** What Y downloads, in bytes: the region again, or the missing files. */
         val fixBytes: Long get() = if (update) entry?.downloadBytes ?: 0L else fetch.values.sumOf { it.bytes }
@@ -75,12 +78,30 @@ sealed interface MapRow {
     data object AddSource : MapRow
 }
 
-/** An installed map with what is on the phone for it: the parts present and their weight. */
+/** An installed map with what is on the phone for it: the parts present and their weight. `vector` is false for a map of images. */
 data class OnPhone(
     val map: InstalledMap,
     val present: Set<String>,
     val bytes: Long,
+    val vector: Boolean = true,
 )
+
+/**
+ * The look of one map as the Maps screen shows it (D-55): see-through steps for a map of images, lines
+ * only for a drawn one. `own` is the user's own value for the fourth step.
+ */
+data class LookSetting(
+    val vector: Boolean,
+    val seeThrough: SeeThrough,
+    val linesOnly: Boolean,
+    val own: Int,
+) {
+    /** Different from the plain look: worth a mention under the map's name. */
+    val changed: Boolean get() = if (vector) linesOnly else seeThrough != SeeThrough.OPAQUE
+
+    /** The fourth step is on: left and right set its value. */
+    val adjustable: Boolean get() = !vector && seeThrough == SeeThrough.OWN
+}
 
 /** The label of a part of a region ([MapPart]) in the message that says what is missing. */
 fun partLabel(part: String) =
@@ -108,6 +129,8 @@ sealed interface ChooserState {
         val message: String? = null,
         /** Expert mode (D-51): without it the list is the maps on the phone and the regions, nothing else. */
         val expert: Boolean = false,
+        /** The user's own see-through value, in percent (D-55). */
+        val own: Int = SeeThrough.OWN_DEFAULT,
     ) : ChooserState {
         /** The selected line; `null` when the list is empty (no map yet, catalogue not answered, expert off). */
         val current: MapRow? get() = rows.getOrNull(selected)
@@ -124,6 +147,7 @@ sealed interface ChooserState {
                         entry = entry,
                         update = p.map.updateAvailable(entry),
                         fetch = p.map.toFetch(p.present, entry),
+                        look = if (expert) LookSetting(p.vector, p.map.seeThrough, p.map.linesOnly, own) else null,
                     )
                 } +
                     regions.orEmpty().map(MapRow::Region) +
@@ -252,6 +276,7 @@ private fun ColumnScope.Browsing(
                                         row.missing.map { stringResource(partLabel(it)) }.joinToString(", "),
                                     ).takeIf { row.missing.isNotEmpty() },
                                     stringResource(R.string.map_update_available).takeIf { row.update },
+                                    row.look?.takeIf { it.changed }?.let { lookText(it) },
                                 ).joinToString(" · ")
                             row.map.name to sizeText(row.bytes)
                         }
@@ -312,6 +337,8 @@ private fun ColumnScope.Browsing(
                     )
                 }
                 PanelButton("X · " + stringResource(R.string.delete), primary = false, maps::removeSelected)
+                // D-55, expert mode only: SELECT (or a touch) goes to the next look; left and right set the own value.
+                row.look?.let { PanelButton("SELECT · " + lookText(it), primary = false, maps::cycleLook) }
             }
             else -> Unit
         }
@@ -418,6 +445,20 @@ private fun Downloading(
     Row(Modifier.fillMaxWidth().padding(top = 4.dp)) {
         PanelButton("B · " + stringResource(R.string.cancel), primary = false, maps::close)
     }
+}
+
+/** The look of a map in words: "Look: 60 %" for an image map, "Look: lines only" for a drawn one. */
+@Composable
+private fun lookText(look: LookSetting): String {
+    val what =
+        when {
+            look.vector -> stringResource(if (look.linesOnly) R.string.look_lines_only else R.string.look_complete)
+            look.seeThrough == SeeThrough.OPAQUE -> stringResource(R.string.look_opaque)
+            else ->
+                stringResource(R.string.look_percent, (look.seeThrough.opacity(look.own) * 100).toInt()) +
+                    if (look.adjustable) " ◀▶" else ""
+        }
+    return stringResource(R.string.look, what)
 }
 
 /** A weight in megabytes, or in gigabytes from 1 GB: the free space is large, a map is not. */

@@ -2,6 +2,7 @@ package ostie.app
 
 import ostie.core.map.CatalogueEntry
 import ostie.core.map.InstalledMap
+import ostie.core.map.SeeThrough
 import ostie.core.map.TileSource
 import ostie.core.module.BuiltinModules
 import java.io.File
@@ -10,6 +11,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class ExpertModeTest {
@@ -93,6 +95,52 @@ class ExpertModeTest {
             val off = Regex("""<string name="expert_mode_off">([^<]+)""").find(xml)?.groupValues?.get(1)
             assertTrue(on != null && off != null, dir)
             assertNotEquals(on, off, dir)
+        }
+    }
+
+    @Test
+    fun D55_off_theLookSettingIsNotOnTheInstalledRows() {
+        val row = browsing(expert = false).rows.first() as MapRow.Installed
+        assertNull(row.look)
+    }
+
+    @Test
+    fun D55_on_anImageMapShowsItsStepAndOnlyTheOwnStepIsAdjustable() {
+        val image = OnPhone(InstalledMap("img", "Photo", seeThrough = SeeThrough.SIXTY), emptySet(), 1, vector = false)
+        val state = browsing(expert = true).copy(installed = listOf(image), own = 40)
+        val look = (state.rows.first() as MapRow.Installed).look!!
+        assertEquals(SeeThrough.SIXTY, look.seeThrough)
+        assertTrue(look.changed)
+        assertFalse(look.adjustable)
+        val own =
+            (
+                state
+                    .copy(
+                        installed = listOf(image.copy(map = image.map.copy(seeThrough = SeeThrough.OWN))),
+                    ).rows
+                    .first() as MapRow.Installed
+            ).look!!
+        assertTrue(own.adjustable)
+        assertEquals(40, own.own)
+    }
+
+    @Test
+    fun D55_on_aDrawnMapIsNeverAdjustableAndIsChangedOnlyAsLinesOnly() {
+        val drawn = OnPhone(InstalledMap("d", "Drawn", linesOnly = true), emptySet(), 1)
+        val look = (browsing(expert = true).copy(installed = listOf(drawn)).rows.first() as MapRow.Installed).look!!
+        assertTrue(look.changed && !look.adjustable)
+        assertFalse(LookSetting(vector = true, SeeThrough.THIRTY, linesOnly = false, own = 50).changed)
+    }
+
+    @Test
+    fun D55_theOwnValueIsKeptAfterARestartAndStartsAtFiftyPercent() {
+        val dir = Files.createTempDirectory("own").toFile()
+        try {
+            assertEquals(50, SeeThroughOwnSetting(dir).percent)
+            SeeThroughOwnSetting(dir).percent = 30
+            assertEquals(30, SeeThroughOwnSetting(dir).percent)
+        } finally {
+            dir.deleteRecursively()
         }
     }
 }

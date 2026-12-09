@@ -20,6 +20,67 @@ data class InstalledMap(
     val name: String,
     val regionId: String? = null,
     val catalogued: Map<String, String>? = null,
+    /** An image map's see-through step (D-55). Only used for a map of images, and only in expert mode. */
+    val seeThrough: SeeThrough = SeeThrough.OPAQUE,
+    /** A drawn map shown as lines only (D-55). Only used for a drawn map, and only in expert mode. */
+    val linesOnly: Boolean = false,
+) {
+    /** The next step of this map's look: see-through steps for a map of images, complete or lines only for a drawn one. */
+    fun cycled(vector: Boolean): InstalledMap =
+        if (vector) copy(linesOnly = !linesOnly) else copy(seeThrough = seeThrough.next())
+
+    /** How this map is drawn: complete and opaque unless expert mode is on and its kind has a setting (D-55). */
+    fun look(
+        expert: Boolean,
+        vector: Boolean,
+        own: Int,
+    ): MapLook =
+        when {
+            !expert -> MapLook()
+            vector -> MapLook(linesOnly = linesOnly)
+            else -> MapLook(opacity = seeThrough.opacity(own))
+        }
+}
+
+/**
+ * The see-through steps of an image map (D-55): opaque, 60 %, 30 % and a fourth the user sets, as
+ * a fallback when none of the three suits. The percentages are how much of the map is seen.
+ */
+@Serializable
+enum class SeeThrough {
+    OPAQUE,
+    SIXTY,
+    THIRTY,
+    OWN,
+    ;
+
+    fun next(): SeeThrough = entries[(ordinal + 1) % entries.size]
+
+    /** `own` is the user's own value, in percent. */
+    fun opacity(own: Int): Double =
+        when (this) {
+            OPAQUE -> 1.0
+            SIXTY -> 0.6
+            THIRTY -> 0.3
+            OWN -> own / 100.0
+        }
+
+    companion object {
+        const val OWN_DEFAULT = 50
+        private const val OWN_STEP = 10
+
+        /** The own value after one press left (`-1`) or right (`+1`): by 10 %, between 10 % and 90 %. */
+        fun ownAfter(
+            own: Int,
+            direction: Int,
+        ): Int = (own + direction * OWN_STEP).coerceIn(OWN_STEP, 100 - OWN_STEP)
+    }
+}
+
+/** How the style draws one map: `opacity` of an image map, or a drawn map as `linesOnly` (D-55). */
+data class MapLook(
+    val opacity: Double = 1.0,
+    val linesOnly: Boolean = false,
 )
 
 /**
@@ -32,7 +93,7 @@ data class InstalledMap(
 data class MapIndex(
     val maps: List<InstalledMap> = emptyList(),
     val retired: List<String> = emptyList(),
-    val version: Int = 2,
+    val version: Int = VERSION,
 ) {
     /** The new map goes on top; the earlier copy of the same region, if any, is replaced. */
     fun install(map: InstalledMap): MapIndex {
@@ -56,6 +117,12 @@ data class MapIndex(
             )
         }
 
+    /** The next step of one map's look (D-55); `vector` says whether the map is a drawn one. */
+    fun cycleLook(
+        stem: String,
+        vector: Boolean,
+    ): MapIndex = copy(maps = maps.map { if (it.stem == stem) it.cycled(vector) else it })
+
     /** The retired files are gone. */
     fun deleted(): MapIndex = copy(retired = emptyList())
 
@@ -78,9 +145,12 @@ data class MapIndex(
         return copy(maps = kept + old, retired = retired.filter { it in onDisk })
     }
 
-    fun encode(): String = JSON.encodeToString(serializer(), this)
+    /** Always written as the current version: an older file is read as it is and comes back as this one. */
+    fun encode(): String = JSON.encodeToString(serializer(), copy(version = VERSION))
 
     companion object {
+        const val VERSION = 3
+
         private val JSON =
             Json {
                 ignoreUnknownKeys = true

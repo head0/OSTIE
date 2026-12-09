@@ -147,7 +147,7 @@ class MapUpkeepTest {
         val map = installed(entry())
         val back = MapIndex.decode(MapIndex().install(map).encode())
         assertEquals(map, back.maps.single())
-        assertEquals(2, back.version)
+        assertEquals(3, back.version)
     }
 
     /** Runs a suspend block that never really suspends: the tests need no coroutine library. */

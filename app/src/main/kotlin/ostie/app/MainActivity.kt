@@ -195,7 +195,7 @@ class MainActivity : ComponentActivity() {
                 val world = maps.world()
                 // The altitudes are read from the same files the hillshade is drawn from.
                 stack.load()
-                val installed = stack.styleMaps()
+                val installed = stack.styleMaps(expertSetting.on, seeThroughOwn.percent)
                 if (world == null && installed.isEmpty()) {
                     null
                 } else {
@@ -587,6 +587,7 @@ class MainActivity : ComponentActivity() {
     private val gridSetting by lazy { GridSetting(filesDir) }
     private val expertSetting by lazy { ExpertSetting(filesDir) }
     private val lockScreenSetting by lazy { LockScreenSetting(filesDir) }
+    private val seeThroughOwn by lazy { SeeThroughOwnSetting(filesDir) }
 
     /** Applies D-56 to the window now. No keep-screen-on flag: the screen still switches off. */
     private fun applyLockScreen() = setShowWhenLocked(overLockScreen(expertSetting.on, lockScreenSetting.on))
@@ -764,6 +765,8 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.EXPERT_MODE -> {
                 expertSetting.on = !expertSetting.on
                 applyLockScreen()
+                // The maps' looks (D-55) count only in expert mode.
+                lifecycleScope.launch { loadStyle(moveToMap = false) }
             }
             BuiltinModules.LOCK_SCREEN -> {
                 lockScreenSetting.on = !lockScreenSetting.on
