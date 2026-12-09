@@ -3,6 +3,7 @@ package ostie.core.map
 import ostie.core.grid.LatLon
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -17,6 +18,13 @@ class ReliefTest {
         assertEquals(5L, Relief.tileId(2, 0, 0))
         assertEquals(19_367L, Relief.tileId(7, 66, 46))
         assertEquals(19_837_980L, Relief.tileId(12, 2110, 1493))
+    }
+
+    @Test
+    fun A2_aDirectoryAnnouncingMoreLinesThanItHoldsIsRefusedBeforeAnyMemoryIsTaken() {
+        // A damaged file says 2^31 lines in a few bytes: refused at once, not an out-of-memory crash.
+        val bytes = listOf(0x80, 0x80, 0x80, 0x80, 0x08, 1, 2, 3).map { it.toByte() }.toByteArray()
+        assertFailsWith<IllegalArgumentException> { Relief.directory(bytes) }
     }
 
     @Test

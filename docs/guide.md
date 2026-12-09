@@ -193,4 +193,6 @@ Everything can be done without touching the screen, except typing text.
 | The search does not find my address | Not every house number is in the data, especially in France. Search for the street alone. |
 | No altitude and no shaded relief | The relief is a file downloaded with the region. Download your region again (**Maps**), or press **Y · Get what is missing** if the map's line says the relief is missing. |
 | No contour lines | They show from zoom 11, only for the regions that have them (Luxembourg for now), and come with a region downloaded since December 2026. Download your region again (**Maps**). |
+| "This map file is damaged or incomplete: it was not installed" | The file was checked before being installed and does not hold together: a copy that stopped halfway, or a damaged file. Nothing was installed. Copy the file again from where it came from. |
+| "Map … left out: OSTIE stopped while drawing it" | OSTIE closed while drawing that map, so at the next start it no longer draws it. Its file is kept. In **Maps** its line says *(left out)*: **Delete** removes it, **Put on top** tries it again (if OSTIE closes again, the next start leaves it out again). |
 | The arrow jumps around | Keep the phone away from metal and magnets (magnetic case, car) and hold it flat. |

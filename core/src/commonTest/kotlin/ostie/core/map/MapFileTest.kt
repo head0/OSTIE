@@ -3,6 +3,7 @@ package ostie.core.map
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -71,5 +72,24 @@ class MapFileTest {
     fun F01_noInfoForTruncatedOrForeignHeaders() {
         assertNull(MapFile.info(header(0, 15, 5.6, 49.4, 6.6, 50.3).copyOf(50)))
         assertNull(MapFile.info(ByteArray(MapFile.FULL_HEADER_BYTES)))
+    }
+
+    @Test
+    fun A2_swappedCornersAreFramedInOrder() {
+        // A map installed before block A2 can have them swapped; the map library crashes on those.
+        val info = MapFile.info(header(0, 15, 6.60, 50.25, 5.60, 49.38))!!
+        val (southWest, northEast) = assertNotNull(info.frame)
+        assertEquals(49.38, southWest.lat, 1e-6)
+        assertEquals(5.60, southWest.lon, 1e-6)
+        assertEquals(50.25, northEast.lat, 1e-6)
+        assertEquals(6.60, northEast.lon, 1e-6)
+    }
+
+    @Test
+    fun A2_cornersThatMakeNoRectangleAreNotFramed() {
+        // One point, or one line: the view centres on the map instead.
+        assertNull(MapFile.info(header(0, 15, 6.0, 50.0, 6.0, 50.0))!!.frame)
+        assertNull(MapFile.info(header(0, 15, 5.0, 50.0, 6.0, 50.0))!!.frame)
+        assertEquals(50.0, MapFile.info(header(0, 15, 6.0, 50.0, 6.0, 50.0))!!.centre.lat, 1e-6)
     }
 }

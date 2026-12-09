@@ -39,7 +39,15 @@ class MapStack(
     fun load() {
         // Swapped before the old files are closed: the main thread reads altitudes meanwhile.
         val old = loaded
-        loaded = maps.installed().map { Loaded(it, maps.info(it.file), it.relief?.let(ReliefFile::open)) }
+        // A map the safe start left out (D-63) is neither drawn, searched nor read for altitudes.
+        loaded =
+            maps.installed().filter { !it.map.leftOut }.map {
+                Loaded(
+                    it,
+                    maps.info(it.file),
+                    it.relief?.let(ReliefFile::open),
+                )
+            }
         old.forEach { it.relief?.close() }
     }
 

@@ -2,6 +2,8 @@ package ostie.app
 
 import android.Manifest
 import android.annotation.SuppressLint
+import android.app.ActivityManager
+import android.app.ApplicationExitInfo
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
@@ -27,6 +29,8 @@ import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.maplibre.android.MapLibre
@@ -205,6 +209,7 @@ class MainActivity : ComponentActivity() {
                     loadStyle(moveToMap = true)
                 }
                 MapFiles.InstallResult.NOT_A_MAP -> toast(getString(R.string.not_a_map))
+                MapFiles.InstallResult.DAMAGED -> toast(getString(R.string.map_damaged))
                 MapFiles.InstallResult.FAILED -> toast(getString(R.string.map_copy_failed))
             }
         }
@@ -217,8 +222,11 @@ class MainActivity : ComponentActivity() {
      */
     private suspend fun loadStyle(moveToMap: Boolean) {
         val m = map ?: return
+        drawnLater?.cancel()
         val style =
             withContext(Dispatchers.IO) {
+                // Written each time, so that its date is the start of this drawing.
+                drawing.writeText("")
                 val template = assets.open("map/style.json").bufferedReader().use { it.readText() }
                 val contoursLayers = assets.open("map/contours-layers.json").bufferedReader().use { it.readText() }
                 val world = maps.world()
@@ -243,8 +251,50 @@ class MainActivity : ComponentActivity() {
             it.addDot(ME_SOURCE, "#1E6FD9", myLocation)
             // The new style is on screen: the files of the maps it no longer reads can go.
             lifecycleScope.launch(Dispatchers.IO) { maps.removeRetired() }
+            drawnLater =
+                lifecycleScope.launch {
+                    delay(DRAWING_MS)
+                    // On this thread: a deletion that came later would remove the mark of the next drawing.
+                    drawing.delete()
+                }
         }
         if (moveToMap) moveTo(stack.topInfo)
+    }
+
+    // --- Safe start (D-63) ---
+
+    /**
+     * Present from the moment the maps are read until they are drawn: the map library may crash the
+     * whole app on a map file, beyond reach (audit, finding 2). Still there at the next start, after
+     * a crash, it means the drawing killed OSTIE.
+     */
+    private val drawing by lazy { File(filesDir, "drawing") }
+
+    /**
+     * Removes [drawing] a while after the style is up. The map library opens every map file at once,
+     * when the style loads. It never says "all drawn": a few glyph ranges the style asks for are not
+     * in the app, so the map is never complete, and never idle.
+     */
+    private var drawnLater: Job? = null
+
+    /**
+     * Once per process: if the previous one crashed while drawing, the map added last is left out
+     * (D-63). A start the user cut short (closed from the recent apps, stopped from the settings)
+     * is not a crash: nothing is left out. Returns the name of the map left out, or `null`.
+     */
+    private fun leaveOutAfterCrash(): String? {
+        if (safeStartDone) return null
+        safeStartDone = true
+        val unfinished = drawing.exists()
+        val exit =
+            (getSystemService(ACTIVITY_SERVICE) as ActivityManager)
+                .getHistoricalProcessExitReasons(packageName, 0, 1)
+                .firstOrNull()
+        val crashed =
+            exit != null &&
+                exit.reason in listOf(ApplicationExitInfo.REASON_CRASH, ApplicationExitInfo.REASON_CRASH_NATIVE) &&
+                exit.timestamp >= drawing.lastModified()
+        return maps.leaveOutAfterCrash(unfinished, crashed)
     }
 
     private fun moveTo(region: MapInfo?) {
@@ -254,14 +304,21 @@ class MainActivity : ComponentActivity() {
             updatePosition()
             return
         }
-        val bounds =
-            LatLngBounds.from(
-                region.northEast.lat,
-                region.northEast.lon,
-                region.southWest.lat,
-                region.southWest.lon,
-            )
-        m.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, FRAME_PADDING_PX))
+        val frame = region.frame
+        if (frame == null) {
+            // A map of one point or one line: no rectangle to frame (D-63).
+            val centre = LatLng(region.centre.lat, region.centre.lon)
+            m.cameraPosition =
+                CameraPosition
+                    .Builder()
+                    .target(centre)
+                    .zoom(region.maxZoom.toDouble())
+                    .build()
+        } else {
+            val (southWest, northEast) = frame
+            val bounds = LatLngBounds.from(northEast.lat, northEast.lon, southWest.lat, southWest.lon)
+            m.moveCamera(CameraUpdateFactory.newLatLngBounds(bounds, FRAME_PADDING_PX))
+        }
         updatePosition()
     }
 
@@ -904,7 +961,9 @@ class MainActivity : ComponentActivity() {
         // When the map stops, not at every frame of a drag.
         m.addOnCameraIdleListener(::updateGrid)
         lifecycleScope.launch {
+            val leftOut = withContext(Dispatchers.IO) { leaveOutAfterCrash() }
             loadStyle(moveToMap = true)
+            leftOut?.let { toast(getString(R.string.map_left_out, it), Toast.LENGTH_LONG) }
             // First launch, or no region map yet: offer one right away (D-23).
             if (stack.installed.isEmpty()) openChooser()
         }
@@ -954,7 +1013,10 @@ class MainActivity : ComponentActivity() {
         }
     }
 
-    private fun toast(text: String) = Toast.makeText(this, text, Toast.LENGTH_SHORT).show()
+    private fun toast(
+        text: String,
+        length: Int = Toast.LENGTH_SHORT,
+    ) = Toast.makeText(this, text, length).show()
 
     override fun onResume() {
         super.onResume()
@@ -1012,6 +1074,12 @@ class MainActivity : ComponentActivity() {
         const val TRACK_KEY = "track"
         const val MEASURE_KEY = "measure-from"
         const val TARGET_KEY = "nav-target"
+
+        // How long after the style is up a crash still counts as one of the drawing (D-63).
+        const val DRAWING_MS = 10_000L
+
+        // The safe start looks at the previous process once, not at each rotation of the screen.
+        private var safeStartDone = false
 
         // Going to a result from a wide view zooms in to about 1 km squares; a closer view is kept.
         const val GO_TO_MIN_ZOOM = 13.0

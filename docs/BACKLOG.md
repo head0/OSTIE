@@ -4,6 +4,10 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 
 | Idea | Why parked | Source |
 | --- | --- | --- |
+| Ship the glyph ranges the style asks for and the app lacks (seen on the emulator: ranges 1280-1535, 2304-2559, 3328-5119, 7168-7423 of NotoSans-Regular, *Could not read asset*). Until then MapLibre never reports the map as complete or idle, which is why the safe start waits a fixed 10 s | The missing glyphs are for scripts the regions do not use; the 10 s mark works | Block A2, 09/12/2026 |
+| *Next map on top* (Volume −) also cycles through a map the safe start left out, and says it is on top while it is not drawn | Rare (a map left out after a crash); the Maps screen shows *(left out)* | Block A2, 09/12/2026 |
+| A relief leaf table is unpacked without a limit on its unpacked size: a damaged file could take a lot of memory | Relief files come only from the catalogue, checksum checked; the packed size is now bounded | Block A2, 09/12/2026 |
+| After a crash during a save, a `.ostie.part` file stays in the sessions folder next to the session (seen on the emulator after the safe-start trials; the session itself was whole) | To look at with A3, which changes when the session is saved | Block A2, 09/12/2026 |
 | Tree pattern on the woods, as on the 1:25,000 map (the style paints the woods in plain light green) | The app has no sprite sheet (icon atlas) for the map style; it needs one made and shipped | D-52, C4, 09/12/2026 |
 | Long dashes for tracks and short ones for footpaths | The style reads only `kind` = `path`; telling them apart needs a new `kind_detail` value in `map-tiles.md` and in every mapping file, so a new version of the tile format | D-52, C4, 09/12/2026 |
 | A bold font for place names | Only `NotoSans-Regular` and `NotoSans-Italic` glyph files are shipped; a bold stack needs the glyph files of Noto Sans Bold generated and added | D-52, C4, 09/12/2026 |

@@ -78,7 +78,10 @@ object Relief {
         return id
     }
 
-    /** Reads a directory, already decompressed: four columns of variable-length integers. */
+    /**
+     * Reads a directory, already decompressed: four columns of variable-length integers. Throws
+     * on bytes that are not one (IllegalArgumentException, IndexOutOfBoundsException).
+     */
     fun directory(bytes: ByteArray): List<Entry> {
         var at = 0
 
@@ -93,6 +96,8 @@ object Relief {
             }
         }
         val count = varint().toInt()
+        // Each line takes at least four bytes: a damaged count must not reserve memory (audit, finding 11).
+        require(count in 0..bytes.size) { "a directory of $count lines in ${bytes.size} bytes" }
         val ids = LongArray(count)
         var last = 0L
         for (i in 0 until count) {

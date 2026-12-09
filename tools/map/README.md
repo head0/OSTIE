@@ -37,3 +37,7 @@ A local app build without `world.pmtiles` still works: it just has no world map.
 | Satellite | Map sources added by address (F-24) | Depends on the source | Later |
 
 The style (`app/src/main/assets/map/style.json`) is inspired by the IGN Plan Classique. Names are local (D-25), with Noto Sans fonts bundled in `app/src/main/assets/fonts` to stay 100 % offline.
+
+## Damaged map files (block A2)
+
+`damage.py` makes, from a small good map, the damaged files of the code audit (`docs/AUDIT-2026-12.md`, findings 1 and 2), to check on a phone or an emulator that *Open with OSTIE* refuses them: `python tools/map/damage.py <good.pmtiles> <folder>`. Standard library only.

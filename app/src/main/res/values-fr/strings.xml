@@ -12,6 +12,9 @@
     <string name="map_installed">Carte installée</string>
     <string name="not_a_map">Ce fichier n\'est pas une carte</string>
     <string name="map_copy_failed">La carte n\'a pas pu être copiée</string>
+    <string name="map_damaged">Ce fichier de carte est abîmé ou incomplet : il n\'est pas installé</string>
+    <string name="map_left_out">Carte « %1$s » écartée : OSTIE s\'est arrêté en la dessinant. Voir Cartes</string>
+    <string name="map_left_out_mark">%1$s (écartée)</string>
     <string name="maps_button">Cartes</string>
     <string name="choose_map_title">Cartes</string>
     <string name="choose_map_loading">Recherche des cartes…</string>

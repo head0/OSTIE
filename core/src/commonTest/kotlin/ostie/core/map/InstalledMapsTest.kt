@@ -162,4 +162,50 @@ class InstalledMapsTest {
         val relief = mapOf("lower" to 300.0)
         assertEquals(300.0, listOf(upper, lower).firstAnswer(LatLon(49.2, 5.2)) { relief[it.stem] })
     }
+
+    // The safe start (D-63, block A2). Maps are named by the time they were installed.
+    private val threeMaps =
+        MapIndex(listOf(map("region-300"), map("region-100"), map("region-200"), map("old-map")))
+
+    @Test
+    fun A2_afterACrashDuringAStartTheMapAddedLastIsLeftOut() {
+        // region-300 is the newest, whatever its place in the list.
+        val reordered = threeMaps.nextOnTop()
+        assertEquals("region-300", reordered.toLeaveOut(startUnfinished = true, crashed = true))
+    }
+
+    @Test
+    fun A2_aStartTheUserCutShortLeavesNothingOut() {
+        assertNull(threeMaps.toLeaveOut(startUnfinished = true, crashed = false))
+    }
+
+    @Test
+    fun A2_aCrashAfterTheMapWasDrawnLeavesNothingOut() {
+        assertNull(threeMaps.toLeaveOut(startUnfinished = false, crashed = true))
+    }
+
+    @Test
+    fun A2_aSecondCrashLeavesOutTheNextNewestMap_untilOnlyOldOnesRemain() {
+        var index = threeMaps
+        val leftOut = mutableListOf<String>()
+        while (true) {
+            val stem = index.toLeaveOut(startUnfinished = true, crashed = true) ?: break
+            leftOut += stem
+            index = index.leaveOut(stem)
+        }
+        // A map found in the folder without a time goes last.
+        assertEquals(listOf("region-300", "region-200", "region-100", "old-map"), leftOut)
+        assertNull(MapIndex().toLeaveOut(startUnfinished = true, crashed = true))
+    }
+
+    @Test
+    fun A2_aLeftOutMapStaysListedAndComesBackWhenPutOnTop() {
+        val index = threeMaps.leaveOut("region-300")
+        assertEquals(4, index.maps.size, "its file is kept and it stays in the list")
+        assertEquals(listOf("region-300"), index.maps.filter { it.leftOut }.map { it.stem })
+        assertEquals(index, MapIndex.decode(index.encode()), "it stays left out after a restart")
+        val back = index.putOnTop("region-300")
+        assertEquals("region-300", back.maps.first().stem)
+        assertEquals(emptyList(), back.maps.filter { it.leftOut })
+    }
 }

@@ -24,6 +24,11 @@ data class InstalledMap(
     val seeThrough: SeeThrough = SeeThrough.OPAQUE,
     /** A drawn map shown as lines only (D-55). Only used for a drawn map, and only in expert mode. */
     val linesOnly: Boolean = false,
+    /**
+     * Left out by the safe start (D-63): OSTIE crashed while drawing it. Listed but not drawn, its
+     * files kept; putting it on top tries it again.
+     */
+    val leftOut: Boolean = false,
 ) {
     /** The next step of this map's look: see-through steps for a map of images, complete or lines only for a drawn one. */
     fun cycled(vector: Boolean): InstalledMap =
@@ -101,10 +106,41 @@ data class MapIndex(
         return copy(maps = listOf(map) + (maps - same.toSet()), retired = retired + same.map { it.stem })
     }
 
+    /** The user's choice of a map: on top, and drawn again if the safe start had left it out. */
     fun putOnTop(stem: String): MapIndex {
         val map = maps.firstOrNull { it.stem == stem } ?: return this
-        return copy(maps = listOf(map) + (maps - map))
+        return copy(maps = listOf(map.copy(leftOut = false)) + (maps - map))
     }
+
+    /**
+     * The safe start (D-63, block A2): the map to leave out when the previous start did not get as
+     * far as a drawn map (`startUnfinished`) and ended in a crash (`crashed`). It is the map added
+     * last among those still drawn, the likely cause; if it was not, the next crash takes the next
+     * one. `null` otherwise: a start the user cut short, or a crash once the map was drawn.
+     */
+    fun toLeaveOut(
+        startUnfinished: Boolean,
+        crashed: Boolean,
+    ): String? =
+        if (!startUnfinished || !crashed) {
+            null
+        } else {
+            maps.filter { !it.leftOut }.maxByOrNull { addedAt(it.stem) }?.stem
+        }
+
+    fun leaveOut(stem: String): MapIndex =
+        copy(
+            maps =
+                maps.map {
+                    if (it.stem ==
+                        stem
+                    ) {
+                        it.copy(leftOut = true)
+                    } else {
+                        it
+                    }
+                },
+        )
 
     /** The top map goes under the others, so each map comes up in turn (D-59). One map or none: no change. */
     fun nextOnTop(): MapIndex = if (maps.size < 2) this else copy(maps = maps.drop(1) + maps.first())
@@ -153,6 +189,13 @@ data class MapIndex(
 
     companion object {
         const val VERSION = 3
+
+        /** A map installed by OSTIE is named this, followed by the time of its installation in milliseconds. */
+        const val STEM_PREFIX = "region-"
+
+        /** When the map was installed; 0 for a map found in the folder, installed before names said so. */
+        private fun addedAt(stem: String): Long =
+            if (stem.startsWith(STEM_PREFIX)) stem.removePrefix(STEM_PREFIX).toLongOrNull() ?: 0 else 0
 
         private val JSON =
             Json {

@@ -97,6 +97,9 @@ class ReliefFile private constructor(
                 read(id)?.let(::decode)
             } catch (e: IOException) {
                 null
+            } catch (e: RuntimeException) {
+                // A damaged leaf directory, as in open(): no altitude there rather than a crash (audit, finding 11).
+                null
             }
         tiles[id] = decoded
         return decoded
@@ -135,6 +138,9 @@ class ReliefFile private constructor(
         private const val CACHED_TILES = 24
         private const val MAX_TILES_ACROSS = 4.0
 
+        // A tile or a directory is a few hundred kB at most; more means a damaged file.
+        private const val MAX_READ_BYTES = 4 shl 20
+
         /** `null` if the file is not a relief file this version reads. */
         fun open(path: File): ReliefFile? =
             try {
@@ -159,6 +165,10 @@ class ReliefFile private constructor(
             offset: Long,
             length: Int,
         ): ByteArray {
+            // Sizes come from the file: checked against it before any memory is taken (audit, finding 11).
+            if (offset < 0 || length !in 0..MAX_READ_BYTES || offset > file.length() - length) {
+                throw IOException("$length bytes at $offset: outside the relief file")
+            }
             val bytes = ByteArray(length)
             file.seek(offset)
             file.readFully(bytes)
