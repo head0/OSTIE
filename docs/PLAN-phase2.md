@@ -33,7 +33,7 @@ Only C1 is started. The blocks after it are the orchestrator's draft: Hugo confi
 
 | # | Repo | Block | What Hugo checks | State |
 | --- | --- | --- | --- | --- |
-| C1 | OSTIE-Maps | Trial: a region Thionville – Metz drawn from BD TOPO (D057), hillshade and contours every 5 m from RGE ALTI | Viewer screenshots next to the same place from OpenStreetMap; after publication, the region on the Galaxy S7 | In progress |
+| C1 | OSTIE-Maps | Trial: a region Thionville – Metz drawn from BD TOPO (D057), hillshade and contours every 5 m from RGE ALTI | Viewer screenshots next to the same place from OpenStreetMap; after publication, the region on the Galaxy S7 | Built and published (OSTIE-Maps #8, release `maps-20261209-0905`); phone check to do |
 | C2 | OSTIE | Several maps on the phone at once (block 3 below, moved up) | As block 3 | To do |
 | C3 | OSTIE-Maps | Contours and hillshade for Metz – Luxembourg (LiDAR and RGE ALTI in one grid), then Provence; sizes and build times measured; Normandie decided on these figures | Download each region again: contours on both sides of the border | To do |
 | C4 | OSTIE | The style towards the 1:25,000 look, if the trial calls for it | Screenshots before and after, then the Galaxy S7 | Waits for C1 |
