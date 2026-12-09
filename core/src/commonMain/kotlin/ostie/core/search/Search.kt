@@ -13,11 +13,15 @@ data class Place(
     val position: LatLon,
 )
 
-/** One search result. `distanceMeters` is measured from the centre of the view. */
+/**
+ * One search result. `distanceMeters` is measured from the centre of the view. `rank` orders kinds
+ * of results from several names files (places before streets); lower comes first.
+ */
 data class Hit(
     val title: String,
     val position: LatLon,
     val distanceMeters: Double,
+    val rank: Int = 0,
 )
 
 /**
@@ -43,6 +47,29 @@ object Search {
                 .sortedBy { it.distanceMeters }
         return if (q.isEmpty()) named else coordinates(q, near) + named
     }
+
+    /**
+     * The results of the names file of each installed map (D-53) as one list: by rank, then nearest
+     * first. A place found in two maps (same name, less than [SAME_PLACE_METERS] apart) is kept once,
+     * from the map that comes first in `perMap`, which is the upper one.
+     */
+    fun merge(
+        perMap: List<List<Hit>>,
+        limit: Int,
+    ): List<Hit> {
+        val kept = mutableListOf<Hit>()
+        for (hit in perMap.flatten()) {
+            val twin =
+                kept.any {
+                    it.title.equals(hit.title, ignoreCase = true) &&
+                        UtmProjection.distanceMeters(it.position, hit.position) < SAME_PLACE_METERS
+                }
+            if (!twin) kept += hit
+        }
+        return kept.sortedWith(compareBy({ it.rank }, { it.distanceMeters })).take(limit)
+    }
+
+    private const val SAME_PLACE_METERS = 1000.0
 
     private fun coordinates(
         q: String,

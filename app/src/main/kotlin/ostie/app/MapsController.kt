@@ -6,10 +6,13 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import ostie.core.grid.LatLon
 import ostie.core.map.CatalogueEntry
+import ostie.core.map.InstalledMap
 import ostie.core.map.TileArea
 import ostie.core.map.TileSource
 
@@ -27,10 +30,12 @@ class SeenArea(
  */
 class MapsController(
     private val activity: ComponentActivity,
-    maps: MapFiles,
+    private val maps: MapFiles,
     private val view: () -> SeenArea?,
     private val pickFile: () -> Unit,
     private val onInstalled: suspend () -> Unit,
+    /** The order of the maps changed or one was deleted: draw again, without moving the view. */
+    private val onChanged: suspend () -> Unit,
 ) {
     var state by mutableStateOf<ChooserState?>(null)
         private set
@@ -48,7 +53,8 @@ class MapsController(
     /** Opens on the list; the ready-made regions join it when the catalogue has answered. */
     fun open() {
         job?.cancel()
-        state = ChooserState.Browsing(regions = null, sources = sources.all(), selected = 0)
+        state =
+            ChooserState.Browsing(regions = null, installed = installedMaps(), sources = sources.all(), selected = 0)
         job =
             activity.lifecycleScope.launch {
                 val regions = downloader.catalogue()?.let { c -> c.regions to c.defaultIndex() }
@@ -57,8 +63,15 @@ class MapsController(
                     browsing.copy(
                         regions = regions?.first.orEmpty(),
                         offline = regions == null,
-                        // The suggested region, unless the user has already moved down the list.
-                        selected = if (browsing.selected == 0) regions?.second ?: 0 else browsing.selected,
+                        // The suggested region, when no map is installed yet and the user has not moved down the list.
+                        selected =
+                            if (browsing.selected == 0 &&
+                                browsing.installed.isEmpty()
+                            ) {
+                                regions?.second ?: 0
+                            } else {
+                                browsing.selected
+                            },
                     )
             }
     }
@@ -70,6 +83,8 @@ class MapsController(
         state = null
     }
 
+    private fun installedMaps() = maps.installed().map { it.map }
+
     fun select(index: Int) {
         val browsing = state as? ChooserState.Browsing ?: return
         state = browsing.copy(selected = index.coerceIn(0, browsing.rows.lastIndex), message = null)
@@ -80,6 +95,7 @@ class MapsController(
         when (val now = state) {
             is ChooserState.Browsing -> {
                 when (val row = now.rows[now.selected]) {
+                    is MapRow.Installed -> putOnTop(now, row.map)
                     is MapRow.Region -> download(now, row.entry)
                     is MapRow.Source -> startCut(now, row.source)
                     MapRow.Import -> {
@@ -88,6 +104,10 @@ class MapsController(
                     }
                     MapRow.AddSource -> state = ChooserState.AddingSource()
                 }
+            }
+
+            is ChooserState.ConfirmDelete -> {
+                delete(now)
             }
 
             is ChooserState.AddingSource -> {
@@ -106,7 +126,11 @@ class MapsController(
 
     /** B inside a step goes back to the list; on the list it closes. */
     fun back() {
-        if (state is ChooserState.AddingSource || state is ChooserState.Cutting) open() else close()
+        when (val now = state) {
+            is ChooserState.ConfirmDelete -> state = now.browsing
+            is ChooserState.AddingSource, is ChooserState.Cutting -> open()
+            else -> close()
+        }
     }
 
     fun edit(
@@ -117,10 +141,45 @@ class MapsController(
         state = adding.copy(name = name, address = address, message = null)
     }
 
-    /** X on a source of the list: forget it. Maps already cut from it stay. */
+    /** The map goes on top, and the list follows it. */
+    private fun putOnTop(
+        browsing: ChooserState.Browsing,
+        map: InstalledMap,
+    ) {
+        job =
+            activity.lifecycleScope.launch {
+                withContext(Dispatchers.IO) { maps.putOnTop(map.stem) }
+                onChanged()
+                state = browsing.copy(installed = installedMaps(), selected = 0, message = null)
+            }
+    }
+
+    /** Takes the map out, after the confirmation; the style stops reading its files before they go. */
+    private fun delete(asking: ChooserState.ConfirmDelete) {
+        job =
+            activity.lifecycleScope.launch {
+                withContext(Dispatchers.IO) { maps.delete(asking.map.stem) }
+                onChanged()
+                val browsing = asking.browsing
+                val installed = installedMaps()
+                state =
+                    browsing.copy(
+                        installed = installed,
+                        selected = browsing.selected.coerceAtMost(installed.size),
+                        message = null,
+                    )
+            }
+    }
+
+    /** X: on a source of the list, forget it (maps already cut from it stay); on a map, ask to delete it. */
     fun removeSelected() {
         val browsing = state as? ChooserState.Browsing ?: return
-        val row = browsing.rows[browsing.selected] as? MapRow.Source ?: return
+        val row = browsing.rows[browsing.selected]
+        if (row is MapRow.Installed) {
+            state = ChooserState.ConfirmDelete(row.map, browsing)
+            return
+        }
+        if (row !is MapRow.Source) return
         sources.remove(row.source)
         state =
             browsing.copy(

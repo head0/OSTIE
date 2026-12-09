@@ -101,4 +101,11 @@
     <string name="show_grid">Show the grid</string>
     <string name="hide_grid">Hide the grid</string>
     <string name="drop_point">Drop a point</string>
+    <string name="maps_installed">On the phone, the upper map first</string>
+    <string name="maps_available">Ready-made regions</string>
+    <string name="map_on_top">On top</string>
+    <string name="map_installed_mark">Installed</string>
+    <string name="put_on_top">Put on top</string>
+    <string name="map_delete_ask">Delete the map %1$s?</string>
+    <string name="map_delete_note">Its names, relief and contour lines go with it. A ready-made region can be downloaded again.</string>
 </resources>

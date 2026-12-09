@@ -1,6 +1,6 @@
 # OSTIE for beginners
 
-*[Version française](guide.fr.md). As of 2026-12-08: this guide describes what the app does today, not what is planned. Button names are the English ones; the app shows French names on a phone set to French.*
+*[Version française](guide.fr.md). As of 2026-12-09: this guide describes what the app does today, not what is planned. Button names are the English ones; the app shows French names on a phone set to French.*
 
 OSTIE is a map that works without a network. You download a region once; after that you can find your way, drop points, measure and record your track in airplane mode. Nothing leaves the phone.
 
@@ -12,7 +12,18 @@ OSTIE is a map that works without a network. You download a region once; after t
 
 No network, or a map made elsewhere? On the **Y · Maps** screen, the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now.
 
-To change map later: **Y · Maps**. One map at a time for now: the new one replaces the old one.
+### Several maps
+
+Each map you download, open or cut is one more map on the phone: nothing is erased. **Y · Maps** lists them under *On the phone*, the one drawn on top first. The map installed last goes on top.
+
+Where two maps cover the same place, **one only is drawn**: the upper one hides the lower one over its whole rectangle, so that no road or name shows twice. Each map keeps its own hillshade and contour lines.
+
+- **A · Put on top** on a map swaps which map you see where they overlap.
+- **X · Delete** removes a map with its place names, relief and contour lines, after asking. The other maps stay. A ready-made region can be downloaded again.
+- A region you download again replaces its own copy and nothing else. A map opened from a file, or cut from a map server, is one more map, named after its date.
+- The search reads the place names of every map (a place that is in two maps is listed once). The altitude, the profile and the line of sight come from the upper map that covers the point and has relief.
+- A map that was on your phone before this version stays, listed under its date.
+- The world map is under all of them and is not in the list.
 
 ### A map from another server
 

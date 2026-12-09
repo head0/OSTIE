@@ -87,6 +87,7 @@ class MainActivity : ComponentActivity() {
 
     private val sessions by lazy { SessionStore(File(filesDir, "sessions").apply { mkdirs() }, me, clock) }
     private val maps by lazy { MapFiles(this) }
+    private val stack by lazy { MapStack(maps) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -180,30 +181,25 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Draws the world map, the region map on top, then the points. With `moveToMap`, also frames
-     * the region map, or a wide view when there is none; otherwise the view stays where the user left it.
+     * Draws the world map, the installed maps on top of it (D-53), then the points. With `moveToMap`,
+     * also frames the upper map, or a wide view when there is none; otherwise the view stays where
+     * the user left it.
      */
     private suspend fun loadStyle(moveToMap: Boolean) {
         val m = map ?: return
-        val (style, regionInfo) =
+        val style =
             withContext(Dispatchers.IO) {
                 val template = assets.open("map/style.json").bufferedReader().use { it.readText() }
                 val contoursLayers = assets.open("map/contours-layers.json").bufferedReader().use { it.readText() }
                 val world = maps.world()
-                val region = maps.region()
-                val shade = maps.relief()
-                val contours = maps.contours()
-                // The altitudes are read from the same file the hillshade is drawn from.
-                relief?.close()
-                relief = shade?.let { ReliefFile.open(it) }
-                val info = region?.let(maps::info)
-                val style =
-                    if (world == null && region == null) {
-                        null
-                    } else {
-                        MapStyle.compose(template, world, region, shade, info?.vector ?: true, contours, contoursLayers)
-                    }
-                style to info
+                // The altitudes are read from the same files the hillshade is drawn from.
+                stack.load()
+                val installed = stack.styleMaps()
+                if (world == null && installed.isEmpty()) {
+                    null
+                } else {
+                    MapStyle.compose(template, world, installed, contoursLayers)
+                }
             }
         if (style == null) toast(getString(R.string.no_map_found))
         m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE)) {
@@ -215,10 +211,10 @@ class MainActivity : ComponentActivity() {
             updateMeasure()
             it.addDot(TARGET_SOURCE, "#F5A623", navTarget)
             it.addDot(ME_SOURCE, "#1E6FD9", myLocation)
-            // The new map is on screen: the files of the one it replaced can go.
-            lifecycleScope.launch(Dispatchers.IO) { maps.removeReplaced() }
+            // The new style is on screen: the files of the maps it no longer reads can go.
+            lifecycleScope.launch(Dispatchers.IO) { maps.removeRetired() }
         }
-        if (moveToMap) moveTo(regionInfo)
+        if (moveToMap) moveTo(stack.topInfo)
     }
 
     private fun moveTo(region: MapInfo?) {
@@ -265,10 +261,17 @@ class MainActivity : ComponentActivity() {
 
     /** The Maps screen (D-29): its list, its steps and its downloads live in [MapsController]. */
     private val mapsPanel by lazy {
-        MapsController(this, maps, ::seenArea, { pickMap.launch(arrayOf("*/*")) }) {
-            toast(getString(R.string.map_installed))
-            loadStyle(moveToMap = true)
-        }
+        MapsController(
+            this,
+            maps,
+            ::seenArea,
+            { pickMap.launch(arrayOf("*/*")) },
+            onInstalled = {
+                toast(getString(R.string.map_installed))
+                loadStyle(moveToMap = true)
+            },
+            onChanged = { loadStyle(moveToMap = false) },
+        )
     }
 
     private fun openChooser() {
@@ -294,9 +297,8 @@ class MainActivity : ComponentActivity() {
 
     private fun openSearch() {
         closePanels()
-        // Opened again each time: the region map, and its names, may have changed since.
-        names?.close()
-        names = maps.names()?.let { NamesIndex.open(it) }
+        // Opened again each time: the maps, and their names, may have changed since.
+        stack.openNames()
         search = SearchState(hits = find(""))
     }
 
@@ -309,8 +311,6 @@ class MainActivity : ComponentActivity() {
         val target = map?.cameraPosition?.target?.wrap() ?: return null
         return runCatching { LatLon(target.latitude, target.longitude) }.getOrNull()
     }
-
-    private var names: NamesIndex? = null
 
     /**
      * Coordinates read from `query`, the user's own points, then the places, streets and addresses
@@ -326,7 +326,7 @@ class MainActivity : ComponentActivity() {
                 .mapNotNull { o -> runCatching { Place(o.name!!, LatLon(o.lat!!, o.lon!!)) }.getOrNull() }
         // shortcut: the names file is read on the main thread, a few milliseconds per key typed;
         // move it off if typing ever stutters on a slow phone.
-        val named = names?.find(query, near, MAX_HITS).orEmpty()
+        val named = stack.findNames(query, near, MAX_HITS)
         return (Search.find(query, near, places) + named).take(MAX_HITS)
     }
 
@@ -484,7 +484,6 @@ class MainActivity : ComponentActivity() {
 
     // --- Relief (D-19): altitude, elevation profile, line of sight ---
 
-    private var relief: ReliefFile? = null
     private var terrain by mutableStateOf<TerrainInfo?>(null)
 
     /**
@@ -494,7 +493,7 @@ class MainActivity : ComponentActivity() {
     private fun updateTerrain() {
         val from = measureFrom
         val to = crosshair()
-        val elevations = if (from == null || to == null) null else relief?.profile(from, to, PROFILE_SAMPLES)
+        val elevations = if (from == null || to == null) null else stack.profile(from, to, PROFILE_SAMPLES)
         terrain =
             if (from == null || to == null || elevations == null) {
                 null
@@ -822,7 +821,7 @@ class MainActivity : ComponentActivity() {
         // The first line follows the chosen format (F-23); the short reference stays the grid's (D-10).
         // shortcut: the altitude is read on the main thread, one cached tile at a time;
         // move it off if panning stutters.
-        val altitude = relief?.elevation(here)?.roundToInt()
+        val altitude = stack.elevation(here)?.roundToInt()
         return MapPosition(coordinateFormat.format(here), if (ambiguous) null else ShortRef.of(mgrs).format(), altitude)
     }
 
@@ -838,7 +837,7 @@ class MainActivity : ComponentActivity() {
         lifecycleScope.launch {
             loadStyle(moveToMap = true)
             // First launch, or no region map yet: offer one right away (D-23).
-            if (withContext(Dispatchers.IO) { maps.region() } == null) openChooser()
+            if (stack.installed.isEmpty()) openChooser()
         }
     }
 

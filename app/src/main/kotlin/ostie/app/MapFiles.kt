@@ -2,22 +2,36 @@ package ostie.app
 
 import android.content.Context
 import android.net.Uri
+import ostie.core.map.CatalogueEntry
+import ostie.core.map.InstalledMap
 import ostie.core.map.MapFile
+import ostie.core.map.MapIndex
 import ostie.core.map.MapInfo
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.text.DateFormat
+import java.util.Date
 
 /**
- * Where the maps live on the phone (D-23):
+ * Where the maps live on the phone (D-23, D-53):
  * - the light world map, shipped in the app and copied once to private storage;
- * - one region map, in the app's own folder `Android/data/ostie.app/files/maps/`
- *   (also reachable with adb for testing).
+ * - the region maps, in the app's own folder `Android/data/ostie.app/files/maps/` (also reachable
+ *   with adb for testing). Several stay at once; `index.json` there keeps their names and order.
  */
 class MapFiles(
     private val context: Context,
 ) {
     enum class InstallResult { INSTALLED, NOT_A_MAP, FAILED }
+
+    /** An installed map and the files that came with it. */
+    class Installed(
+        val map: InstalledMap,
+        val file: File,
+        val names: File?,
+        val relief: File?,
+        val contours: File?,
+    )
 
     private val mapsDir: File
         get() = File(context.getExternalFilesDir(null), "maps").apply { mkdirs() }
@@ -25,40 +39,74 @@ class MapFiles(
     private val worldFile: File
         get() = File(context.filesDir, WORLD)
 
-    /** The region map, if any: the first PMTiles file in the maps folder. */
-    fun region(): File? = mapsDir.listFiles { f -> f.extension == MAP }?.maxByOrNull { it.lastModified() }
+    /** The installed maps, the upper one first. Also brings the index in line with the folder. */
+    @Synchronized
+    fun installed(): List<Installed> {
+        val index = settled()
+        return index.maps.map { m ->
+            fun beside(ending: String) = File(mapsDir, "${m.stem}.$ending").takeIf { it.exists() }
+            Installed(m, File(mapsDir, "${m.stem}.$MAP"), beside(NAMES), beside(RELIEF), beside(CONTOURS))
+        }
+    }
 
-    /** A file that goes with the region map: same name, another ending. */
-    private fun beside(ending: String): File? = region()?.let { File(mapsDir, "${it.nameWithoutExtension}.$ending") }
+    /** The index, as the folder says it is. Written back if the folder changed it (an old map found, a file gone). */
+    private fun settled(): MapIndex {
+        val file = File(mapsDir, INDEX)
+        val read = if (file.exists()) MapIndex.decode(file.readText()) else MapIndex()
+        val onDisk =
+            mapsDir
+                .listFiles { f -> f.extension == MAP }
+                .orEmpty()
+                .associate { it.nameWithoutExtension to it.lastModified() }
+        val format = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
+        val settled = read.settle(onDisk) { format.format(Date(it)) }
+        if (settled != read || !file.exists()) write(settled)
+        return settled
+    }
 
-    /** The names file of the region map (F-21), if it came with it. */
-    fun names(): File? = beside(NAMES)?.takeIf { it.exists() }
+    private fun write(index: MapIndex) {
+        val part = File(mapsDir, "$INDEX.part")
+        part.writeText(index.encode())
+        part.renameTo(File(mapsDir, INDEX))
+    }
 
-    /** Puts a downloaded names file next to the region map. */
-    fun installNames(file: File) = beside(NAMES)?.let { move(file, it) }
+    @Synchronized
+    fun putOnTop(stem: String) = write(settled().putOnTop(stem))
 
-    /** The relief file of the region map (D-19), if it came with it. */
-    fun relief(): File? = beside(RELIEF)?.takeIf { it.exists() }
-
-    /** Puts a downloaded relief file next to the region map. */
-    fun installRelief(file: File) = beside(RELIEF)?.let { move(file, it) }
-
-    /** The contour lines of the region map (D-31), if they came with it. */
-    fun contours(): File? = beside(CONTOURS)?.takeIf { it.exists() }
-
-    /** Puts a downloaded contours file next to the region map. */
-    fun installContours(file: File) = beside(CONTOURS)?.let { move(file, it) }
+    /** Takes the map out of the list. Its files stay until [removeRetired]: the style on screen still reads them. */
+    @Synchronized
+    fun delete(stem: String) = write(settled().delete(stem))
 
     /**
-     * Deletes the files of the maps that were replaced. Called once the new map is the one on
-     * screen: until then MapLibre still reads the previous files.
+     * Deletes the files of the maps that were replaced or deleted. Called once the new style is
+     * the one on screen: until then MapLibre still reads the previous files.
      */
-    fun removeReplaced() {
-        val current = region()?.nameWithoutExtension ?: return
-        mapsDir
-            .listFiles { f -> f.nameWithoutExtension != current && f.extension in setOf(MAP, NAMES, RELIEF, CONTOURS) }
-            ?.forEach { it.delete() }
+    @Synchronized
+    fun removeRetired() {
+        val index = settled()
+        for (stem in index.retired) {
+            for (ending in listOf(MAP, NAMES, RELIEF, CONTOURS)) File(mapsDir, "$stem.$ending").delete()
+        }
+        if (index.retired.isNotEmpty()) write(index.deleted())
     }
+
+    /** Puts a downloaded names file next to the map `stem`. */
+    fun installNames(
+        stem: String,
+        file: File,
+    ) = move(file, File(mapsDir, "$stem.$NAMES"))
+
+    /** Puts a downloaded relief file next to the map `stem`. */
+    fun installRelief(
+        stem: String,
+        file: File,
+    ) = move(file, File(mapsDir, "$stem.$RELIEF"))
+
+    /** Puts a downloaded contours file next to the map `stem`. */
+    fun installContours(
+        stem: String,
+        file: File,
+    ) = move(file, File(mapsDir, "$stem.$CONTOURS"))
 
     /** Area and zooms of a map file, from its header; `null` if unreadable. */
     fun info(file: File): MapInfo? =
@@ -88,8 +136,8 @@ class MapFiles(
     }
 
     /**
-     * Copies a map the user opened with OSTIE into the maps folder, replacing the previous
-     * region map (one at a time until sessions choose their own). Slow: not on the main thread.
+     * Copies a map the user opened with OSTIE into the maps folder, as one more map on top (D-53).
+     * Slow: not on the main thread.
      */
     fun install(uri: Uri): InstallResult {
         val part = File(mapsDir, "incoming.part")
@@ -103,7 +151,8 @@ class MapFiles(
                     it.copyTo(out)
                 }
             }
-            replaceRegion(part)
+            add(part, null)
+            InstallResult.INSTALLED
         } catch (e: IOException) {
             InstallResult.FAILED
         } finally {
@@ -111,26 +160,52 @@ class MapFiles(
         }
     }
 
-    /** Installs a map downloaded into the app's own storage, replacing the previous region map. */
+    /** Installs a map cut by the app, as one more map on top. */
     fun install(file: File): InstallResult =
         try {
             val header = file.inputStream().use { readHeader(it, MapFile.HEADER_BYTES) }
-            if (MapFile.isPmtiles(header)) replaceRegion(file) else InstallResult.NOT_A_MAP
+            if (MapFile.isPmtiles(header)) {
+                add(file, null)
+                InstallResult.INSTALLED
+            } else {
+                InstallResult.NOT_A_MAP
+            }
         } catch (e: IOException) {
             InstallResult.FAILED
         }
 
     /**
-     * The new map gets a name of its own and the previous one stays until [removeReplaced].
+     * Installs a region downloaded from the catalogue on top; its own earlier copy, if any, goes
+     * (D-53). Returns the name its files carry, for the names, relief and contours that follow, or
+     * `null` if the file is not a map.
+     */
+    fun install(
+        file: File,
+        entry: CatalogueEntry,
+    ): String? =
+        try {
+            val header = file.inputStream().use { readHeader(it, MapFile.HEADER_BYTES) }
+            if (MapFile.isPmtiles(header)) add(file, entry) else null
+        } catch (e: IOException) {
+            null
+        }
+
+    /**
+     * The new map gets a name of its own and the previous ones stay until [removeRetired].
      * MapLibre keeps the layout of a file it has opened: a different map under the same name
      * while it is still drawn made it read nonsense and crash the app.
      */
-    private fun replaceRegion(newMap: File): InstallResult {
-        val target = File(mapsDir, "region-${System.currentTimeMillis()}.$MAP")
-        move(newMap, target)
-        // Downloaded a while ago, installed now: the newest file is the region map.
-        target.setLastModified(System.currentTimeMillis())
-        return InstallResult.INSTALLED
+    @Synchronized
+    private fun add(
+        newMap: File,
+        entry: CatalogueEntry?,
+    ): String {
+        val index = settled()
+        val stem = "region-${System.currentTimeMillis()}"
+        move(newMap, File(mapsDir, "$stem.$MAP"))
+        val name = entry?.name ?: DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date())
+        write(index.install(InstalledMap(stem, name, entry?.id)))
+        return stem
     }
 
     private fun move(
@@ -168,5 +243,6 @@ class MapFiles(
         const val NAMES = "names"
         const val RELIEF = "relief"
         const val CONTOURS = "contours"
+        const val INDEX = "index.json"
     }
 }
