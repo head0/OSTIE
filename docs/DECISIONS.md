@@ -275,3 +275,12 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Why:** a map without relief is half a map on a phone; a region tells the host little, an exact rectangle tells it where you stand; the outside tools exist and are better than what we would write.
 **Dropped:** cutting any area from Protomaps on the phone (the orchestrator's proposal; it breaks D-23) and an HTML page that downloads tiles (browsers refuse most tile servers).
 **Refines** D-46 (the order), D-29 (ways to get a map) and D-45.
+
+### D-51 — First launch asks solo or team; an expert switch holds the advanced map settings · accepted · 09/12/2026
+**Choice (Hugo):**
+- At the first launch only, one screen asks what the user came for: on their own (pick a region of the catalogue, as today) or with a team (join a group). After that the app always opens on the map.
+- Team mode must be easy to find at any time afterwards, not only on that first screen: a menu line near the top. Its wording and place are settled when phase 3 starts.
+- An expert switch, off by default, on the first screen and in the menu. Off: getting a map is the list of regions and nothing else. On: the other ways show up (a map file of one's own, tile sources, a map made with an outside tool, a catalogue of one's own).
+**Why:** a newcomer should meet one choice and one list (manifesto, point 1), and what D-50 adds for advanced maps needs a place that does not clutter that. A mode screen at every start would put a step before the map.
+**When:** the expert switch comes with the maps chapter. The solo or team choice waits for phase 3: no team code before two real devices (`BRIEF.md`).
+**Refines** D-29 (the ways other than the catalogue move behind the expert switch) and D-45 (the first launch gains the team choice). The expert switch counts as a setting (see D-48).
