@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -28,7 +27,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.maps.MapView
 import ostie.core.grid.CoordinateFormat
@@ -201,10 +199,10 @@ private fun MapButton(
 ) {
     BasicText(
         label,
-        style = TextStyle(color = Color.White, fontSize = 14.sp),
+        style = TextStyle(color = Look.TEXT, fontSize = Look.MAP_BUTTON),
         modifier =
             Modifier
-                .background(Color(0xB3000000), RoundedCornerShape(6.dp))
+                .background(Look.PANEL, Look.CORNERS)
                 .clickable(onClick = onClick)
                 .padding(horizontal = 10.dp, vertical = 6.dp),
     )
@@ -236,10 +234,10 @@ private fun PositionReadout(
     position: MapPosition,
     modifier: Modifier,
 ) {
-    val style = TextStyle(color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
+    val style = TextStyle(color = Look.TEXT, fontFamily = FontFamily.Monospace, fontSize = Look.READOUT)
     Column(
         modifier
-            .background(Color(0xB3000000), RoundedCornerShape(6.dp))
+            .background(Look.PANEL, Look.CORNERS)
             .padding(horizontal = 8.dp, vertical = 4.dp),
     ) {
         BasicText(position.full, style = style)

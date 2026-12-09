@@ -85,7 +85,7 @@ Tu déplaces la carte avec un doigt et tu zoomes avec deux, comme partout.
 | Trouver un endroit | Le bouton **Chercher** (**X** sur une manette), puis tape un nom, une adresse ou des coordonnées. Touche un résultat : la carte s'y rend. |
 | Aller quelque part | Mets le réticule sur la destination, puis **Menu** → **Y aller** (**B** sur une manette). Une flèche, un cap et une distance s'affichent. La même ligne, devenue **Arrêter la navigation**, y met fin. |
 | Voir l'autre carte | **Volume −**, ou **Menu** → **Autre carte dessus**. La carte du dessus passe sous les autres, donc chaque carte que tu as monte à son tour (avec deux cartes, elles s'échangent). Un court message dit quelle carte est maintenant dessus ; avec une seule carte, il dit qu'il n'y a rien à changer. L'ordre est gardé après un redémarrage, comme **Passer au-dessus** dans **Cartes**. |
-| Tout, y compris ce qui précède | **Menu** : chaque action y a sa ligne, en trois groupes (**Carte**, **Points et mesures**, **Réglages**), une ligne chacune. Un réglage montre son état à droite (**Grille** *oui*). Les flèches pour choisir (gauche et droite sautent au groupe voisin), valider (**A**) pour faire, fermer (**B**) ou **Menu** pour fermer. |
+| Tout, y compris ce qui précède | **Menu** : chaque action y a sa ligne, en trois groupes (**Carte**, **Points et mesures**, **Réglages**), une ligne chacune. Un réglage montre son état à droite, en gras quand il est allumé (**Grille** *oui*). Les flèches pour choisir (gauche et droite sautent au groupe voisin), valider (**A**) pour faire, fermer (**B**) ou **Menu** pour fermer. |
 
 ## La grille
 

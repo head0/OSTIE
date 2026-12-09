@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
@@ -20,13 +19,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ostie.core.ObjectId
 import ostie.core.PointSymbols
 
@@ -62,13 +61,13 @@ fun SymbolPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val text = TextStyle(color = Color(0xFF222222), fontSize = 16.sp)
+    val text = TextStyle(color = Look.TEXT, fontSize = Look.LINE)
     val density = LocalDensity.current.density
     val custom = SYMBOL_CHOICES[state.selected] == PointSymbols.CUSTOM
     Column(
         modifier
             .fillMaxWidth()
-            .background(Color(0xF2FFFFFF), RoundedCornerShape(12.dp))
+            .background(Look.SHEET, Look.CORNERS)
             .padding(12.dp)
             .verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -86,10 +85,8 @@ fun SymbolPanel(
                     Box(
                         Modifier
                             .size(46.dp)
-                            .background(
-                                if (i == state.selected) Color(0xFFBFD6EE) else Color.Transparent,
-                                RoundedCornerShape(8.dp),
-                            ).clickable { onSelect(i) },
+                            .background(if (i == state.selected) Look.SELECTED else Color.Transparent, Look.CORNERS)
+                            .clickable { onSelect(i) },
                         contentAlignment = Alignment.Center,
                     ) {
                         Image(image, contentDescription = symbolLabel(symbol), modifier = Modifier.size(36.dp))
@@ -101,13 +98,20 @@ fun SymbolPanel(
             Box(
                 Modifier
                     .fillMaxWidth()
-                    .background(Color(0xFFE8EEF5), RoundedCornerShape(8.dp))
+                    .background(Look.RAISED, Look.CORNERS)
                     .padding(10.dp),
             ) {
                 if (state.glyph.isEmpty()) {
-                    BasicText(stringResource(R.string.custom_hint), style = text.copy(color = Color(0xFF666666)))
+                    BasicText(stringResource(R.string.custom_hint), style = text.copy(color = Look.MUTED))
                 }
-                BasicTextField(state.glyph, onGlyph, Modifier.fillMaxWidth(), textStyle = text, singleLine = true)
+                BasicTextField(
+                    state.glyph,
+                    onGlyph,
+                    Modifier.fillMaxWidth(),
+                    textStyle = text,
+                    cursorBrush = SolidColor(Look.TEXT),
+                    singleLine = true,
+                )
             }
         }
         Row(Modifier.padding(top = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

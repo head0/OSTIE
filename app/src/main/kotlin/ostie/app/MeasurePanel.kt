@@ -5,19 +5,16 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import ostie.core.map.Terrain
 import kotlin.math.roundToInt
 
@@ -47,16 +44,16 @@ fun MeasurePanel(
     terrain: TerrainInfo?,
     modifier: Modifier = Modifier,
 ) {
-    val style = TextStyle(color = Color.White, fontFamily = FontFamily.Monospace, fontSize = 15.sp)
+    val style = TextStyle(color = Look.TEXT, fontFamily = FontFamily.Monospace, fontSize = Look.READOUT)
     Column(
         modifier
             // The dark grey of the position panel (D-58); the line and rings on the map keep their red.
-            .background(Color(0xB3000000), RoundedCornerShape(6.dp))
+            .background(Look.PANEL, Look.CORNERS)
             .padding(horizontal = 10.dp, vertical = 6.dp),
     ) {
         BasicText(
             formatDistance(measure.distanceMeters),
-            style = style.copy(fontSize = 22.sp, fontWeight = FontWeight.Bold),
+            style = style.copy(fontSize = Look.FIGURE, fontWeight = FontWeight.Bold),
         )
         BasicText(stringResource(R.string.magnetic_bearing, measure.magneticBearing), style = style)
         BasicText(stringResource(R.string.rings_every, formatDistance(measure.ringStepMeters)), style = style)
@@ -104,9 +101,9 @@ private fun Profile(
         elevations.forEachIndexed { i, e -> ground.lineTo(x(i), y(e)) }
         ground.lineTo(size.width, size.height)
         ground.close()
-        drawPath(ground, Color(0x66FFFFFF))
+        drawPath(ground, Look.GROUND)
         drawLine(
-            if (terrain.sight.visible) Color(0xFF7CFC9A) else Color(0xFFFFD166),
+            if (terrain.sight.visible) Look.SIGHT_CLEAR else Look.SIGHT_BLOCKED,
             Offset(0f, y(from)),
             Offset(size.width, y(to)),
             strokeWidth = 2.dp.toPx(),
