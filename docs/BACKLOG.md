@@ -4,6 +4,9 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 
 | Idea | Why parked | Source |
 | --- | --- | --- |
+| Tree pattern on the woods, as on the 1:25,000 map (the style paints the woods in plain light green) | The app has no sprite sheet (icon atlas) for the map style; it needs one made and shipped | D-52, C4, 09/12/2026 |
+| Long dashes for tracks and short ones for footpaths | The style reads only `kind` = `path`; telling them apart needs a new `kind_detail` value in `map-tiles.md` and in every mapping file, so a new version of the tile format | D-52, C4, 09/12/2026 |
+| A bold font for place names | Only `NotoSans-Regular` and `NotoSans-Italic` glyph files are shipped; a bold stack needs the glyph files of Noto Sans Bold generated and added | D-52, C4, 09/12/2026 |
 | Group settings (channels, grid layer) carried in the invitation QR | Team mode is phase 3; the protocol spec only reserves room for them | Spec, open questions; Hugo 08/12/2026 |
 | Contour lines computed on the phone from the relief file, so that areas cut by the user (F-25) get them too | No maintained Android library does it; see ADR 0002 | `NEXT.md`, 16/11/2026 |
 | MGRS near the poles (UPS, beyond 84° N and 80° S) | No real use for the group OSTIE is made for | `Mgrs.kt` |

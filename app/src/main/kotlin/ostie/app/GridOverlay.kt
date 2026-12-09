@@ -189,7 +189,7 @@ private const val JUNCTION_SOURCE = "ostie-junction"
 private const val LABEL_SOURCE = "ostie-grid-labels"
 private const val SUB_GRID_SOURCE = "ostie-subgrid"
 private const val LABEL = "label"
-private const val COLOR = "#14213D"
+private const val COLOR = "#C2006B"
 
 private const val EDGE_INSET = 0.03
 private const val TOP_INSET = 0.08
