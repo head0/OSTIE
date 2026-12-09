@@ -29,14 +29,14 @@
 
 ## Maps chapter (D-50), before block 2
 
-C1 is done and C4 runs next (D-52). The other blocks and their order are the orchestrator's draft, not yet confirmed by Hugo.
+C1 and C4 are done. C2 runs next (Hugo, 09/12/2026). The other blocks and their order are the orchestrator's draft, not yet confirmed by Hugo.
 
 | # | Repo | Block | What Hugo checks | State |
 | --- | --- | --- | --- | --- |
 | C1 | OSTIE-Maps | Trial: a region Thionville – Metz drawn from BD TOPO (D057), hillshade and contours every 5 m from RGE ALTI | Viewer screenshots next to the same place from OpenStreetMap; after publication, the region on the Galaxy S7 | Done (OSTIE-Maps #8, release `maps-20261209-0905`); seen on the Galaxy S7 on 09/12/2026: smooth enough, Hugo keeps BD TOPO (D-52) |
-| C2 | OSTIE | Several maps on the phone at once (block 3 below, moved up) | As block 3 | To do |
+| C2 | OSTIE | Several maps on the phone at once (block 3 below, moved up). The Maps screen also shows what a region is missing and fetches only that (backlog) | As block 3 | Next |
 | C3 | OSTIE-Maps | Contours and hillshade for Metz – Luxembourg (LiDAR and RGE ALTI in one grid), then Provence; sizes and build times measured; Normandie decided on these figures | Download each region again: contours on both sides of the border | To do |
-| C4 | OSTIE | The style towards the 1:25,000 look (D-52), without changing what the tiles hold; runs right after C1, at Hugo's request | Screenshots before and after, then the Galaxy S7 | Done in PR (screenshots on the emulator); Hugo to look on the Galaxy S7 |
+| C4 | OSTIE | The style towards the 1:25,000 look (D-52), without changing what the tiles hold; runs right after C1, at Hugo's request | Screenshots before and after, then the Galaxy S7 | Done (#51), installed on the Galaxy S7 on 09/12/2026; Hugo to look |
 | C5 | OSTIE-Maps, OSTIE | France by regions in the catalogue, drawn from BD TOPO (several départements in one region, D-52); the list of the app grouped by country; the line at download | Pick a French region in the list; it comes with its relief | To do |
 | C6 | OSTIE | Expert switch (D-51): off, the Maps screen shows the list of regions only; on, the other ways to get a map | Off by default; the choice is kept after a restart | To do |
 | C7 | OSTIE | Open a map made with Mobile Atlas Creator, in expert mode | An atlas made on the PC shows on the phone, offline | To do |
