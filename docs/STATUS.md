@@ -63,7 +63,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reach everything (D-44); no "area around me" at first launch (D-45); order of phase 2 and a real phone after every block (D-46); export split into giving and backup (D-47).
 
-Settled on 09/12/2026: the maps come first, by whole regions with relief, and no map tool of our own (D-50); the first launch asks solo or team, team mode stays easy to find, and an expert switch holds the advanced map settings (D-51). BD TOPO is the base map in France and the style moves towards the 1:25,000 map (D-52). Several maps on the phone: the last one goes on top and the user can change the order, updates are announced and never fetched alone (D-53). Two maps can be superposed, in expert mode: an image map seen through, a drawn map as lines only (D-55).
+Settled on 09/12/2026: the maps come first, by whole regions with relief, and no map tool of our own (D-50); the first launch asks solo or team, team mode stays easy to find, and an expert switch holds the advanced map settings (D-51). BD TOPO is the base map in France and the style moves towards the 1:25,000 map (D-52). Several maps on the phone: the last one goes on top and the user can change the order, updates are announced and never fetched alone (D-53). Two maps can be superposed, in expert mode: an image map seen through, a drawn map as lines only (D-55). In expert mode, a setting keeps OSTIE usable over the lock screen (D-56).
 
 ## Next
 
