@@ -336,3 +336,10 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **The orchestrator's defaults, which Hugo may change:** the fixed steps are opaque, 60 % and 30 %, tuned on the phone; lines only also drops the hillshade, since a photo has its own shadows; the block is C2c and runs after C6, which brings the expert switch it sits behind.
 **Parked:** choosing the step from a wheel shown while two maps are superposed, and a wheel for the menus in general (backlog, to discuss).
 **Refines** D-53: the upper map no longer always hides the lower one.
+
+### D-56 — In expert mode, OSTIE can stay usable over the lock screen · accepted · 09/12/2026
+**Context (Hugo):** the phone is worn on a chest rig, as an end-user device. The screen may switch off, but typing the password at every look at the map is not wanted.
+**Choice (Hugo):** one setting in the expert settings, off by default. The screen switches off as usual, and waking the phone shows OSTIE at once, without the password.
+**How (the orchestrator, to be confirmed in the block):** Android lets an app show itself over the lock screen, as a camera or a navigation app does. The phone stays locked: leaving OSTIE for anything else asks for the password. The phone's own security settings are not touched, and no permission is asked.
+**Consequence, said in one line next to the setting:** whoever picks up the phone sees the map, the points and, later, the team, without the password.
+**Caution:** the Galaxy S7 froze twice while waking up with OSTIE in front (`STATUS.md`). This setting acts at that very moment, so it gets a block of its own (C6b), and the wake-up test is run with the setting off and on.
