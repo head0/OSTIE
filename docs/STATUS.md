@@ -57,6 +57,8 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reach everything (D-44); no "area around me" at first launch (D-45); order of phase 2 and a real phone after every block (D-46); export split into giving and backup (D-47).
 
+Settled on 09/12/2026: the maps come first, by whole regions with relief, and no map tool of our own (D-50); the first launch asks solo or team, team mode stays easy to find, and an expert switch holds the advanced map settings (D-51).
+
 ## Next
 
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:

@@ -38,9 +38,10 @@ Only C1 is started. The blocks after it are the orchestrator's draft: Hugo confi
 | C3 | OSTIE-Maps | Contours and hillshade for Metz – Luxembourg (LiDAR and RGE ALTI in one grid), then Provence; sizes and build times measured; Normandie decided on these figures | Download each region again: contours on both sides of the border | To do |
 | C4 | OSTIE | The style towards the 1:25,000 look, if the trial calls for it | Screenshots before and after, then the Galaxy S7 | Waits for C1 |
 | C5 | OSTIE-Maps, OSTIE | France by regions in the catalogue; the list of the app grouped by country; the line at download | Pick a French region in the list; it comes with its relief | To do |
-| C6 | OSTIE | Open a map made with Mobile Atlas Creator | An atlas made on the PC shows on the phone, offline | To do |
-| C7 | OSTIE-Maps | How-to: your own maps from a copy of the repository | Hugo follows it without help | To do |
-| C8 | OSTIE-Maps | Other countries with base map and hillshade; study of elevation sources for their contours | A German or Belgian region in the list | To do |
+| C6 | OSTIE | Expert switch (D-51): off, the Maps screen shows the list of regions only; on, the other ways to get a map | Off by default; the choice is kept after a restart | To do |
+| C7 | OSTIE | Open a map made with Mobile Atlas Creator, in expert mode | An atlas made on the PC shows on the phone, offline | To do |
+| C8 | OSTIE-Maps | How-to: your own maps from a copy of the repository | Hugo follows it without help | To do |
+| C9 | OSTIE-Maps | Other countries with base map and hillshade; study of elevation sources for their contours | A German or Belgian region in the list | To do |
 
 ## Not in phase 2
 
