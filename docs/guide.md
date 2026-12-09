@@ -64,7 +64,7 @@ The grid is the MGRS grid, the one the position at the top left is written in. W
 
 To hide it, or show it again: **START · Menu** → **Hide the grid** / **Show the grid**. The app remembers your choice.
 
-On the 6° E meridian (and every other limit between two UTM zones) the lines change direction: that is normal.
+The **thick line** marks the junction of two UTM zones (the 6° E meridian passes through Luxembourg, near Useldange). On either side the grids lean opposite ways, the lines stop at the thick line and the numbers change: that is normal, as on a paper map. Each line is numbered at the top edge of the screen (vertical lines) or the left edge (horizontal ones); a horizontal line that stops at the thick line is numbered there.
 
 ## 4. Searching
 

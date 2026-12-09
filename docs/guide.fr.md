@@ -64,7 +64,7 @@ C'est la grille MGRS, celle dans laquelle est écrite la position en haut à gau
 
 Pour la cacher ou la remontrer : **START · Menu** → **Masquer la grille** / **Afficher la grille**. L'appli retient ton choix.
 
-Sur le méridien 6° E (et à toute autre limite entre deux zones UTM), les traits changent de direction : c'est normal.
+Le **trait épais** marque la jonction de deux fuseaux UTM (le méridien 6° E traverse le Luxembourg, près d'Useldange). De part et d'autre, les grilles penchent en sens inverse, les traits s'arrêtent au trait épais et les numéros changent : c'est normal, comme sur une carte papier. Chaque trait est numéroté au bord haut de l'écran (traits verticaux) ou au bord gauche (traits horizontaux) ; un trait horizontal qui s'arrête au trait épais est numéroté à cet endroit.
 
 ## 4. Chercher
 

@@ -18,6 +18,7 @@ import ostie.core.grid.GridLine
 import ostie.core.grid.GridLines
 import ostie.core.grid.LatLon
 import ostie.core.grid.UtmProjection
+import ostie.core.grid.ZoneJunction
 import java.io.File
 
 // The MGRS grid on the map (F-15). The core computes the lines; here they are chosen and drawn.
@@ -39,6 +40,8 @@ class GridSetting(
 data class Grid(
     val lines: List<GridLine> = emptyList(),
     val subLines: List<GridLine> = emptyList(),
+    /** The limits between UTM zones, where the numbers start again. */
+    val junctions: List<ZoneJunction> = emptyList(),
 )
 
 // Wider than this, 10 km lines would be a mesh, then 100 km lines too.
@@ -53,14 +56,19 @@ fun gridFor(
 ): Grid {
     if (widthMeters > WIDEST_100_KM) return Grid()
     return try {
+        val junctions = GridLines.zoneJunctions(southWest, northEast)
         when (GridDisplay.levelFor(widthMeters)) {
             GridDisplay.Level.FULL_MGRS -> {
                 val step = if (widthMeters > WIDEST_10_KM) 100_000 else 10_000
-                Grid(GridLines.lines(southWest, northEast, step))
+                Grid(GridLines.lines(southWest, northEast, step), junctions = junctions)
             }
-            GridDisplay.Level.KM_SQUARES -> Grid(GridLines.lines(southWest, northEast, 1_000))
+            GridDisplay.Level.KM_SQUARES -> Grid(GridLines.lines(southWest, northEast, 1_000), junctions = junctions)
             GridDisplay.Level.KEYPAD ->
-                Grid(GridLines.lines(southWest, northEast, 1_000), GridLines.keypadLines(southWest, northEast))
+                Grid(
+                    GridLines.lines(southWest, northEast, 1_000),
+                    GridLines.keypadLines(southWest, northEast),
+                    junctions,
+                )
         }
     } catch (e: IllegalArgumentException) {
         // A view tilted to the horizon, or across the antimeridian: too much to draw, or no box.
@@ -68,17 +76,108 @@ fun gridFor(
     }
 }
 
-private const val GRID_SOURCE = "ostie-grid"
-private const val SUB_GRID_SOURCE = "ostie-subgrid"
-private const val LABEL = "label"
-private const val COLOR = "#14213D"
+/** A number written on the map: at the end of its line that is nearest to the top or left edge. */
+data class GridLabel(
+    val text: String,
+    val at: LatLon,
+    val kind: GridLine.Kind,
+    val zone: Int,
+)
+
+// A number of a horizontal line is not written this close to the top, where the vertical ones are.
+private const val CORNER = 0.1
+
+/**
+ * One number per line, on the part of it that is inside the view (`southWest`, `northEast`): vertical
+ * lines at the top of the screen, horizontal lines at its left edge. A piece that stops at a zone
+ * junction before the left edge is numbered at that end. The numbers in the corner are left out,
+ * so that none of one direction lands in the row of the other.
+ */
+fun labelsFor(
+    lines: List<GridLine>,
+    southWest: LatLon,
+    northEast: LatLon,
+): List<GridLabel> {
+    val topBand = northEast.lat - CORNER * (northEast.lat - southWest.lat)
+    val leftBand = southWest.lon + CORNER * (northEast.lon - southWest.lon)
+    return lines.mapNotNull { line ->
+        val inside =
+            line.points
+                .zipWithNext()
+                .mapNotNull { (a, b) -> clip(a, b, southWest, northEast) }
+                .flatten()
+        val vertical = line.kind == GridLine.Kind.EASTING
+        val at =
+            (if (vertical) inside.maxByOrNull { it.lat } else inside.minByOrNull { it.lon }) ?: return@mapNotNull null
+        val crowded = if (vertical) at.lon < leftBand else at.lat > topBand
+        if (crowded) null else GridLabel(line.label, at, line.kind, line.zone)
+    }
+}
+
+/** The part of the segment inside the box (Liang-Barsky), as its two ends, or `null` if none is. */
+private fun clip(
+    a: LatLon,
+    b: LatLon,
+    southWest: LatLon,
+    northEast: LatLon,
+): List<LatLon>? {
+    var from = 0.0
+    var to = 1.0
+    val dLon = b.lon - a.lon
+    val dLat = b.lat - a.lat
+    for ((p, q) in listOf(
+        -dLon to a.lon - southWest.lon,
+        dLon to northEast.lon - a.lon,
+        -dLat to a.lat - southWest.lat,
+        dLat to northEast.lat - a.lat,
+    )) {
+        if (p == 0.0) {
+            if (q < 0) return null
+        } else {
+            val t = q / p
+            if (p < 0) from = maxOf(from, t) else to = minOf(to, t)
+        }
+    }
+    if (from > to) return null
+
+    fun at(t: Double) =
+        LatLon(
+            (a.lat + t * dLat).coerceIn(southWest.lat, northEast.lat),
+            (a.lon + t * dLon).coerceIn(southWest.lon, northEast.lon),
+        )
+    return listOf(at(from), at(to))
+}
 
 // Lines go this far beyond the screen, so that a drag does not show a map without grid.
 private const val MARGIN = 0.25
 
+/** The box of the lines to compute for a view: the view and a margin all around. */
+fun padded(
+    southWest: LatLon,
+    northEast: LatLon,
+): Pair<LatLon, LatLon> {
+    val lat = (northEast.lat - southWest.lat) * MARGIN
+    val lon = (northEast.lon - southWest.lon) * MARGIN
+    return LatLon((southWest.lat - lat).coerceAtLeast(-90.0), (southWest.lon - lon).coerceAtLeast(-180.0)) to
+        LatLon((northEast.lat + lat).coerceAtMost(90.0), (northEast.lon + lon).coerceAtMost(180.0))
+}
+
+private const val GRID_SOURCE = "ostie-grid"
+private const val JUNCTION_SOURCE = "ostie-junction"
+private const val LABEL_SOURCE = "ostie-grid-labels"
+private const val SUB_GRID_SOURCE = "ostie-subgrid"
+private const val LABEL = "label"
+private const val COLOR = "#14213D"
+
+private const val VERTICAL = "vertical"
+
 /** The empty grid layers: added before the points, so it is drawn under them. */
 fun Style.addGrid() {
-    for ((id, width, opacity) in listOf(Triple(SUB_GRID_SOURCE, 0.8f, 0.5f), Triple(GRID_SOURCE, 1.2f, 0.65f))) {
+    for ((id, width, opacity) in listOf(
+        Triple(SUB_GRID_SOURCE, 0.8f, 0.5f),
+        Triple(JUNCTION_SOURCE, 4f, 0.85f),
+        Triple(GRID_SOURCE, 1.2f, 0.65f),
+    )) {
         addSource(GeoJsonSource(id))
         addLayer(
             LineLayer("$id-layer", id).withProperties(
@@ -88,21 +187,26 @@ fun Style.addGrid() {
             ),
         )
     }
-    addLayer(
-        SymbolLayer("$GRID_SOURCE-labels", GRID_SOURCE).withProperties(
-            PropertyFactory.textField(Expression.get(LABEL)),
-            // The only fonts shipped with the app.
-            PropertyFactory.textFont(arrayOf("NotoSans-Regular")),
-            PropertyFactory.textSize(14f),
-            PropertyFactory.textColor(COLOR),
-            PropertyFactory.textHaloColor("#FFFFFF"),
-            PropertyFactory.textHaloWidth(2f),
-            PropertyFactory.symbolPlacement(Property.SYMBOL_PLACEMENT_LINE),
-            PropertyFactory.symbolSpacing(220f),
-            // Upright on every line: a number is read, not followed.
-            PropertyFactory.textRotationAlignment(Property.TEXT_ROTATION_ALIGNMENT_VIEWPORT),
-        ),
-    )
+    addSource(GeoJsonSource(LABEL_SOURCE))
+    // Vertical lines are numbered from the top edge down, horizontal ones from the left edge across.
+    for ((vertical, anchor) in listOf(true to Property.TEXT_ANCHOR_TOP, false to Property.TEXT_ANCHOR_LEFT)) {
+        addLayer(
+            SymbolLayer("$LABEL_SOURCE-${if (vertical) "v" else "h"}", LABEL_SOURCE)
+                .withFilter(Expression.eq(Expression.get(VERTICAL), vertical))
+                .withProperties(
+                    PropertyFactory.textField(Expression.get(LABEL)),
+                    // The only fonts shipped with the app.
+                    PropertyFactory.textFont(arrayOf("NotoSans-Regular")),
+                    PropertyFactory.textSize(14f),
+                    PropertyFactory.textColor(COLOR),
+                    PropertyFactory.textHaloColor("#FFFFFF"),
+                    PropertyFactory.textHaloWidth(2f),
+                    PropertyFactory.textAnchor(anchor),
+                    PropertyFactory.textOffset(arrayOf(if (vertical) 0f else 0.3f, if (vertical) 0.3f else 0f)),
+                    PropertyFactory.textAllowOverlap(true),
+                ),
+        )
+    }
 }
 
 /** Draws the grid of what the map shows now, or clears it when it is hidden. */
@@ -112,35 +216,47 @@ fun MapLibreMap.drawGrid(
     shown: Boolean,
 ) {
     val style = style ?: return
-    val grid = if (shown) visibleGrid(widthPx, heightPx) else Grid()
+    var grid = Grid()
+    var labels = emptyList<GridLabel>()
+    if (shown) {
+        val seen = projection.visibleRegion.latLngBounds
+        // Beyond the poles or the antimeridian there is no LatLon: then there is no grid.
+        runCatching {
+            val sw = LatLon(seen.latitudeSouth, seen.longitudeWest)
+            val ne = LatLon(seen.latitudeNorth, seen.longitudeEast)
+
+            fun at(x: Float) =
+                projection.fromScreenLocation(PointF(x, heightPx / 2f)).let { LatLon(it.latitude, it.longitude) }
+            val (paddedSw, paddedNe) = padded(sw, ne)
+            grid = gridFor(paddedSw, paddedNe, UtmProjection.distanceMeters(at(0f), at(widthPx.toFloat())))
+            labels = labelsFor(grid.lines, sw, ne)
+        }
+    }
     style.getSourceAs<GeoJsonSource>(GRID_SOURCE)?.setGeoJson(gridFeatures(grid.lines))
     style.getSourceAs<GeoJsonSource>(SUB_GRID_SOURCE)?.setGeoJson(gridFeatures(grid.subLines))
-}
-
-private fun MapLibreMap.visibleGrid(
-    widthPx: Int,
-    heightPx: Int,
-): Grid {
-    fun at(x: Float) = projection.fromScreenLocation(PointF(x, heightPx / 2f)).let { LatLon(it.latitude, it.longitude) }
-    val seen = projection.visibleRegion.latLngBounds
-    val north = seen.latitudeNorth
-    val south = seen.latitudeSouth
-    val latMargin = (north - south) * MARGIN
-    val lonMargin = (seen.longitudeEast - seen.longitudeWest) * MARGIN
-    // Beyond the poles or the antimeridian there is no LatLon: then there is no grid.
-    return runCatching {
-        gridFor(
-            LatLon((south - latMargin).coerceAtLeast(-90.0), (seen.longitudeWest - lonMargin).coerceAtLeast(-180.0)),
-            LatLon((north + latMargin).coerceAtMost(90.0), (seen.longitudeEast + lonMargin).coerceAtMost(180.0)),
-            UtmProjection.distanceMeters(at(0f), at(widthPx.toFloat())),
-        )
-    }.getOrDefault(Grid())
+    style.getSourceAs<GeoJsonSource>(JUNCTION_SOURCE)?.setGeoJson(
+        FeatureCollection.fromFeatures(
+            grid.junctions.map { j ->
+                Feature.fromGeometry(LineString.fromLngLats(j.points.map { Point.fromLngLat(it.lon, it.lat) }))
+            },
+        ),
+    )
+    style.getSourceAs<GeoJsonSource>(LABEL_SOURCE)?.setGeoJson(
+        FeatureCollection.fromFeatures(
+            labels.map { l ->
+                Feature.fromGeometry(Point.fromLngLat(l.at.lon, l.at.lat)).also {
+                    it.addStringProperty(LABEL, l.text)
+                    it.addBooleanProperty(VERTICAL, l.kind == GridLine.Kind.EASTING)
+                }
+            },
+        ),
+    )
 }
 
 private fun gridFeatures(lines: List<GridLine>): FeatureCollection =
     FeatureCollection.fromFeatures(
         lines.map { line ->
             val geometry = LineString.fromLngLats(line.points.map { Point.fromLngLat(it.lon, it.lat) })
-            Feature.fromGeometry(geometry).also { it.addStringProperty(LABEL, line.label) }
+            Feature.fromGeometry(geometry)
         },
     )

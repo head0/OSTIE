@@ -6,6 +6,7 @@ import ostie.core.grid.Mgrs
 import ostie.core.grid.ShortRef
 import ostie.core.grid.UtmProjection
 import java.nio.file.Files
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -82,6 +83,34 @@ class GridOverlayTest {
 
         assertEquals(ref.kmEasting, labelBelow(GridLine.Kind.EASTING, utm.easting))
         assertEquals(ref.kmNorthing, labelBelow(GridLine.Kind.NORTHING, utm.northing))
+    }
+
+    @Test
+    fun F15_everyLineIsNumberedNearTheEdgeOfTheScreenAndTheJunctionIsThere() {
+        val sw = LatLon(49.58, 5.95)
+        val ne = LatLon(49.64, 6.05)
+        val (paddedSw, paddedNe) = padded(sw, ne)
+        val grid = gridFor(paddedSw, paddedNe, 7_000.0)
+        assertEquals(listOf(6.0), grid.junctions.map { it.lon })
+
+        val labels = labelsFor(grid.lines, sw, ne)
+        val tiny = 1e-6
+        assertTrue(labels.all { it.at.lat in sw.lat..ne.lat && it.at.lon in sw.lon..ne.lon })
+        val topBand = ne.lat - 0.1 * (ne.lat - sw.lat)
+
+        // Vertical lines: numbered at the top of the screen, in both zones.
+        val vertical = labels.filter { it.kind == GridLine.Kind.EASTING }
+        assertEquals(setOf(31, 32), vertical.map { it.zone }.toSet())
+        assertTrue(vertical.all { abs(it.at.lat - ne.lat) < tiny })
+
+        // Horizontal lines: at the left edge, or, for the pieces that stop at the junction, at its end.
+        val horizontal = labels.filter { it.kind == GridLine.Kind.NORTHING }
+        assertTrue(horizontal.any { it.zone == 31 && abs(it.at.lon - sw.lon) < tiny })
+        val atJunction = horizontal.filter { abs(it.at.lon - sw.lon) >= tiny }
+        assertTrue(atJunction.isNotEmpty())
+        assertTrue(atJunction.all { it.zone == 32 && abs(it.at.lon - 6.0) < 1e-4 })
+        // A horizontal number is never in the row of the vertical numbers.
+        assertTrue(horizontal.all { it.at.lat <= topBand })
     }
 
     @Test

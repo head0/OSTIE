@@ -36,6 +36,12 @@ data class GridLine(
     }
 }
 
+/** A limit between two UTM zones: [points] run south to north along the meridian [lon]. */
+data class ZoneJunction(
+    val lon: Double,
+    val points: List<LatLon>,
+)
+
 /** The MGRS grid lines of a view (F-15). Geometry only: drawing them is the app's job. */
 object GridLines {
     /** More lines than this in one view would be unreadable and slow: the request is refused. */
@@ -95,6 +101,40 @@ object GridLines {
         build(southWest, northEast, { range ->
             (roundValues(range, 1_000.0, 334) + roundValues(range, 1_000.0, 667)).sorted()
         }) { _, _, _ -> "" }
+
+    /**
+     * The limits between two UTM zones inside the box, as straight meridians: the seam of a paper
+     * map. Norway and Svalbard are handled (no limit at 6° E between 56° N and 64° N). A limit that
+     * stops at a layout latitude comes back in pieces.
+     */
+    fun zoneJunctions(
+        southWest: LatLon,
+        northEast: LatLon,
+    ): List<ZoneJunction> {
+        require(southWest.lat <= northEast.lat && southWest.lon <= northEast.lon) { "Box corners are swapped" }
+        val found = mutableListOf<ZoneJunction>()
+        for ((bottom, top) in LAYOUT_LATITUDES.toList().zipWithNext()) {
+            val south = max(southWest.lat, bottom)
+            val north = min(northEast.lat, top)
+            if (south >= north) continue
+            val middle = (south + north) / 2
+            // Between two layout latitudes the zone limits are meridians, all multiples of 3°.
+            var lon = (floor(southWest.lon / 3) + 1) * 3
+            while (lon < northEast.lon) {
+                val west = UtmProjection.zoneOf(LatLon(middle, lon - 0.001))
+                if (west != UtmProjection.zoneOf(LatLon(middle, lon + 0.001))) {
+                    val before = found.lastOrNull { it.lon == lon && it.points.last().lat == south }
+                    if (before == null) {
+                        found += ZoneJunction(lon, listOf(LatLon(south, lon), LatLon(north, lon)))
+                    } else {
+                        found[found.indexOf(before)] = ZoneJunction(lon, before.points + LatLon(north, lon))
+                    }
+                }
+                lon += 3
+            }
+        }
+        return found
+    }
 
     private fun build(
         southWest: LatLon,
