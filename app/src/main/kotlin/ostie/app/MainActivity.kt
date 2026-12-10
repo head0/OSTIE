@@ -9,6 +9,7 @@ import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.content.res.Configuration
+import android.graphics.PointF
 import android.hardware.GeomagneticField
 import android.hardware.input.InputManager
 import android.location.LocationListener
@@ -1431,8 +1432,12 @@ class MainActivity : ComponentActivity() {
                     dx: Int,
                     dy: Int,
                 ) {
+                    val m = map ?: return
                     val step = PAN_STEP_DP * resources.displayMetrics.density
-                    map?.scrollBy(-dx * step, -dy * step, 0)
+                    val centre = m.projection.toScreenLocation(m.cameraPosition.target ?: return)
+                    // moveCamera, not scrollBy: the position readout and the grid follow a camera move only.
+                    val to = m.projection.fromScreenLocation(PointF(centre.x + dx * step, centre.y + dy * step))
+                    m.moveCamera(CameraUpdateFactory.newLatLng(to))
                 }
 
                 override fun changed() {
