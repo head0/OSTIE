@@ -2,6 +2,7 @@ package ostie.app
 
 import android.content.Context
 import android.net.Uri
+import android.util.Log
 import ostie.core.map.CatalogueEntry
 import ostie.core.map.InstalledMap
 import ostie.core.map.MapFault
@@ -86,9 +87,12 @@ class MapFiles(
     }
 
     private fun write(index: MapIndex) {
-        val part = File(mapsDir, "$INDEX.part")
-        part.writeText(index.encode())
-        part.renameTo(File(mapsDir, INDEX))
+        try {
+            writeSafely(File(mapsDir, INDEX), index.encode())
+        } catch (e: IOException) {
+            // The previous index stays whole; a map file it misses is found again by settled().
+            Log.w("OSTIE", "Maps index not written", e)
+        }
     }
 
     @Synchronized
@@ -156,20 +160,22 @@ class MapFiles(
      * The world map, copied out of the app on first use or after an app update that changed it.
      * `null` for a build made without it (see tools/map). Slow the first time: not on the main thread.
      */
-    fun world(): File? {
-        val size =
-            try {
-                context.assets.openFd("map/$WORLD").use { it.length }
-            } catch (e: IOException) {
-                return null
+    fun world(): File? =
+        // One copy at a time, across the whole app: a screen rebuilt by Android has its own MapFiles (audit, finding 20).
+        synchronized(MapFiles) {
+            val size =
+                try {
+                    context.assets.openFd("map/$WORLD").use { it.length }
+                } catch (e: IOException) {
+                    return null
+                }
+            if (!worldFile.exists() || worldFile.length() != size) {
+                val part = File(worldFile.path + ".part")
+                context.assets.open("map/$WORLD").use { input -> part.outputStream().use { input.copyTo(it) } }
+                if (!part.renameTo(worldFile)) return null
             }
-        if (!worldFile.exists() || worldFile.length() != size) {
-            val part = File(worldFile.path + ".part")
-            context.assets.open("map/$WORLD").use { input -> part.outputStream().use { input.copyTo(it) } }
-            part.renameTo(worldFile)
+            worldFile
         }
-        return worldFile
-    }
 
     /**
      * Copies a map the user opened with OSTIE into the maps folder, as one more map on top (D-53).
