@@ -10,7 +10,7 @@ OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fo
 2. Au premier lancement, elle te propose des régions. Choisis-en une et télécharge-la, en Wi-Fi de préférence : une région pèse entre 70 et 400 Mo.
 3. C'est tout. La carte reste sur le téléphone et n'expire jamais.
 
-Pas de réseau, ou une carte faite ailleurs ? Allume le **Mode expert** (voir plus bas), puis sur l'écran **Cartes** la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux, son relief ni ses courbes de niveau.
+Pas de réseau, ou une carte faite ailleurs ? Allume le **Mode expert** (voir plus bas), puis sur l'écran **Cartes** la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux, son relief ni ses courbes de niveau. Quatre façons de faire ta propre carte : *Tes propres cartes, pas à pas* plus bas.
 
 ### Plusieurs cartes
 
@@ -97,6 +97,111 @@ Aussi pour les experts. Mobile Atlas Creator, QGIS et GDAL savent enregistrer un
 - Sur l'émulateur de test, un fichier de 43 Mo a pris environ 2 secondes.
 - OSTIE refuse, dit pourquoi et n'ajoute rien quand le fichier n'est pas un MBTiles, n'a pas de tuiles, mélange des types d'images, a des niveaux de zoom hors de 0 à 22 ou des limites hors du monde, contient plus de 500 000 tuiles, ou est abîmé ou coupé.
 - Comme une carte découpée, elle est faite d'images : pas de noms de lieux à chercher, pas de relief.
+
+### Tes propres cartes, pas à pas
+
+Quatre façons d'avoir une carte qui n'est pas dans la liste des régions. Toutes demandent le **mode expert** activé (**Menu** → **Mode expert**). Ce qu'OSTIE refuse, et pourquoi, est dans les deux parties juste au-dessus.
+
+| Tu veux | Route | Il faut |
+| --- | --- | --- |
+| Une carte dessinée d'une zone de ton choix, comme les régions, faite de la même façon | 1. Une copie d'`OSTIE-Maps` | Un compte GitHub, un navigateur |
+| Une carte faite à partir de tes propres données, ou de n'importe quelle image du terrain | 2. QGIS | QGIS sur un ordinateur |
+| Une carte venue d'un serveur, préparée sur un ordinateur | 3. Mobile Atlas Creator | Mobile Atlas Creator (et Java) sur un ordinateur |
+| Des photos aériennes | 4. Une source ouverte, découpée sur le téléphone | Du réseau sur le téléphone pendant la découpe |
+
+#### 1. Ta propre région, faite comme les autres
+
+Les régions du catalogue sont fabriquées par le dépôt `OSTIE-Maps` sur GitHub. Une copie de ce dépôt fabrique tes propres régions, avec les mêmes outils et le même style.
+
+1. Sur github.com, ouvre `head0/OSTIE-Maps`. Si ce n'est pas le tien, clique **Fork** (en haut à droite), puis **Create fork** : tu as maintenant ta propre copie. Dans cette copie, ouvre l'onglet **Actions** et clique **I understand my workflows, go ahead and enable them**.
+2. Ouvre le fichier `regions.json` et clique le crayon (**Edit this file**).
+3. Juste après la ligne `"regions": [`, colle ce bloc :
+
+   ```json
+       {
+         "id": "my-area",
+         "name": "My area",
+         "maxzoom": 15,
+         "osm": ["europe/france/lorraine"],
+         "elevation": "rgealti",
+         "polygon": [[6.15, 49.08], [6.25, 49.08], [6.25, 49.15], [6.15, 49.15], [6.15, 49.08]]
+       },
+   ```
+
+   Tu dois voir ton bloc au-dessus de celui de `luxembourg`, avec le même retrait.
+4. Adapte-le à ta zone :
+   - `id` : un nom court en minuscules, avec des tirets, sans espace. `name` : le nom affiché dans l'appli.
+   - `polygon` : les coins de ta zone, chacun en `[longitude, latitude]`, le dernier identique au premier. Sur openstreetmap.org, un clic droit → **Afficher l'adresse** donne *latitude, longitude* d'un endroit (attention, dans l'autre ordre). Commence petit : 0,1° fait environ 7 à 11 km.
+   - `osm` : l'extrait Geofabrik qui couvre la zone (son chemin sur download.geofabrik.de sans `-latest.osm.pbf`), pour les noms de lieux : `europe/luxembourg`, `europe/france/lorraine`, `europe/france/alsace`…
+   - `elevation` : `rgealti` en France, `lidar-lu` au Luxembourg. La vérification de *Build one region* ci-dessous a besoin de l'un des deux.
+5. Clique **Commit changes…**, choisis **Create a new branch for this commit**, garde le nom proposé par GitHub, puis **Propose changes**. Inutile d'ouvrir la pull request qu'il propose ensuite.
+6. Ouvre **Actions** → **Build one region** (à gauche) → **Run workflow**. Dans *Use workflow from*, choisis ta nouvelle branche ; dans *Id of the region*, tape ton `id`. Clique le bouton vert **Run workflow**.
+7. Attends. Au bout d'une minute une ligne apparaît avec un point jaune ; il devient une coche verte quand les fichiers sont prêts (environ 3 minutes pour la zone d'exemple, 7 km × 8 km, dont la carte pèse 6 Mo). Une croix rouge : clique dessus, l'étape en rouge dit pourquoi (souvent une faute de frappe dans `regions.json`).
+8. Clique sur l'exécution, descends tout en bas : sous **Artifacts**, clique ton `id` pour télécharger un zip. Décompresse-le sur l'ordinateur : `my-area.pmtiles` est la carte ; les autres fichiers sont son relief, ses courbes de niveau et ses noms de lieux.
+9. Envoie `my-area.pmtiles` sur le téléphone (câble USB dans `Download/`, ou par mail).
+10. Dans OSTIE : **Cartes** → **Importer un fichier carte…** → choisis-le. Tu dois voir *Carte installée*, et ta zone dessinée, au-dessus des autres.
+
+Bon à savoir :
+
+- Une carte importée depuis un fichier arrive pour l'instant **sans** ses noms de lieux, son relief ni ses courbes de niveau, même si le zip les contient.
+- Pour que ta copie publie ses régions chaque mois comme l'original, mets ton bloc sur la branche principale (à l'étape 5, **Commit directly to the main branch**) et lance **Actions** → **Publish maps** → **Run workflow** : il fabrique toutes les régions du fichier (jusqu'à deux heures) et les range dans **Releases**.
+- L'appli ne lit que le catalogue de `head0/OSTIE-Maps`. Pour une appli qui liste les régions de ta copie, une ligne d'une copie de l'appli OSTIE doit pointer vers `https://github.com/<ton compte>/OSTIE-Maps/releases/latest/download/catalogue.json` (`CATALOGUE_URL` dans `core/src/commonMain/kotlin/ostie/core/map/MapCatalogue.kt`), et cette copie fabrique son propre APK. Le README d'`OSTIE-Maps` explique le reste (autres sources, relief, vérifications).
+
+#### 2. De QGIS à un fichier MBTiles
+
+QGIS (gratuit, qgis.org) dessine toutes les données que tu as et enregistre ce qu'il montre en fichier MBTiles.
+
+1. Installe QGIS et ouvre-le avec un nouveau projet.
+2. Ajoute ce que tu veux voir : tes propres fichiers (glisse-les sur la fenêtre), ou une image du terrain venue d'un serveur : dans le panneau **Explorateur**, clic droit sur **XYZ Tiles** → **Nouvelle connexion…**, donne un nom, colle une des adresses de la route 4 dans **URL**, **OK**, puis double-clique la nouvelle ligne. N'utilise pas le serveur de tuiles d'OpenStreetMap pour ça : ses règles interdisent d'enregistrer ses tuiles en masse.
+3. Déplace et zoome la carte jusqu'à ce que ta zone remplisse la fenêtre.
+4. Menu **Traitement** → **Boîte à outils**. Dans son champ de recherche tape `xyz`, puis double-clique **Générer des tuiles XYZ (MBTiles)**.
+5. Remplis : **Emprise** → la flèche → **Utiliser l'emprise du canevas de carte** ; **Zoom minimum** 10 ; **Zoom maximum** 16 (chaque niveau de plus fait environ quatre fois la taille) ; **Format des tuiles** PNG ou JPG ; **Fichier de sortie** → **Enregistrer vers un fichier…**, un nom qui finit par `.mbtiles`.
+6. Clique **Exécuter**. La barre se remplit ; le journal finit par le nom de ton fichier. Quelques minutes pour une petite zone.
+7. Envoie le fichier sur le téléphone (câble USB dans `Download/`, ou mail).
+8. Touche-le et choisis **Ouvrir avec OSTIE**, ou dans OSTIE **Cartes** → **Importer un fichier carte…**. Tu dois voir *Conversion de … en carte… N %*, puis *Carte installée*.
+
+#### 3. De Mobile Atlas Creator à un fichier MBTiles, ou un fichier source
+
+Mobile Atlas Creator (gratuit, demande Java) télécharge une zone depuis un serveur de cartes et la range dans un fichier. Ses sources de cartes sont de petits fichiers `.xml` ; ces mêmes fichiers s'ouvrent dans OSTIE comme une source à découper sur le téléphone.
+
+**Un fichier MBTiles :**
+
+1. Écris un fichier source pour le serveur (l'exemple d'*Une source depuis un fichier* plus haut, avec une adresse de la route 4) et mets-le dans le dossier `mapsources` de Mobile Atlas Creator. Lance Mobile Atlas Creator : la source est dans la liste **Map source**. Choisis-la.
+2. Quand il demande un nouvel atlas, choisis le format **MBTiles SQLite** (plus tard : menu **Atlas** → **Convert Atlas Format**).
+3. Coche les niveaux de zoom voulus sous **Zoom Levels** (par exemple 10 à 16).
+4. Sur la carte, trace un rectangle sur ta zone. **Add selection**.
+5. **Create atlas**. Une fenêtre montre le téléchargement ; à la fin, **Open Atlas Folder** montre le fichier `.mbtiles` (dans le dossier `atlases`).
+6. Envoie-le sur le téléphone et ouvre-le avec OSTIE, comme aux étapes 7 et 8 de la route 2.
+
+**Un fichier source, pour découper sur le téléphone à la place :**
+
+1. Envoie le même fichier source `.xml` sur le téléphone (mail ou câble USB).
+2. Touche-le et choisis **Ouvrir avec OSTIE**, ou **Cartes** → **Importer un fichier carte…**. Tu dois voir sa ligne parmi les sources de l'écran Cartes, avec ses zooms.
+3. Continue comme aux étapes 2 à 4 d'*Une carte venue d'un autre serveur* (mettre la zone à l'écran, **Découper cette vue**, choisir le détail, **Télécharger**).
+
+ATAK utilise les mêmes fichiers sources : un fichier reçu d'un utilisateur d'ATAK s'ouvre de la même façon.
+
+#### 4. Des photos aériennes d'une source ouverte
+
+Deux services publics donnent des photos aériennes sans clé. Copie une adresse exactement comme elle est écrite. **Vérifie les conditions d'utilisation du fournisseur** avant de garder ses photos : ce choix est le tien, OSTIE ne fournit aucune de ces adresses.
+
+- France, photos aériennes de l'IGN (20 cm, Licence Ouverte) :
+  ```
+  https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}
+  ```
+- France, Plan IGN (la carte dessinée de l'IGN, ouverte) :
+  ```
+  https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}
+  ```
+- Luxembourg, dernières photos aériennes (CC0) :
+  ```
+  https://wmts1.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg
+  ```
+
+1. Mets l'adresse sur le téléphone : envoie-toi ce guide ou l'adresse par mail ou message, puis copie-la là-bas (appui long → **Copier**).
+2. Dans OSTIE : **Cartes** → **Ajouter une source de carte…**. Donne un nom (*Photos IGN*), colle l'adresse, valide. Tu dois voir sa ligne parmi les sources.
+3. Mets ta zone à l'écran, puis continue comme aux étapes 3 et 4 d'*Une carte venue d'un autre serveur* : **Découper cette vue**, choisis le détail, **Télécharger**. Une zone de 10 km × 10 km jusqu'à *fin* (zoom 17, 0,8 m par point) fait environ 3 400 tuiles et 75 Mo.
+4. Tu dois voir *Carte installée* et la photo au-dessus. Pour voir la carte dessinée par-dessus, voir *Voir deux cartes à la fois* plus haut.
 
 ### Garder OSTIE utilisable par-dessus l'écran de verrouillage
 

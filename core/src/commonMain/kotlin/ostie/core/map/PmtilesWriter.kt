@@ -30,7 +30,7 @@ object PmtilesWriter {
         val maxZoom: Int,
         val southWest: LatLon,
         val northEast: LatLon,
-        /** Whether the tiles lie in the order of the table; an imported file keeps the order it came in (C7b). */
+        /** Whether the tiles lie in the order of the table, one after the other: see [clustered]. */
         val clustered: Boolean = true,
     )
 
@@ -45,6 +45,20 @@ object PmtilesWriter {
 
     private fun ByteArray.startsWith(vararg bytes: Int): Boolean =
         size >= bytes.size && bytes.indices.all { this[it] == bytes[it].toByte() }
+
+    /**
+     * Whether tiles listed by [entries] (in tile order) lie in that order in the data, one after the
+     * other: what the header's clustered flag promises. False after tiles were tried again (A5) or
+     * when an import (C7b) read them in another order.
+     */
+    fun clustered(entries: List<Relief.Entry>): Boolean {
+        var next = 0L
+        for (entry in entries) {
+            if (entry.offset != next) return false
+            next += entry.length
+        }
+        return true
+    }
 
     /** A directory, not yet compressed: the reverse of [Relief.directory]. Entries in tile order. */
     fun directory(entries: List<Relief.Entry>): ByteArray {

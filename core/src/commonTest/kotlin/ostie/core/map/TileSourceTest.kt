@@ -88,4 +88,17 @@ class TileSourceTest {
         assertNull(PmtilesWriter.imageType("<html>Not found".encodeToByteArray()))
         assertNull(PmtilesWriter.imageType(ByteArray(0)))
     }
+
+    @Test
+    fun C8_mapIsClusteredOnlyWhenItsTilesLieInTableOrder() {
+        // In table order, one after the other: a cut where every tile came the first time.
+        val inOrder = listOf(Relief.Entry(1, 0, 10, 1), Relief.Entry(2, 10, 5, 1), Relief.Entry(7, 15, 8, 1))
+        assertTrue(PmtilesWriter.clustered(inOrder))
+        assertTrue(PmtilesWriter.clustered(emptyList()))
+        // Tile 2 was tried again (block A5): its bytes come last, after tile 7's.
+        val retried = listOf(Relief.Entry(1, 0, 10, 1), Relief.Entry(2, 18, 5, 1), Relief.Entry(7, 10, 8, 1))
+        assertFalse(PmtilesWriter.clustered(retried))
+        // A gap between two tiles is not the order of the table either.
+        assertFalse(PmtilesWriter.clustered(listOf(Relief.Entry(1, 0, 10, 1), Relief.Entry(2, 12, 5, 1))))
+    }
 }
