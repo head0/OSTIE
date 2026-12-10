@@ -163,23 +163,29 @@ object MapStyle {
             if (linesOnly && id == WATER_AREA) {
                 copy.put("type", "line").put("paint", JSONObject().put("line-color", WATER_EDGE).put("line-width", 1.2))
             }
+            if (linesOnly && id == PATHS_HALO) copy.put("paint", softHalo())
             layers.put(copy)
         }
     }
 
-    /** A wide pale line under a contour, so that it reads over a dark forest as well as over bare ground (D-55). */
+    /** A pale line under a contour, so that it reads over a dark forest as well as over bare ground (D-55). */
     private fun contoursHalo(
         line: JSONObject,
         source: String,
         suffix: String,
-    ): JSONObject {
-        val halo = JSONObject(line.toString()).put("id", line.getString("id") + "-halo" + suffix).put("source", source)
-        val width = JSONArray("[\"interpolate\",[\"linear\"],[\"zoom\"],11,2,13,3,16,4.2]")
-        return halo.put(
-            "paint",
-            JSONObject().put("line-color", "#FFFFFF").put("line-opacity", 0.55).put("line-width", width),
-        )
-    }
+    ): JSONObject =
+        JSONObject(line.toString())
+            .put("id", line.getString("id") + "-halo" + suffix)
+            .put("source", source)
+            .put("paint", softHalo())
+
+    /** The pale edge under a line in lines only: thin, faint and blurred, so a photo still shows around it (D-62). */
+    private fun softHalo() =
+        JSONObject()
+            .put("line-color", "#FFFFFF")
+            .put("line-opacity", 0.4)
+            .put("line-blur", 1)
+            .put("line-width", JSONArray("[\"interpolate\",[\"linear\"],[\"zoom\"],10,1.4,13,2,16,3]"))
 
     private fun cover(
         sw: LatLon,
@@ -208,5 +214,6 @@ object MapStyle {
     // What lines only drops (D-55): the ground colours. Water keeps its edge; buildings, roads, paths and names stay.
     private val GROUND_LAYERS = setOf("earth", "forest", "landuse")
     private const val WATER_AREA = "water"
+    private const val PATHS_HALO = "paths-halo"
     private const val WATER_EDGE = "#2F7FBF"
 }

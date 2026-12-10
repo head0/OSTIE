@@ -29,8 +29,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import java.text.NumberFormat
 import ostie.core.map.CatalogueEntry
 import ostie.core.map.CatalogueFile
+import ostie.core.map.CutDetail
 import ostie.core.map.InstalledMap
 import ostie.core.map.MapPart
 import ostie.core.map.SeeThrough
@@ -411,6 +413,25 @@ private fun Field(
     }
 }
 
+/** One end of a cut's detail, in words and in ground metres per point (D-62). */
+@Composable
+private fun cutDetail(
+    line: Int,
+    zoom: Int,
+    latitude: Double,
+): String {
+    val words =
+        when (CutDetail.of(zoom)) {
+            CutDetail.WIDE -> R.string.cut_level_wide
+            CutDetail.AREA -> R.string.cut_level_area
+            CutDetail.GROUND -> R.string.cut_level_ground
+            CutDetail.FINE -> R.string.cut_level_fine
+            CutDetail.VERY_FINE -> R.string.cut_level_very_fine
+        }
+    val metres = NumberFormat.getInstance().format(CutDetail.metresPerPoint(zoom, latitude))
+    return stringResource(line, stringResource(words), metres)
+}
+
 @Composable
 private fun Cutting(
     maps: MapsController,
@@ -420,11 +441,11 @@ private fun Cutting(
     BasicText(stringResource(R.string.cut_title, state.source.name), style = TEXT.copy(fontWeight = FontWeight.Bold))
     BasicText(stringResource(R.string.cut_area), style = MUTED)
     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-        BasicText(
-            stringResource(R.string.cut_detail, state.area.minZoom, state.area.maxZoom),
-            style = TEXT,
-            modifier = Modifier.weight(1f),
-        )
+        Column(Modifier.weight(1f)) {
+            val latitude = (state.area.southWest.lat + state.area.northEast.lat) / 2
+            BasicText(cutDetail(R.string.cut_detail_from, state.area.minZoom, latitude), style = TEXT)
+            BasicText(cutDetail(R.string.cut_detail_to, state.area.maxZoom, latitude), style = TEXT)
+        }
         PanelButton("▲", primary = false) { maps.detail(1) }
         PanelButton("▼", primary = false) { maps.detail(-1) }
     }

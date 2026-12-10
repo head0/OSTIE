@@ -81,7 +81,7 @@ To see two maps at once, the see-through map or the lines-only map must be the o
 
 ### Cut this view (expert)
 
-Opened from a source's line. It says that the area is what the map shows now, then **Detail: zoom N to M**, changed with the arrows, with the number of tiles and the approximate weight. **Download** (A), **Back**. More than 20,000 tiles is refused.
+Opened from a source's line. It says that the area is what the map shows now, then the detail in words and metres per point, **From:** the view on screen **To:** the finest level, changed with the arrows (since block 1e), with the number of tiles and the approximate weight. **Download** (A), **Back**. More than 20,000 tiles is refused.
 
 ### Add a map source (expert)
 

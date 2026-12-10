@@ -37,7 +37,7 @@ Pour les experts : c'est caché tant que le mode expert est éteint (voir plus b
 Sur **Cartes**, une carte du téléphone a un **aspect**, affiché sous son nom et sur la touche **SELECT**. **SELECT** le change :
 
 - **Une carte découpée depuis un serveur de photos ou de tuiles (carte image) :** opaque → 60 % → 30 % → *à moi* → opaque. Une carte image transparente laisse voir la carte dessous : mets-la **au-dessus** de la carte à voir à travers (**A · Passer au-dessus**). Le palier *à moi* est une valeur que tu règles : la carte étant sur ce palier, **gauche** et **droite** la changent de 10 % (de 10 à 90 %) ; c'est la même valeur pour toutes les cartes.
-- **Une carte dessinée (une région toute faite) :** complète → *traits seuls* → complète. Les traits seuls enlèvent les couleurs du sol et l'ombrage du relief et gardent chemins, routes, courbes de niveau, rivières, bâtiments et noms de lieux, avec un liseré clair pour rester lisibles sur la forêt sombre comme sur un sol clair. Mets-la au-dessus d'une photo pour lire la photo avec les traits de la carte.
+- **Une carte dessinée (une région toute faite) :** complète → *traits seuls* → complète. Les traits seuls enlèvent les couleurs du sol et l'ombrage du relief et gardent chemins, routes, courbes de niveau, rivières, bâtiments et noms de lieux, avec un liseré clair, fin et doux, pour rester lisibles sur la forêt sombre comme sur un sol clair. Mets-la au-dessus d'une photo pour lire la photo avec les traits de la carte.
 
 La recherche, l'altitude, le profil et la ligne de vue ne changent pas.
 
@@ -50,7 +50,17 @@ C'est pour les experts : les lignes ci-dessous sont cachées tant que le mode ex
 1. **Cartes** → **Ajouter une source de carte…** : donne-lui un nom et colle son adresse. Ça se fait une seule fois.
 2. Affiche à l'écran la zone que tu veux, au zoom de départ que tu veux.
 3. **Cartes** → la ligne de ta source (**Découper cette vue**) → **A · Découper**.
-4. Choisis le détail avec les flèches (ou ▲ ▼) : le panneau annonce le nombre de tuiles et le poids approximatif en Mo. **A · Télécharger**.
+4. Choisis le détail avec les flèches (ou ▲ ▼). Le panneau dit ce que la carte montrera, de la vue à l'écran (*De*) au détail le plus fin que tu demandes (*À*), et combien de mètres de terrain couvre un point de l'image :
+
+   | Dans le panneau | Ce qu'on y voit |
+   | --- | --- |
+   | vue large | villes et grandes routes |
+   | secteur | villages et routes |
+   | terrain | pistes et bâtiments |
+   | fin | maisons et sentiers |
+   | très fin | arbres et voitures |
+
+   Il annonce aussi le nombre de tuiles et le poids approximatif en Mo. **A · Télécharger**.
 
 Bon à savoir :
 

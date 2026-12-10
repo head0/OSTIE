@@ -81,7 +81,7 @@ Pour voir deux cartes à la fois, la carte transparente ou la carte en traits se
 
 ### Découper cette vue (expert)
 
-Ouvert depuis la ligne d'une source. Il dit que la zone est ce que la carte affiche maintenant, puis **Détail : zoom N à M**, qu'on change avec les flèches, avec le nombre de tuiles et le poids approximatif. **Télécharger** (A), **Retour**. Plus de 20 000 tuiles, c'est refusé.
+Ouvert depuis la ligne d'une source. Il dit que la zone est ce que la carte affiche maintenant, puis le détail en mots et en mètres par point, **De :** la vue à l'écran **À :** le niveau le plus fin, qu'on change avec les flèches (depuis le bloc 1e), avec le nombre de tuiles et le poids approximatif. **Télécharger** (A), **Retour**. Plus de 20 000 tuiles, c'est refusé.
 
 ### Ajouter une source de carte (expert)
 

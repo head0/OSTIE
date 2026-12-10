@@ -94,7 +94,13 @@
     <string name="source_no_answer">This source gave no map image for this area. Check its address.</string>
     <string name="cut_title">Cut out of %1$s</string>
     <string name="cut_area">The area is what the map shows now.</string>
-    <string name="cut_detail">Detail: zoom %1$d to %2$d</string>
+    <string name="cut_detail_from">From: %1$s (%2$s m per point)</string>
+    <string name="cut_detail_to">To: %1$s (%2$s m per point)</string>
+    <string name="cut_level_wide">wide view, towns and main roads</string>
+    <string name="cut_level_area">area, villages and roads</string>
+    <string name="cut_level_ground">terrain, tracks and buildings</string>
+    <string name="cut_level_fine">fine, houses and footpaths</string>
+    <string name="cut_level_very_fine">very fine, single trees and cars</string>
     <string name="cut_measuring">%1$d tiles, measuring…</string>
     <string name="cut_size">%1$d tiles, about %2$d MB</string>
     <string name="cut_too_many">Too much: ask for less detail, or zoom the map in first.</string>
