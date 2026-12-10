@@ -448,3 +448,23 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Same repository:** OSTIE changes course; no new repository, no new name.
 **Team mode is shelved:** shared positions, push-to-talk and the mesh radio leave the plan. Their specifications, formats and test vectors stay in the repository as they are, so that coming back costs nothing. No code is written for them.
 **What it changes:** `docs/BRIEF.md`, `docs/specification.md` and `docs/PLAN-phase2.md` still describe the former course; they are rewritten in a block of their own, which Hugo validates. The blocks about the map, one's own maps and the track stay valid.
+
+### D-70 — One interface design for Android and iPhone · accepted · 10/12/2026
+**Choice (Hugo):** the interface is designed once for both platforms: same layout, same words. Each platform keeps its own safe areas and its own back gesture. The physical keys of D-64 (volume keys) exist on Android only, so every action is also reachable on screen.
+**Scope:** design only. No iPhone code is planned; the design must simply not block it.
+
+### D-71 — Actions start from a wheel at the crosshair; the menu keeps the lists · accepted · 10/12/2026
+**Context:** D-62 asked for a mock-up before any interface code; D-64 gave it a menu in two groups. After D-67 Hugo asked to redo the menus from the best ideas of TacSync and of the offline map apps.
+**Choice (Hugo, among three: the wheel, the list menu of D-64, a fixed toolbar):** one large button, or a long press on the map, opens a wheel of eight large actions around the crosshair: Point, Go there, Measure, Line, Keep the map, Area, Track, Copy position. The menu keeps what is a list or a setting: my points, tracks and drawings, my maps, import and export, lock the screen, settings, guide.
+**What it changes, once the mock-up is validated and coded** (until then the app stays as it is):
+- D-44: an action no longer needs a menu line; it is on the wheel, which the direction pad and the volume keys also drive.
+- D-64, point 1: the two groups *Actions* and *My data* give way to the wheel and a short menu. Point 4: *Point* on the wheel opens the symbols with the plain point chosen, or the sheet of the point under the crosshair. Point 7: a long press on Volume + opens the wheel instead of the symbols; the rest stays.
+- D-64, points 3, 5, 6, 8 and 9 stay: My position and Search are map buttons, one chosen view for the maps, the narrow Map panel, tracks shown by choice, everything usable with gloves or the direction pad.
+**Mock-up:** [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). It awaits Hugo's validation; nothing is coded from it before.
+**Open, to settle on the mock-up:** the style, *Instrument* or *Plain* (Hugo asked to see both); which eight actions sit on the wheel; the red night theme.
+
+### D-72 — Expert mode goes; the mock-up also draws four tools not coded yet · accepted · 10/12/2026
+**Choice (Hugo):**
+1. Expert mode is removed. Since D-67 one's own maps are the heart of the app: keeping an area, opening a map file and the map sources are visible to everyone, in *My maps*. The four views of the maps are for everyone. *Over the lock screen* becomes a setting (Android only).
+2. The mock-up draws four tools that are not coded: lines and areas (F-20), import and export of GPX, KML and GeoJSON (F-18), a screen lock against touches in a pocket, and a compass ring with status pills chosen by the user.
+**What it changes:** D-51 and D-64, point 2 (the expert switch and the *Expert ›* line); D-64, point 6 (two views were expert only). Drawing a tool in the mock-up gives it a place in the interface; it does not put it in the plan, and D-68 still decides what is coded and when.
