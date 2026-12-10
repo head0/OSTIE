@@ -7,7 +7,7 @@ OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fo
 ## 1. Démarrer
 
 1. Installe l'appli (le fichier `.apk`) et ouvre-la.
-2. Au premier lancement, elle te propose des régions. Choisis-en une et télécharge-la, en Wi-Fi de préférence : une région pèse entre 70 et 400 Mo.
+2. Au premier lancement, elle ouvre **Mes cartes** sur les régions. Choisis-en une et télécharge-la, en Wi-Fi de préférence : une région pèse entre 70 et 400 Mo.
 3. C'est tout. La carte reste sur le téléphone et n'expire jamais.
 
 Pas de réseau, ou une carte faite ailleurs ? Sur **Mes cartes** la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux, son relief ni ses courbes de niveau. Quatre façons de faire ta propre carte : *Tes propres cartes, pas à pas* plus bas.
@@ -205,7 +205,7 @@ Deux services publics donnent des photos aériennes et une carte sans clé. Voic
 
 ### Garder OSTIE utilisable par-dessus l'écran de verrouillage
 
-**Menu** → **Sur écran verrouillé** (la ligne dit *non*) l'allume ; la même ligne l'éteint. C'est éteint au départ et le choix est gardé après un redémarrage.
+**Menu** → **Réglages** → **Sur écran verrouillé** (la ligne dit *non*) l'allume ; la même ligne l'éteint. L'avertissement ci-dessous est écrit juste sous la ligne. C'est éteint au départ et le choix est gardé après un redémarrage. La ligne est aussi dans **Toutes les actions**.
 
 Quand c'est allumé, l'écran s'éteint comme d'habitude, et en rallumant le téléphone tu retrouves OSTIE tout de suite, sans taper le mot de passe. **Quiconque rallume le téléphone voit ta carte, ta position et tes points sans le mot de passe.** Le téléphone reste verrouillé pour tout le reste : la touche Accueil ou une autre application demande le mot de passe. Importer un fichier carte ouvre le sélecteur de fichiers du téléphone, qui demande d'abord le mot de passe.
 
@@ -243,7 +243,7 @@ Touche une action pour la faire ; touche la carte autour, ou **Retour**, pour fe
 
 ### Le menu court
 
-**Menu** ouvre un menu court : **Mes points et traces**, **Mes cartes** et **Toutes les actions**. **Toutes les actions** est le menu de toutes les actions, en trois groupes, comme avant : dans ce guide, **Menu** → **Grille** veut dire **Menu** → **Toutes les actions** → **Grille**. **Retour** (ou **B**) y ramène au menu court.
+**Menu** ouvre un menu court : **Mes points et traces**, **Mes cartes**, **Réglages** et **Toutes les actions**. **Toutes les actions** est le menu de toutes les actions, en trois groupes, comme avant : dans ce guide, **Menu** → **Grille** veut dire **Menu** → **Toutes les actions** → **Grille**. **Retour** (ou **B**) y ramène au menu court.
 
 ### Mes points et traces
 
@@ -257,9 +257,22 @@ Touche une ligne (ou **OK**) pour ouvrir sa fiche :
 
 **Supprimer** demande d'abord, sur **Annuler** : va à droite sur **Supprimer** et valide. Une trace en cours d'enregistrement s'arrête quand on la supprime. **Renommer** ouvre le clavier ; **OK** (ou la coche du clavier) garde le nouveau nom. **Retour** revient d'un écran ; la croix ferme tout.
 
+### Réglages
+
+**Menu** → **Réglages** rassemble ce qui n'a pas d'autre place (bloc I4). Une coche marque le choix en cours ; une ligne *oui* ou *non* change à chaque appui.
+
+- **Thème** : Jour, Nuit, Nuit rouge (plus bas).
+- **Format de position** : MGRS, Lat, lon ou D° M′ S″, chacun avec la position du réticule écrite dedans. C'est le format affiché en haut à gauche.
+- **Sur la carte** : Grille, *oui* ou *non*.
+- **Ce téléphone** : Sur écran verrouillé, avec ce que cela laisse voir écrit dessous (*Garder OSTIE utilisable par-dessus l'écran de verrouillage*, plus haut).
+- **Touches de volume ›** : ce que font Volume + et Volume −, en appui court et long. Il n'y a rien à choisir.
+- **À propos, licences ›** : la version d'OSTIE, sa licence, d'où viennent les données des cartes.
+
+Le relief et les courbes de niveau sont dans le panneau Carte. Chaque choix est gardé après un redémarrage, là où il l'était avant.
+
 ### Jour, nuit, nuit rouge
 
-**Menu** → **Thème** (la ligne dit *jour*, *nuit* ou *nuit rouge*) passe au thème suivant ; le choix est gardé après un redémarrage. **Nuit** assombrit la carte et les panneaux ; **nuit rouge** rend rouge toute la lumière d'OSTIE, pour des yeux habitués au noir. La barre du téléphone (heure, batterie) ne change pas.
+**Menu** → **Réglages** → **Thème** : **Jour**, **Nuit** ou **Nuit rouge** ; le choix est gardé après un redémarrage. Depuis le bloc I4, le thème n'est plus une ligne de **Toutes les actions**. **Nuit** assombrit la carte et les panneaux ; **nuit rouge** rend rouge toute la lumière d'OSTIE, pour des yeux habitués au noir. La barre du téléphone (heure, batterie) ne change pas.
 
 ## 3. Les gestes de base
 
@@ -295,11 +308,11 @@ Dans la recherche, tu peux taper :
 - **des coordonnées**, dans le format que tu veux : `32U KV 92814 99399`, `92 99-6`, `49.6116, 6.1319`, `49°36'42"N 6°07'55"E`. Point ou virgule, les deux marchent ;
 - **le nom d'un de tes points** : `Point 3`.
 
-Le bouton **123** passe sur un clavier de chiffres à grosses touches, **ABC** revient au clavier complet.
+Le bouton **123** ouvre le pavé de chiffres d'OSTIE, aux touches assez grosses pour des gants : les chiffres, le point, un espace et une touche qui efface le dernier signe. `92 99 6` (un espace pour le tiret) et `49.6116 6.1319` se tapent dessus. En paysage, le pavé se met à côté des résultats. **ABC** ramène le clavier du téléphone.
 
 Chaque résultat affiche sa distance. Si elle est énorme, tu as sans doute fait une faute de frappe.
 
-Les lieux et adresses viennent d'un fichier téléchargé avec la région. Si la recherche ne trouve aucun nom, retélécharge ta région (**Cartes**).
+Les lieux et adresses viennent d'un fichier téléchargé avec la région. Si la recherche ne trouve aucun nom, retélécharge ta région (**Mes cartes**).
 
 ## 5. Les points et leurs symboles
 
@@ -339,13 +352,13 @@ Pour finir : **Menu** → **Fin de mesure**.
 
 ## 8. Donner ma position à quelqu'un
 
-Touche la position en haut à gauche (ou **Menu** → **Formats de position**). Tu vois la même position écrite de trois façons :
+Touche la position en haut à gauche (ou **Menu** → **Formats de position**). Le panneau **Formats de position** montre la même position écrite de trois façons, le format affiché maintenant coché :
 
 - **MGRS** : pour quelqu'un qui a une carte militaire ou OSTIE ;
 - **latitude, longitude** : pour les secours, Google Maps et à peu près tout le reste ;
 - **degrés, minutes, secondes** : pour un GPS de randonnée ou marin.
 
-**A · Copier** la met dans le presse-papiers, prête à coller dans un message. **X · Afficher** change le format affiché en haut à gauche.
+Touche une ligne, ou vas-y avec les flèches, puis **A · Copier** la met dans le presse-papiers, prête à coller dans un message, et **X · Afficher** change le format affiché en haut à gauche (comme **Réglages** → **Format de position**).
 
 ## 9. Le cap et la flèche
 

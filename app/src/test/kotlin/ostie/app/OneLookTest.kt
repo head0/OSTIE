@@ -57,7 +57,9 @@ class OneLookTest {
                 .toSet()
         val used =
             sheets
-                .flatMap { name -> Regex("""Look\.(\w+)""").findAll(source(name)).map { it.groupValues[1] }.toList() }
+                // The one exception: the keys of the search's digit pad are big, for gloves (block I4).
+                .map { source(it).replace(PAD_SIZE, "") }
+                .flatMap { text -> Regex("""Look\.(\w+)""").findAll(text).map { it.groupValues[1] }.toList() }
                 .filter { it in sizes }
                 .toSet()
         assertEquals(setOf("LINE", "SMALL"), used)
@@ -137,3 +139,6 @@ class OneLookTest {
         return (light + 0.05) / (dark + 0.05)
     }
 }
+
+/** The search pad's keys, the one big text of the panels. */
+private const val PAD_SIZE = "Look.BIG * 1.3f"

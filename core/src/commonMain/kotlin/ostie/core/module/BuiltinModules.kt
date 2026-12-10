@@ -39,7 +39,8 @@ object BuiltinModules {
                 Action(POSITION_FORMATS, "Position: formats and copy", Button.FN),
                 Action(MEASURE, "Measure from the crosshair, or stop"),
                 Action(GRID, "Show or hide the grid"),
-                Action(THEME, "Day, night or red night theme"),
+                // Since block I4 the theme is chosen in Settings, with the position format and the rest.
+                Action(SETTINGS, "Settings: theme, position format, grid, over the lock screen, about"),
                 // Expert mode is gone (D-72): what it hid is there for everyone.
                 Action(LOCK_SCREEN, "Stay usable over the lock screen, or not"),
                 // There are more actions than buttons: the others are in a menu.
@@ -81,7 +82,7 @@ object BuiltinModules {
     const val MEASURE = "navigation.measure"
     const val MENU = "navigation.menu"
     const val GRID = "navigation.grid"
-    const val THEME = "navigation.theme"
+    const val SETTINGS = "navigation.settings"
     const val LOCK_SCREEN = "navigation.lock-screen"
     const val TRACK = "notebook.track"
     const val POINT_SYMBOL = "notebook.point-symbol"

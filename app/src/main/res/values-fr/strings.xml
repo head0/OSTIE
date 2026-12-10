@@ -229,4 +229,15 @@
     <string name="menu_next_view">Vue suivante</string>
     <string name="menu_map_panel">Vue et couches de carte</string>
     <string name="keep_frame_hint">Le cadre sur la carte est la zone gardée</string>
+    <string name="settings">Réglages</string>
+    <string name="format_mgrs">MGRS</string>
+    <string name="format_decimal">Lat, lon</string>
+    <string name="format_dms">D° M′ S″</string>
+    <string name="position_format">Format de position</string>
+    <string name="this_phone">Ce téléphone</string>
+    <string name="volume_keys">Touches de volume</string>
+    <string name="about">À propos, licences</string>
+    <string name="volume_keys_text">Volume + court : pose un point au réticule. Long : ouvre la roue d\'actions.\nVolume − court : la vue suivante des cartes. Long : ouvre le panneau Carte.\nDans une liste ou la roue, Volume + et Volume − passent d\'une ligne ou d\'une action à la suivante.</string>
+    <string name="about_text">OSTIE %1$s\nLogiciel libre sous licence GNU GPL, version 3.\nDonnées des cartes : © les contributeurs d\'OpenStreetMap, et les fournisseurs de chaque carte, nommés sous le (i) de la carte.\nCartes dessinées avec MapLibre.</string>
+    <string name="search_title">Chercher</string>
 </resources>

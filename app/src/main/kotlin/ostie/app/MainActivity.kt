@@ -89,7 +89,6 @@ class MainActivity : ComponentActivity() {
     private val registry = BuiltinModules.registry()
     private var position by mutableStateOf<MapPosition?>(null)
     private var search by mutableStateOf<SearchState?>(null)
-    private var formats by mutableStateOf<FormatsState?>(null)
     private var coordinateFormat by mutableStateOf(CoordinateFormat.MGRS)
     private var myLocation by mutableStateOf<LatLon?>(null)
     private var navTarget by mutableStateOf<LatLon?>(null)
@@ -174,13 +173,7 @@ class MainActivity : ComponentActivity() {
                     onCloseSearch = { search = null },
                     nav = navInfo(),
                     onRecenter = ::recenter,
-                    formats = formats,
-                    shownFormat = coordinateFormat,
                     onOpenFormats = ::openFormats,
-                    onSelectFormat = ::selectFormat,
-                    onCopyPosition = ::copyPosition,
-                    onShowFormat = ::showFormat,
-                    onCloseFormats = { formats = null },
                     measure = measure,
                     terrain = terrain,
                     menuGroups = menuGroups(),
@@ -444,7 +437,6 @@ class MainActivity : ComponentActivity() {
     private fun closePanels() {
         mapsPanel.close()
         search = null
-        formats = null
         menu = null
         symbols = null
         wheel = null
@@ -572,46 +564,38 @@ class MainActivity : ComponentActivity() {
 
     private val prefs by lazy { getSharedPreferences("ostie", MODE_PRIVATE) }
 
+    /** The position under the crosshair in every format, in the panel of the short menu (block I4). */
     private fun openFormats() {
         val place = crosshair() ?: return
         closePanels()
         keyCatcher.requestFocus()
-        formats = FormatsState(place, coordinateFormat.ordinal)
+        library.openFormats(place)
     }
 
-    private fun selectFormat(index: Int) {
-        formats = formats?.copy(selected = index.coerceIn(0, CoordinateFormat.entries.lastIndex))
-    }
+    /** What Settings shows: each value read where it is saved. */
+    private fun appSettings() =
+        AppSettings(themeSetting.theme, coordinateFormat, gridSetting.shown, lockScreenSetting.on)
 
-    /** Copies the position in the selected format, ready to paste in a message. */
-    private fun copyPosition() {
-        val state = formats ?: return
-        val text = CoordinateFormat.entries[state.selected].format(state.place)
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OSTIE", text))
-        toast(getString(R.string.copied))
-        formats = null
-    }
-
-    /** Makes the selected format the one the app shows, and remembers it. */
-    private fun showFormat() {
-        val state = formats ?: return
-        coordinateFormat = CoordinateFormat.entries[state.selected]
-        prefs.edit().putString(FORMAT_KEY, coordinateFormat.name).apply()
-        formats = null
-        updatePosition()
-    }
-
-    private fun handleFormatsKey(keyCode: Int): Boolean {
-        val state = formats ?: return false
-        when (keyCode) {
-            KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_VOLUME_UP -> selectFormat(state.selected - 1)
-            KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN -> selectFormat(state.selected + 1)
-            KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> copyPosition()
-            KeyEvent.KEYCODE_BUTTON_X -> showFormat()
-            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> formats = null
-            else -> return false
+    private fun setAppSettings(a: AppSettings) {
+        if (a.theme != themeSetting.theme) {
+            themeSetting.theme = a.theme
+            Look.palette = palette(a.theme)
         }
-        return true
+        if (a.format != coordinateFormat) {
+            coordinateFormat = a.format
+            prefs.edit().putString(FORMAT_KEY, coordinateFormat.name).apply()
+            updatePosition()
+        }
+        if (a.grid != gridSetting.shown) toggleGrid()
+        if (a.overLock != lockScreenSetting.on) {
+            lockScreenSetting.on = a.overLock
+            applyLockScreen()
+        }
+    }
+
+    private fun copyText(text: String) {
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OSTIE", text))
+        toast(getString(R.string.position_copied, text))
     }
 
     // --- My position (F-02) and navigation to a point (F-04) ---
@@ -790,7 +774,6 @@ class MainActivity : ComponentActivity() {
             tracking = track.recording,
             grid = gridSetting.shown,
             lockScreen = lockScreenSetting.on,
-            theme = themeSetting.theme,
         )
 
     // --- Grid (F-15, D-48) ---
@@ -854,6 +837,14 @@ class MainActivity : ComponentActivity() {
                 ) = magneticBearing(from, to)
 
                 override fun openMaps() = openChooser()
+
+                override fun settings() = appSettings()
+
+                override fun setSettings(s: AppSettings) = setAppSettings(s)
+
+                override fun copyText(text: String) = this@MainActivity.copyText(text)
+
+                override fun version(): String = packageManager.getPackageInfo(packageName, 0).versionName.orEmpty()
 
                 override fun openAllActions() = this@MainActivity.openAllActions()
 
@@ -922,6 +913,12 @@ class MainActivity : ComponentActivity() {
         library.openLayers()
     }
 
+    private fun openSettings() {
+        closePanels()
+        keyCatcher.requestFocus()
+        library.openSettings()
+    }
+
     /** Volume − short: the next view, said in a short message; without a photo, why not. */
     private fun nextViewOfMaps() {
         val next = nextView(viewSetting.mode, stack.hasPhoto)
@@ -974,11 +971,7 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun copyPlace(place: LatLon) {
-        val text = coordinateFormat.format(place)
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OSTIE", text))
-        toast(getString(R.string.position_copied, text))
-    }
+    private fun copyPlace(place: LatLon) = copyText(coordinateFormat.format(place))
 
     // --- Points with a symbol (F-03, D-14) ---
 
@@ -1186,7 +1179,6 @@ class MainActivity : ComponentActivity() {
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
         if (mapsPanel.state == null &&
-            formats == null &&
             menu == null &&
             symbols == null &&
             wheel == null &&
@@ -1200,7 +1192,6 @@ class MainActivity : ComponentActivity() {
         val handled =
             handleWheelKey(key, event.repeatCount) ||
                 mapsPanel.handleKey(key) ||
-                handleFormatsKey(key) ||
                 library.handleKey(key) ||
                 handleMenuKey(key)
         return handled || handleSymbolsKey(key) || super.dispatchKeyEvent(event)
@@ -1278,10 +1269,7 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.POINT_SYMBOL -> openSymbols()
             BuiltinModules.MENU -> openMenu()
             BuiltinModules.GRID -> toggleGrid()
-            BuiltinModules.THEME -> {
-                themeSetting.theme = themeSetting.theme.next()
-                Look.palette = palette(themeSetting.theme)
-            }
+            BuiltinModules.SETTINGS -> openSettings()
             BuiltinModules.NEXT_VIEW -> nextViewOfMaps()
             BuiltinModules.MAP_PANEL -> openLayers()
             BuiltinModules.LOCK_SCREEN -> {
@@ -1377,7 +1365,7 @@ class MainActivity : ComponentActivity() {
         m.addOnCameraIdleListener(::updateGrid)
         // A long press on the map brings the crosshair there and opens the wheel (D-71).
         m.addOnMapLongClickListener { at ->
-            if (mapsPanel.state == null && search == null && formats == null && menu == null && symbols == null) {
+            if (mapsPanel.state == null && search == null && menu == null && symbols == null) {
                 m.moveCamera(CameraUpdateFactory.newLatLng(at))
                 openWheel(keys = false)
             }

@@ -36,7 +36,7 @@ class MenuTest {
                 listOf(
                     BuiltinModules.GRID,
                     BuiltinModules.POSITION_FORMATS,
-                    BuiltinModules.THEME,
+                    BuiltinModules.SETTINGS,
                     BuiltinModules.LOCK_SCREEN,
                 ),
             )
@@ -48,6 +48,12 @@ class MenuTest {
     fun D72_noExpertLineAndTheLockScreenLineForEveryone() {
         assertTrue(BuiltinModules.LOCK_SCREEN in menuActions())
         assertFalse(menuActions().any { it.contains("expert") })
+    }
+
+    @Test
+    fun I4_theThemeLineLeavesTheMenuForSettings() {
+        assertFalse(menuActions().any { it.contains("theme") })
+        assertEquals("Settings", english(menuLine(BuiltinModules.SETTINGS, MenuState()).label))
     }
 
     @Test
@@ -157,7 +163,6 @@ class MenuTest {
                 tracking = true,
                 grid = false,
                 lockScreen = true,
-                theme = Theme.RED_NIGHT,
             ),
         )
 

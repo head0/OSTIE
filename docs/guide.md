@@ -7,7 +7,7 @@ OSTIE is a map that works without a network. You download a region once; after t
 ## 1. Getting started
 
 1. Install the app (the `.apk` file) and open it.
-2. At first launch it offers regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
+2. At first launch it opens **My maps** on the regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
 3. That is all. The map stays on the phone and never expires.
 
 No network, or a map made elsewhere? On **My maps** the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now. Four ways to make your own map: *Your own maps, step by step* below.
@@ -205,7 +205,7 @@ Two public services give aerial photos and a map without a key. These are all th
 
 ### Keep OSTIE usable over the lock screen
 
-**Menu** → **Over lock screen** (the line says *off*) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart.
+**Menu** → **Settings** → **Over lock screen** (the line says *no*) turns it on; the same line turns it off again. The warning below is written right under the line. It is off at first and the choice is kept after a restart. The line is also in **All actions**.
 
 When it is on, the screen still switches off as usual, and when you wake the phone you find OSTIE at once, without typing the password. **Whoever wakes the phone sees your map, your position and your points without the password.** The phone stays locked for everything else: pressing Home or opening another app asks for the password. Importing a map file opens the phone's file picker, which asks for the password first.
 
@@ -243,7 +243,7 @@ Touch an action to do it; touch the map around it, or **Back**, to close the whe
 
 ### The short menu
 
-**Menu** opens a short menu: **My points and tracks**, **My maps** and **All actions**. **All actions** is the menu of every action, in its three groups, as before: in this guide, **Menu** → **Grid** means **Menu** → **All actions** → **Grid**. **Back** (or **B**) in it comes back to the short menu.
+**Menu** opens a short menu: **My points and tracks**, **My maps**, **Settings** and **All actions**. **All actions** is the menu of every action, in its three groups, as before: in this guide, **Menu** → **Grid** means **Menu** → **All actions** → **Grid**. **Back** (or **B**) in it comes back to the short menu.
 
 ### My points and tracks
 
@@ -257,9 +257,22 @@ Touch a line (or **OK**) to open its sheet:
 
 **Delete** asks first, on **Cancel**: move right to **Delete** and confirm. A track being recorded stops when it is deleted. **Rename** opens the keyboard; **OK** (or the keyboard's tick) keeps the new name. **Back** goes back one screen; the cross closes everything.
 
+### Settings
+
+**Menu** → **Settings** holds what has no other place (block I4). A tick marks the choice in use; a line with *yes* or *no* changes at each press.
+
+- **Theme**: Day, Night, Red night (below).
+- **Position format**: MGRS, Lat, lon, or D° M′ S″, each with the position of the crosshair written in it. It is the format shown at the top left.
+- **On the map**: Grid, *yes* or *no*.
+- **This phone**: Over lock screen, with what it gives away written under it (*Keep OSTIE usable over the lock screen*, above).
+- **Volume keys ›**: what Volume + and Volume − do, short and long. There is nothing to choose.
+- **About, licences ›**: the version of OSTIE, its licence, where the map data comes from.
+
+The relief and the contour lines are in the Map panel. Every choice is kept after a restart, where it was kept before.
+
 ### Day, night, red night
 
-**Menu** → **Theme** (the line says *day*, *night* or *red night*) goes to the next theme; the choice is kept after a restart. **Night** darkens the map and the panels; **red night** turns every light of OSTIE red, for eyes used to the dark. The bar of the phone (time, battery) does not change.
+**Menu** → **Settings** → **Theme**: **Day**, **Night** or **Red night**; the choice is kept after a restart. Since block I4 the theme is no longer a line of **All actions**. **Night** darkens the map and the panels; **red night** turns every light of OSTIE red, for eyes used to the dark. The bar of the phone (time, battery) does not change.
 
 ## 3. The basics
 
@@ -295,11 +308,11 @@ In the search you can type:
 - **coordinates**, in the form you have: `32U KV 92814 99399`, `92 99-6`, `49.6116, 6.1319`, `49°36'42"N 6°07'55"E`. Dot or comma both work;
 - **the name of one of your points**: `Point 3`.
 
-The **123** button switches to a digit pad with large keys; **ABC** brings the full keyboard back.
+The **123** button opens OSTIE's own digit pad, with keys big enough for gloves: the digits, the dot, a space and a key that rubs out the last sign. `92 99 6` (a space for the dash) and `49.6116 6.1319` are typed on it. In landscape the pad sits beside the results. **ABC** brings the phone's keyboard back.
 
 Each result shows its distance. If it is huge, you probably made a typing mistake.
 
-Places and addresses come from a file downloaded with the region. If the search finds no name at all, download your region again (**Maps**).
+Places and addresses come from a file downloaded with the region. If the search finds no name at all, download your region again (**My maps**).
 
 ## 5. Points and their symbols
 
@@ -339,13 +352,13 @@ To finish: **Menu** → **End measure**.
 
 ## 8. Giving my position to someone
 
-Touch the position at the top left (or **Menu** → **Position formats**). You see the same position written three ways:
+Touch the position at the top left (or **Menu** → **Position formats**). The panel **Position formats** shows the same position written three ways, the format shown now ticked:
 
 - **MGRS**: for someone with a military map or OSTIE;
 - **latitude, longitude**: for emergency services, Google Maps and nearly everything else;
 - **degrees, minutes, seconds**: for a hiking or marine GPS.
 
-**A · Copy** puts it in the clipboard, ready to paste in a message. **X · Show** changes the format shown at the top left.
+Touch a line, or move to it with the arrows, then **A · Copy** puts it in the clipboard, ready to paste in a message, and **X · Show** changes the format shown at the top left (as **Settings** → **Position format** does).
 
 ## 9. The bearing and the arrow
 

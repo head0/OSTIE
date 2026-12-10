@@ -4,7 +4,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
@@ -67,3 +72,13 @@ internal object Look {
     val SIGHT_CLEAR get() = if (red) palette.ink else Color(0xFF7CFC9A)
     val SIGHT_BLOCKED get() = if (red) palette.muted else Color(0xFFFFD166)
 }
+
+/**
+ * A point symbol in a panel gets the map's night filter, on its own pixels only: in red night a white disc or a
+ * blue drop would be the one light that is not red (D-74).
+ */
+internal fun Modifier.likeTheMap() =
+    graphicsLayer(compositingStrategy = CompositingStrategy.Offscreen).drawWithContent {
+        drawContent()
+        drawRect(Look.palette.mapFilter, blendMode = BlendMode.SrcAtop)
+    }
