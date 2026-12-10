@@ -4,6 +4,10 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 
 | Idea | Why parked | Source |
 | --- | --- | --- |
+| Mobile Atlas Creator's other kinds of source in a file: WMS (`customWmsMapSource`), several layers (`customMultiLayerMapSource`), quadkey addresses (`{$q}`, Bing-like) and rows counted from the south (`invertYCoordinate`) | C7a reads the plain `customMapSource` only (ADR 0005, option A); each needs its own way of numbering or asking for tiles | Block C7a, 10/12/2026 |
+| A source server that answers only in `http`: OSTIE asks every source over `https` (F-24), so such a server gives no tiles | Allowing clear text would let anyone on the way see the area asked for; no real case yet | Block C7a, 10/12/2026 |
+| After a source file is added, the Maps screen opens at the top of its list: the new line is at the bottom and has to be reached by scrolling | Selecting it needs the row number, which changes when the list of maps on the phone arrives a moment later | Block C7a, 10/12/2026 |
+| A toast is cut at two lines by Android 12 and later: long messages that still use one (a map file refused, a cut with holes) may lose their end | C7a moved its own messages to the Maps screen; the others are A2's and A5's, to look at on the S7 | Block C7a, 10/12/2026 |
 | Ship the glyph ranges the style asks for and the app lacks (seen on the emulator: ranges 1280-1535, 2304-2559, 3328-5119, 7168-7423 of NotoSans-Regular, *Could not read asset*). Until then MapLibre never reports the map as complete or idle, which is why the safe start waits a fixed 10 s | The missing glyphs are for scripts the regions do not use; the 10 s mark works | Block A2, 09/12/2026 |
 | *Next map on top* (Volume −) also cycles through a map the safe start left out, and says it is on top while it is not drawn | Rare (a map left out after a crash); the Maps screen shows *(left out)* | Block A2, 09/12/2026 |
 | A relief leaf table is unpacked without a limit on its unpacked size: a damaged file could take a lot of memory | Relief files come only from the catalogue, checksum checked; the packed size is now bounded | Block A2, 09/12/2026 |

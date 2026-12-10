@@ -23,7 +23,7 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
-            <!-- "Open with OSTIE" for map files (D-23). Android has no type for PMTiles, so files
+            <!-- "Open with OSTIE" for map files (D-23) and map source files (C7a, XML). Android has no type for PMTiles, so files
                  reach us as generic binaries; the app checks the content before copying anything. -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -32,6 +32,8 @@
                 <data android:scheme="file" />
                 <data android:mimeType="application/octet-stream" />
                 <data android:mimeType="application/vnd.pmtiles" />
+                <data android:mimeType="text/xml" />
+                <data android:mimeType="application/xml" />
             </intent-filter>
         </activity>
     </application>

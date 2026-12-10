@@ -204,6 +204,19 @@ class MapFiles(
         }
     }
 
+    /** The first [size] bytes of an opened file, fewer if it is shorter; `null` if it cannot be read. */
+    fun readStart(
+        uri: Uri,
+        size: Int,
+    ): ByteArray? =
+        try {
+            context.contentResolver.openInputStream(uri)?.use { readHeader(it, size) }
+        } catch (e: IOException) {
+            null
+        } catch (e: SecurityException) {
+            null
+        }
+
     /** Installs a map cut by the app, as one more map on top. */
     fun install(file: File): InstallResult =
         try {

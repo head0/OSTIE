@@ -31,18 +31,39 @@ class SourceStore(
             val list = JSONArray(prefs.getString(KEY, "[]"))
             List(
                 list.length(),
-            ) { i -> list.getJSONObject(i).let { TileSource(it.getString("name"), it.getString("url")) } }
+            ) { i ->
+                list.getJSONObject(i).let {
+                    // Sources typed in before C7a have no zooms: they keep the widest.
+                    TileSource(
+                        it.getString("name"),
+                        it.getString("url"),
+                        it.optInt("minZoom", 0),
+                        it.optInt("maxZoom", TileSource.MAX_ZOOM),
+                    )
+                }
+            }
         } catch (e: org.json.JSONException) {
             emptyList()
         }
 
+    /** A source of the same name is replaced: sending a corrected file again is how a source is fixed (C7a). */
     fun add(source: TileSource) = save(all().filter { it.name != source.name } + source)
 
     fun remove(source: TileSource) = save(all() - source)
 
     private fun save(sources: List<TileSource>) {
         val list = JSONArray()
-        sources.forEach { list.put(JSONObject().put("name", it.name).put("url", it.template)) }
+        sources.forEach {
+            list.put(
+                JSONObject()
+                    .put(
+                        "name",
+                        it.name,
+                    ).put("url", it.template)
+                    .put("minZoom", it.minZoom)
+                    .put("maxZoom", it.maxZoom),
+            )
+        }
         prefs.edit().putString(KEY, list.toString()).apply()
     }
 
