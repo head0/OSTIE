@@ -189,4 +189,25 @@
     <string name="theme_day">jour</string>
     <string name="theme_night">nuit</string>
     <string name="theme_red_night">nuit rouge</string>
+
+    <!-- Block I2: the short menu, my points and tracks, the sheet of each. -->
+    <string name="my_things">Mes points et traces</string>
+    <string name="my_maps">Mes cartes</string>
+    <string name="all_actions">Toutes les actions</string>
+    <string name="tab_points">Points %1$d</string>
+    <string name="tab_tracks">Traces %1$d</string>
+    <string name="nothing_yet">Rien pour l\'instant</string>
+    <string name="hide_all">Tout masquer</string>
+    <string name="show_all">Tout afficher</string>
+    <string name="distance_bearing">%1$s · %2$03d° mag</string>
+    <string name="see_on_map">Voir sur la carte</string>
+    <string name="change_symbol">Changer le symbole</string>
+    <string name="rename">Renommer</string>
+    <string name="copy_the_position">Copier la position</string>
+    <string name="on_the_map">Sur la carte</string>
+    <string name="state_yes">oui</string>
+    <string name="state_no">non</string>
+    <string name="delete_for_good">Supprimer pour de bon ?</string>
+    <string name="track_deleted">Trace supprimée</string>
+    <string name="ok">OK</string>
 </resources>
