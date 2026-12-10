@@ -190,4 +190,25 @@
     <string name="theme_day">day</string>
     <string name="theme_night">night</string>
     <string name="theme_red_night">red night</string>
+
+    <!-- Block I2: the short menu, my points and tracks, the sheet of each. -->
+    <string name="my_things">My points and tracks</string>
+    <string name="my_maps">My maps</string>
+    <string name="all_actions">All actions</string>
+    <string name="tab_points">Points %1$d</string>
+    <string name="tab_tracks">Tracks %1$d</string>
+    <string name="nothing_yet">Nothing here yet</string>
+    <string name="hide_all">Hide all</string>
+    <string name="show_all">Show all</string>
+    <string name="distance_bearing">%1$s · %2$03d° mag</string>
+    <string name="see_on_map">See on the map</string>
+    <string name="change_symbol">Change the symbol</string>
+    <string name="rename">Rename</string>
+    <string name="copy_the_position">Copy the position</string>
+    <string name="on_the_map">On the map</string>
+    <string name="state_yes">yes</string>
+    <string name="state_no">no</string>
+    <string name="delete_for_good">Delete for good?</string>
+    <string name="track_deleted">Track deleted</string>
+    <string name="ok">OK</string>
 </resources>

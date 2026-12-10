@@ -233,13 +233,29 @@ Touch an action to do it; touch the map around it, or **Back**, to close the whe
 
 | Action | What it does |
 | --- | --- |
-| **Point** | Opens the symbols with the plain point chosen: confirm once more for a plain point. With the crosshair on a point, it reads **Open the point** and opens that point (change its symbol, delete it). |
+| **Point** | Opens the symbols with the plain point chosen: confirm once more for a plain point. With the crosshair on a point, it reads **Open the point** and opens the sheet of that point (see *My points and tracks*). |
 | **Go there** | Starts the guiding to the crosshair; reads **Stop guiding** while you are guided. |
 | **Measure** | Starts a measure from the crosshair; reads **End measure** during one. |
 | **Line**, **Area** | Not there yet: a short message says they come in a next version. |
 | **Keep the map** | Opens **Maps** on the map sources, the first one chosen: **Cut this view** keeps the area on screen. For now this works with expert mode off too; a source must have been added first (see *A map from another server*). |
 | **Track** | Starts recording your track; reads **Stop track** while recording. |
 | **Copy position** | Copies the position of the crosshair, in the format shown at the top left, ready to paste in a message. |
+
+### The short menu
+
+**Menu** opens a short menu: **My points and tracks**, **My maps** and **All actions**. **All actions** is the menu of every action, in its three groups, as before: in this guide, **Menu** → **Grid** means **Menu** → **All actions** → **Grid**. **Back** (or **B**) in it comes back to the short menu.
+
+### My points and tracks
+
+**Menu** → **My points and tracks**. Two tabs, **Points** and **Tracks** (left and right change tab). Each line gives the name and how far and in which magnetic bearing it is from the crosshair, the nearest first; a track also gives its length. The **eye** at the end of a line hides the object from the map, or shows it again (**X** on a gamepad); the last line hides or shows them all. For now what the eyes hide shows again when OSTIE restarts.
+
+Touch a line (or **OK**) to open its sheet:
+
+| Sheet of a point | Sheet of a track |
+| --- | --- |
+| **Go there**, **See on the map**, **Change the symbol**, **Rename**, **Copy the position**, **On the map** *yes*/*no*, **Delete** | **On the map** *yes*/*no*, **See on the map**, **Rename**, **Delete** |
+
+**Delete** asks first, on **Cancel**: move right to **Delete** and confirm. A track being recorded stops when it is deleted. **Rename** opens the keyboard; **OK** (or the keyboard's tick) keeps the new name. **Back** goes back one screen; the cross closes everything.
 
 ### Day, night, red night
 

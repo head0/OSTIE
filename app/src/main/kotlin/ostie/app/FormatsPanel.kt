@@ -14,7 +14,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ostie.core.grid.CoordinateFormat
@@ -41,7 +40,7 @@ fun FormatsPanel(
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val text = TextStyle(color = Look.TEXT, fontFamily = FontFamily.Monospace, fontSize = Look.LINE)
+    val text = TextStyle(color = Look.TEXT, fontSize = Look.LINE, fontFeatureSettings = Look.DIGITS)
     Column(
         modifier
             .fillMaxWidth()

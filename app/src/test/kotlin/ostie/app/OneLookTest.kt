@@ -12,7 +12,15 @@ class OneLookTest {
     private val dir = File("src/main/kotlin/ostie/app")
 
     /** The menu and the panels that open over the map. */
-    private val sheets = listOf("MenuPanel.kt", "SearchPanel.kt", "FormatsPanel.kt", "SymbolPanel.kt", "MapChooser.kt")
+    private val sheets =
+        listOf(
+            "MenuPanel.kt",
+            "SearchPanel.kt",
+            "FormatsPanel.kt",
+            "SymbolPanel.kt",
+            "MapChooser.kt",
+            "LibraryPanel.kt",
+        )
 
     /** The panels and buttons on the map: the reference look (D-58). */
     private val onMap = listOf("MapScreen.kt", "NavPanel.kt", "MeasurePanel.kt")
@@ -32,6 +40,12 @@ class OneLookTest {
             val found = named.findAll(source(name)).map { it.value }.toList()
             assertTrue(found.isEmpty(), "$name writes $found itself: take it from Look.kt")
         }
+    }
+
+    @Test
+    fun D76_thePanelsWriteInThePlainFontWithDigitsOfOneWidth() {
+        for (name in sheets + onMap) assertTrue("Monospace" !in source(name), "$name still writes in a monospace font")
+        for (name in onMap) assertTrue("Look.DIGITS" in source(name), "$name lets its digits change width")
     }
 
     @Test

@@ -26,6 +26,9 @@ class TrackRecorder(
         private set
     val recording: Boolean get() = id != null
 
+    /** The track being recorded. */
+    val current: ObjectId? get() = id
+
     private var chunk = 0
     private var last: LatLon? = null
     private val pending = mutableListOf<LatLon>()
@@ -82,11 +85,11 @@ class TrackRecorder(
      * shortcut: rebuilt from the whole journal at each point kept; keep the lines in memory if a
      * long session makes this slow.
      */
-    fun lines(): List<List<LatLon>> =
+    fun lines(hidden: Set<ObjectId> = emptySet()): List<List<LatLon>> =
         session()
             .state()
             .objects.values
-            .filter { it.kind == Kinds.TRACK }
+            .filter { it.kind == Kinds.TRACK && it.id !in hidden }
             .map { LinePath.decode(it.fields) + if (it.id == id) pending else emptyList() }
             .filter { it.size >= 2 }
 

@@ -15,7 +15,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -37,7 +36,7 @@ fun NavPanel(
     nav: NavInfo,
     modifier: Modifier = Modifier,
 ) {
-    val style = TextStyle(color = Look.TEXT, fontFamily = FontFamily.Monospace, fontSize = Look.READOUT)
+    val style = TextStyle(color = Look.TEXT, fontSize = Look.READOUT, fontFeatureSettings = Look.DIGITS)
     Row(
         modifier
             .background(Look.PANEL, Look.CORNERS)

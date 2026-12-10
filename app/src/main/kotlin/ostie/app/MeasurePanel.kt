@@ -12,7 +12,6 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import ostie.core.map.Terrain
@@ -44,7 +43,7 @@ fun MeasurePanel(
     terrain: TerrainInfo?,
     modifier: Modifier = Modifier,
 ) {
-    val style = TextStyle(color = Look.TEXT, fontFamily = FontFamily.Monospace, fontSize = Look.READOUT)
+    val style = TextStyle(color = Look.TEXT, fontSize = Look.READOUT, fontFeatureSettings = Look.DIGITS)
     Column(
         modifier
             // The dark grey of the position panel (D-58); the line and rings on the map keep their red.

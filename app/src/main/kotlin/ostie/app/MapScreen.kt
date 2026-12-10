@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
@@ -42,12 +43,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.maps.MapView
 import ostie.core.grid.CoordinateFormat
+import ostie.core.grid.LatLon
 
 // The space left between the panels and the grid numbers that start after them (D-58).
 private val PANELS_GAP = 6.dp
@@ -109,6 +110,9 @@ fun MapScreen(
     onOpenMaps: () -> Unit,
     /** Right and bottom edge of the panels at the top left, in pixels from the screen's corner (D-58). */
     onPanelsMeasured: (right: Int, bottom: Int) -> Unit,
+    library: LibraryController,
+    formatPlace: (LatLon) -> String,
+    fromMeTo: (LatLon) -> Pair<Double, Int>?,
 ) {
     val chooser = maps.state
     val gap = with(LocalDensity.current) { PANELS_GAP.toPx() }
@@ -140,8 +144,20 @@ fun MapScreen(
             ) {
                 // Touching the position opens its formats (F-23).
                 if (position != null) PositionReadout(position, fromMe, Modifier.clickable(onClick = onOpenFormats))
-                if (nav != null) NavPanel(nav)
-                if (measure != null) MeasurePanel(measure, terrain)
+                // The activity lines side by side, out of the way while a panel is open (D-76).
+                val panelOpen =
+                    search != null ||
+                        formats != null ||
+                        symbols != null ||
+                        menuLines != null ||
+                        chooser != null ||
+                        library.screen != null
+                if (!panelOpen && (nav != null || measure != null)) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        if (nav != null) NavPanel(nav)
+                        if (measure != null) MeasurePanel(measure, terrain)
+                    }
+                }
             }
             if (search != null) {
                 SearchPanel(
@@ -178,6 +194,23 @@ fun MapScreen(
                         .widthIn(max = CHOOSER_MAX_WIDTH)
                         .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
                 )
+            } else if (library.screen != null) {
+                // A side panel in landscape, a sheet from the bottom in portrait (mock-up, D-73).
+                val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+                val tall = (LocalConfiguration.current.screenHeightDp * 0.72f).dp
+                LibraryPanel(
+                    library,
+                    formatPlace,
+                    fromMeTo,
+                    if (landscape) {
+                        Modifier.align(Alignment.CenterEnd).width(LIBRARY_WIDTH).padding(8.dp)
+                    } else {
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .heightIn(max = tall)
+                            .padding(start = 8.dp, end = 8.dp, bottom = ABOVE_CREDIT)
+                    },
+                )
             } else if (menuLines != null) {
                 MenuPanel(
                     menuGroups,
@@ -209,6 +242,9 @@ fun MapScreen(
 }
 
 private val CHOOSER_MAX_WIDTH = 520.dp
+
+// Wide enough for a name, its distance and bearing, and the eye; the map keeps the rest.
+private val LIBRARY_WIDTH = 360.dp
 
 // Height of MapLibre's logo and credit button at the bottom-left, which the chooser must not cover.
 private val ABOVE_CREDIT = 40.dp
@@ -335,7 +371,7 @@ private fun PositionReadout(
     modifier: Modifier,
 ) {
     val p = Look.palette
-    val style = TextStyle(color = p.ink, fontFamily = FontFamily.Monospace, fontSize = Look.READOUT)
+    val style = TextStyle(color = p.ink, fontSize = Look.READOUT, fontFeatureSettings = Look.DIGITS)
     val here = listOfNotNull(position.short, position.altitude?.let { stringResource(R.string.altitude_short, it) })
     // Its own line: on the 360 dp of a phone in portrait the three parts do not fit on one.
     val me = fromMe?.let { stringResource(R.string.from_me, formatDistance(it.first), it.second) }

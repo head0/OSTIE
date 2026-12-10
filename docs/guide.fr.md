@@ -233,13 +233,29 @@ Touche une action pour la faire ; touche la carte autour, ou **Retour**, pour fe
 
 | Action | Ce qu'elle fait |
 | --- | --- |
-| **Point** | Ouvre les symboles avec le point simple choisi : valide encore une fois pour un point simple. Avec le réticule sur un point, elle devient **Ouvrir le point** et ouvre ce point (changer son symbole, le supprimer). |
+| **Point** | Ouvre les symboles avec le point simple choisi : valide encore une fois pour un point simple. Avec le réticule sur un point, elle devient **Ouvrir le point** et ouvre la fiche de ce point (voir *Mes points et traces*). |
 | **Y aller** | Lance le guidage vers le réticule ; devient **Arrêter le guidage** pendant le guidage. |
 | **Mesurer** | Lance une mesure depuis le réticule ; devient **Fin de mesure** pendant une mesure. |
 | **Ligne**, **Zone** | Pas encore là : un court message dit qu'elles arrivent dans une prochaine version. |
 | **Garder la carte** | Ouvre **Cartes** sur les sources de carte, la première choisie : **Découper cette vue** garde la zone à l'écran. Pour l'instant cela marche aussi mode expert éteint ; une source doit avoir été ajoutée avant (voir *Une carte venue d'un autre serveur*). |
 | **Trace** | Lance l'enregistrement de ta trace ; devient **Arrêter la trace** pendant l'enregistrement. |
 | **Copier position** | Copie la position du réticule, dans le format montré en haut à gauche, prête à coller dans un message. |
+
+### Le menu court
+
+**Menu** ouvre un menu court : **Mes points et traces**, **Mes cartes** et **Toutes les actions**. **Toutes les actions** est le menu de toutes les actions, en trois groupes, comme avant : dans ce guide, **Menu** → **Grille** veut dire **Menu** → **Toutes les actions** → **Grille**. **Retour** (ou **B**) y ramène au menu court.
+
+### Mes points et traces
+
+**Menu** → **Mes points et traces**. Deux onglets, **Points** et **Traces** (gauche et droite changent d'onglet). Chaque ligne donne le nom, et à quelle distance et quel cap magnétique il est du réticule, le plus proche d'abord ; une trace donne aussi sa longueur. L'**œil** au bout d'une ligne cache l'objet de la carte, ou le remontre (**X** sur une manette) ; la dernière ligne les cache ou les montre tous. Pour l'instant, ce que les yeux cachent revient quand OSTIE redémarre.
+
+Touche une ligne (ou **OK**) pour ouvrir sa fiche :
+
+| Fiche d'un point | Fiche d'une trace |
+| --- | --- |
+| **Y aller**, **Voir sur la carte**, **Changer le symbole**, **Renommer**, **Copier la position**, **Sur la carte** *oui*/*non*, **Supprimer** | **Sur la carte** *oui*/*non*, **Voir sur la carte**, **Renommer**, **Supprimer** |
+
+**Supprimer** demande d'abord, sur **Annuler** : va à droite sur **Supprimer** et valide. Une trace en cours d'enregistrement s'arrête quand on la supprime. **Renommer** ouvre le clavier ; **OK** (ou la coche du clavier) garde le nouveau nom. **Retour** revient d'un écran ; la croix ferme tout.
 
 ### Jour, nuit, nuit rouge
 
