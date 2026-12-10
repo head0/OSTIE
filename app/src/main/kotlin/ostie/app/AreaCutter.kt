@@ -62,6 +62,13 @@ class AreaCutter(
 ) {
     enum class Result { INSTALLED, NOTHING, FAILED }
 
+    /** How a cut ended; [missing] tiles of [total] did not arrive, even when tried again. */
+    class Cut(
+        val result: Result,
+        val missing: Int = 0,
+        val total: Int = 0,
+    )
+
     /** Weight of one tile, from a few taken across the area at its most detailed zoom; `null` if none came. */
     suspend fun tileBytes(
         source: TileSource,
@@ -78,7 +85,13 @@ class AreaCutter(
                         ->
                         i % step == 0
                     }.take(SAMPLES)
-                    .mapNotNull { fetch(source, it)?.size }
+                    .mapNotNull {
+                        try {
+                            fetch(source, it)?.size
+                        } catch (e: IOException) {
+                            null
+                        }
+                    }
             if (sizes.isEmpty()) null else sizes.sum().toLong() / sizes.size
         }
 
@@ -87,7 +100,7 @@ class AreaCutter(
         source: TileSource,
         area: TileArea,
         onProgress: (Float) -> Unit,
-    ): Result =
+    ): Cut =
         withContext(Dispatchers.IO) {
             val dir = File(context.getExternalFilesDir(null), "downloads").apply { mkdirs() }
             val data = File(dir, "area.tiles")
@@ -97,26 +110,24 @@ class AreaCutter(
                 val entries = ArrayList<Relief.Entry>(tiles.size)
                 var type: Int? = null
                 var offset = 0L
-                data.outputStream().buffered().use { out ->
-                    // A few at a time: fast enough, and gentle on the server.
-                    for ((done, batch) in tiles.chunked(PARALLEL).withIndex()) {
-                        val images = coroutineScope { batch.map { async { fetch(source, it) } }.awaitAll() }
-                        for ((tile, image) in batch.zip(images)) {
-                            // A missing tile, or an error page instead of an image: the map has a hole there.
-                            val kind = image?.let(PmtilesWriter::imageType) ?: continue
-                            if (type == null) type = kind
+                val missing =
+                    data.outputStream().buffered().use { out ->
+                        fetchTiles(tiles, { fetch(source, it) }, { tile, image ->
+                            if (type == null) type = PmtilesWriter.imageType(image)
                             out.write(image)
                             entries += Relief.Entry(tile.id, offset, image.size, 1)
                             offset += image.size
-                        }
-                        withContext(Dispatchers.Main) { onProgress((done + 1) * PARALLEL / tiles.size.toFloat()) }
+                        }) { withContext(Dispatchers.Main) { onProgress(it) } }
                     }
-                }
-                val tileType = type ?: return@withContext Result.NOTHING
+                // No tile at all: the source has none here, or the network was gone from the start.
+                val tileType = type ?: return@withContext Cut(if (missing > 0) Result.FAILED else Result.NOTHING)
+                // Tiles tried again come last: the directory lists them in order.
+                entries.sortBy { it.tileId }
                 write(target, data, entries, area, tileType)
-                if (maps.install(target) == MapFiles.InstallResult.INSTALLED) Result.INSTALLED else Result.FAILED
+                val installed = maps.install(target) == MapFiles.InstallResult.INSTALLED
+                Cut(if (installed) Result.INSTALLED else Result.FAILED, missing, tiles.size)
             } catch (e: IOException) {
-                Result.FAILED
+                Cut(Result.FAILED)
             } finally {
                 data.delete()
                 target.delete()
@@ -168,39 +179,88 @@ class AreaCutter(
     private fun gzip(bytes: ByteArray): ByteArray =
         ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(bytes) } }.toByteArray()
 
-    /** One tile, or `null` when the server does not give it. */
+    /**
+     * One tile image, or `null` when the server says it has none there (404, 204: the sea, outside
+     * its coverage). Throws [IOException] when the tile did not arrive: no network, a server error,
+     * or a page that is not an image.
+     */
     private fun fetch(
         source: TileSource,
         tile: Tile,
-    ): ByteArray? =
-        try {
-            val connection = URL(source.url(tile.z, tile.x, tile.y)).openConnection() as HttpURLConnection
-            connection.connectTimeout = TIMEOUT_MS
-            connection.readTimeout = TIMEOUT_MS
-            // Servers refuse clients that do not say what they are.
-            connection.setRequestProperty("User-Agent", "OSTIE (offline map app)")
+    ): ByteArray? {
+        val connection =
             try {
-                if (connection.responseCode ==
-                    HttpURLConnection.HTTP_OK
-                ) {
-                    connection.inputStream.use { it.readBytes() }
-                } else {
-                    null
-                }
-            } finally {
-                connection.disconnect()
+                URL(source.url(tile.z, tile.x, tile.y)).openConnection() as HttpURLConnection
+            } catch (e: IllegalArgumentException) {
+                throw IOException("not an address", e)
             }
-        } catch (e: IOException) {
-            null
-        } catch (e: IllegalArgumentException) {
-            // An address that is not one.
-            null
+        connection.connectTimeout = TIMEOUT_MS
+        connection.readTimeout = TIMEOUT_MS
+        // Servers refuse clients that do not say what they are.
+        connection.setRequestProperty("User-Agent", "OSTIE (offline map app)")
+        try {
+            return when (val code = connection.responseCode) {
+                HttpURLConnection.HTTP_OK ->
+                    connection.inputStream.use { it.readBytes() }.also {
+                        if (PmtilesWriter.imageType(it) == null) throw IOException("not an image")
+                    }
+                HttpURLConnection.HTTP_NOT_FOUND, HttpURLConnection.HTTP_NO_CONTENT -> null
+                else -> throw IOException("HTTP $code")
+            }
+        } finally {
+            connection.disconnect()
         }
+    }
 
     private companion object {
         const val SAMPLES = 5
-        const val PARALLEL = 6
         const val LEAF_ENTRIES = 4096
         const val TIMEOUT_MS = 15_000
     }
 }
+
+// A few at a time: fast enough, and gentle on the server.
+private const val PARALLEL = 6
+
+/**
+ * Fetches [tiles] a few at a time and hands each image to [keep], in the calling thread. The tiles
+ * that did not arrive ([fetch] threw [IOException]) are tried once more at the end (D-63, audit
+ * finding 6). Returns how many are still missing; a tile the source has not (`null`) is not missing.
+ */
+internal suspend fun fetchTiles(
+    tiles: List<Tile>,
+    fetch: (Tile) -> ByteArray?,
+    keep: (Tile, ByteArray) -> Unit,
+    onProgress: suspend (Float) -> Unit,
+): Int {
+    var left = tiles
+    repeat(2) { pass ->
+        val lost = ArrayList<Tile>()
+        for ((done, batch) in left.chunked(PARALLEL).withIndex()) {
+            val images =
+                coroutineScope {
+                    batch
+                        .map {
+                            async {
+                                try {
+                                    fetch(it) ?: NO_TILE
+                                } catch (e: IOException) {
+                                    null
+                                }
+                            }
+                        }.awaitAll()
+                }
+            for ((tile, image) in batch.zip(images)) {
+                when {
+                    image == null -> lost += tile
+                    image !== NO_TILE -> keep(tile, image)
+                }
+            }
+            if (pass == 0) onProgress(minOf(1f, (done + 1) * PARALLEL / tiles.size.toFloat()))
+        }
+        left = lost
+    }
+    return left.size
+}
+
+private val NO_TILE = ByteArray(0)

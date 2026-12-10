@@ -56,6 +56,7 @@ Good to know:
 
 - The server sees which area you ask for. Whether its maps may be kept offline is between you and its provider: **check its terms of use**.
 - Such a map is made of images: it is drawn as it is, but the search cannot find its place names, and it has no relief.
+- If the network drops during the cut, the tiles that did not arrive are tried once more at the end. If some are still missing, the map is installed anyway and OSTIE says *Map installed with holes: N of its M tiles are missing*: those parts stay blank. Delete it and cut it again with a network.
 - More than 20,000 tiles at once is refused: ask for less detail, or a smaller area.
 - **X · Forget** removes a source from the list. Maps already cut from it stay.
 

@@ -10,6 +10,7 @@
     <string name="no_map_found">Pas encore de carte : ouvre un fichier carte avec OSTIE</string>
     <string name="map_copying">Copie de la carte…</string>
     <string name="map_installed">Carte installée</string>
+    <string name="map_cut_missing">Carte installée avec des trous : %1$d tuiles sur %2$d manquent.</string>
     <string name="not_a_map">Ce fichier n\'est pas une carte</string>
     <string name="map_copy_failed">La carte n\'a pas pu être copiée</string>
     <string name="map_damaged">Ce fichier de carte est abîmé ou incomplet : il n\'est pas installé</string>
