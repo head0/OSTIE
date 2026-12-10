@@ -1,6 +1,6 @@
 # The interface mock-up
 
-*10/12/2026. The mock-up D-62 asks for, redone after D-67: [`mockup/index.html`](mockup/index.html). Hugo validated it on 10/12/2026, from the page and screenshots; no interface block is planned yet. Decisions: D-70 to D-73. What the app does today: [`INTERFACE-today.md`](INTERFACE-today.md). No earlier mock-up existed in the repository: D-64 was a list of choices, which this page starts from.*
+*10/12/2026. The mock-up D-62 asks for, redone after D-67: [`mockup/index.html`](mockup/index.html). Hugo validated it on 10/12/2026, from the page and screenshots; it is coded block by block (D-74; `PLAN-phase2.md`). Decisions: D-70 to D-74, D-76. What the app does today: [`INTERFACE-today.md`](INTERFACE-today.md). No earlier mock-up existed in the repository: D-64 was a list of choices, which this page starts from.*
 
 ## Opening it
 
@@ -23,7 +23,7 @@ The map is a drawing made by the page: no real place, no tile server. Readouts (
 | Search | Search button | Text or large digits; places by kind around the crosshair (F-29); my points; coordinates |
 | Map panel | Map button, Volume − long | The view (Map, Photo, Lines over photo, See-through photo, in steps of 10 %), grid, relief, contours, compass ring |
 | My maps | Menu, Map panel | On the phone (update, show first, delete), ready-made regions, my own maps (open a map file, sources, add a source) |
-| Missions | Menu | Prepare: name, route (one of my lines), points, whether the map of the area is on the phone, length, climb and walking time, **Start**. Follow: the track starts, guiding from leg to leg, what is left, estimated arrival, **End the mission** (D-73) |
+| Missions | Menu | Prepare: name, route (one of my lines), points, whether the map of the area is on the phone, length, climb and walking time, **Start**. Follow: the track starts, guiding from leg to leg, what is left, estimated arrival, **End the mission** (D-76) |
 | My points, tracks and drawings | Menu | Three lists with distance and bearing from the crosshair and an eye per line; a sheet per object |
 | Import, export | Menu | Pick what comes in from a GPX, KML or GeoJSON file; export everything |
 | Settings | Menu | Theme, position format, language, what is shown on the map (pills, readouts), volume keys and over the lock screen (Android only), angles in degrees or mils, about, and at the very bottom the accent colour |
@@ -55,7 +55,7 @@ OsmAnd's pages on map buttons and quick actions were read; Organic Maps and Locu
 - **Changed (D-72):** no expert mode; the four views and one's own maps are for everyone.
 - **New:** zoom buttons; places by kind and the route along paths (F-28, F-29); lines and areas, import and export, screen lock, compass ring and pills (drawn, not planned: D-72); two styles and a red night theme to choose from; iPhone safe areas (D-70).
 - **After Hugo's first look (10/12/2026):** *Instrument* keeps its shapes and colours and takes the plain font; the map under the wheel is darker. *Plain* stays in the mock-up for comparison.
-- **Added at Hugo's request (D-73):** missions; readouts for the field (slope, back bearing, mils, sunrise, moon); the accent colour.
+- **Added at Hugo's request (D-76):** missions; readouts for the field (slope, back bearing, mils, sunrise, moon); the accent colour.
 - **Still open:** the eight actions of the wheel; the long press on volume keys on the Galaxy S7 (D-64); the SOS gesture is out of scope (D-67).
 
 ## Limits of the mock-up
