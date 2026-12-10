@@ -37,7 +37,7 @@ Expert only: this is hidden until expert mode is on (see below), and with it off
 On **Maps**, a map on the phone has a **look**, shown under its name and on the **SELECT** key. **SELECT** changes it:
 
 - **A map cut from a photo or tile server (image map):** opaque → 60 % → 30 % → *own* → opaque. A see-through image map lets the map under it show, so put it **above** the map it should be seen through (**A · Put on top**). The *own* step is a value you set yourself: with the map on that step, **left** and **right** change it by 10 % (10 to 90 %); it is the same value for every map.
-- **A drawn map (a ready-made region):** complete → *lines only* → complete. Lines only drops the ground colours and the hillshade and keeps paths, roads, contour lines, rivers, buildings and place names, with a pale halo so they stay readable on dark forest and on bright ground. Put it above a photo to read the photo with the map's lines on it.
+- **A drawn map (a ready-made region):** complete → *lines only* → complete. Lines only drops the ground colours and the hillshade and keeps paths, roads, contour lines, rivers, buildings and place names, with a thin, soft pale edge so they stay readable on dark forest and on bright ground. Put it above a photo to read the photo with the map's lines on it.
 
 Search, altitude, profile and line of sight do not change.
 
@@ -50,7 +50,17 @@ This is for experts: the lines below are hidden until you turn expert mode on. *
 1. **Maps** → **Add a map source…**: give it a name and paste its address. This is done once.
 2. Put on screen the area you want, at the zoom you want to start from.
 3. **Maps** → the line of your source (**Cut this view**) → **A · Cut**.
-4. Choose the detail with the arrows (or ▲ ▼): the panel says how many tiles and about how many MB. **A · Download**.
+4. Choose the detail with the arrows (or ▲ ▼). The panel says what the map will show, from the view on screen (*From*) to the finest detail you ask for (*To*), and how many metres of ground one point of the image covers:
+
+   | In the panel | What it shows |
+   | --- | --- |
+   | wide view | towns and main roads |
+   | area | villages and roads |
+   | terrain | tracks and buildings |
+   | fine | houses and footpaths |
+   | very fine | single trees and cars |
+
+   It also says how many tiles and about how many MB. **A · Download**.
 
 Good to know:
 

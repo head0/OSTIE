@@ -236,6 +236,22 @@ class MapStyleTest {
     }
 
     @Test
+    fun D62_inLinesOnlyThePaleEdgeUnderContoursAndPathsIsThinFaintAndSoft() {
+        val linesOnly = MapStyle.compose(template, null, listOf(images(), reliefAndContours), contoursLayers)
+        for (id in listOf("contours-halo2", "contours-index-halo2", "region2-paths-halo")) {
+            val paint = layers(linesOnly).getValue(id).getJSONObject("paint")
+            assertTrue(paint.getDouble("line-opacity") <= 0.4, id)
+            assertTrue(paint.getDouble("line-blur") >= 1, id)
+            val width = paint.getJSONArray("line-width")
+            assertTrue(width.getDouble(width.length() - 1) <= 3, id)
+        }
+        // A drawn map shown whole keeps its own edge under the paths.
+        val whole = MapStyle.compose(template, null, listOf(lower, upper), contoursLayers)
+        val pathsEdge = layers(whole).getValue("region2-paths-halo").getJSONObject("paint")
+        assertEquals(0.75, pathsEdge.getDouble("line-opacity"))
+    }
+
+    @Test
     fun D55_aDrawnMapNotAsLinesOnlyAndAnImageMapIgnoreTheOtherSetting() {
         val plain = MapStyle.compose(template, null, listOf(lower, upper), contoursLayers)
         val ignored =
