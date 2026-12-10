@@ -34,6 +34,7 @@ class MenuTest {
                 ),
                 listOf(
                     BuiltinModules.POSITION_FORMATS,
+                    BuiltinModules.THEME,
                     BuiltinModules.EXPERT_MODE,
                     BuiltinModules.LOCK_SCREEN,
                 ),
@@ -110,12 +111,12 @@ class MenuTest {
 
     @Test
     fun D59_leftAndRightMoveToTheNeighbouringGroupOnTheSameRow() {
-        val groups = menuGroups(expert = true) // 5, 5, 3 lines: flat indexes 0..4, 5..9, 10..12
+        val groups = menuGroups(expert = true) // 5, 5, 4 lines: flat indexes 0..4, 5..9, 10..13
         assertEquals(6, menuAcross(groups, 1, +1))
         assertEquals(1, menuAcross(groups, 6, -1))
-        assertEquals(12, menuAcross(groups, 9, +1), "the last row of a shorter group")
+        assertEquals(13, menuAcross(groups, 9, +1), "the last row of a shorter group")
         assertEquals(0, menuAcross(groups, 0, -1), "nothing left of the first group")
-        assertEquals(12, menuAcross(groups, 12, +1), "nothing right of the last group")
+        assertEquals(13, menuAcross(groups, 13, +1), "nothing right of the last group")
     }
 
     // --- Gamepad letters (D-59) ---
@@ -158,6 +159,7 @@ class MenuTest {
                 grid = false,
                 expert = true,
                 lockScreen = true,
+                theme = Theme.RED_NIGHT,
             ),
         )
 

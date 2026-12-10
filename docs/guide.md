@@ -214,21 +214,45 @@ When it is on, the screen still switches off as usual, and when you wake the pho
 | Where | What |
 | --- | --- |
 | Centre | The **crosshair** (a small cross). Everything happens "where the crosshair is": you move the map under it, not the other way round. |
-| Top left | The **position of the crosshair**, in MGRS. The second line ("92 99-6") is the short form, easy to say aloud. Under it, the **altitude** of the ground there ("alt. 524 m"). |
-| Bottom right | Three **buttons**: **My position**, **Search** and **Menu**. Everything else is a line of the menu. While a gamepad is connected, the letter of the gamepad button that does the same is written before the name (**A · My position**); without a gamepad there is no letter anywhere. |
-| Bottom left | The map credit (OpenStreetMap). |
+| Top left | The **position of the crosshair**, large, in MGRS. The line under it gives the short form ("92 99-6", easy to say aloud) and the **altitude** of the ground there ("524 m alt."); the next line, once the GPS has a fix, how far the crosshair is from you and in which direction ("From me: 1.9 km · 104° mag", a magnetic bearing). |
+| Bottom left | Three round **buttons**: **zoom in** (+), **zoom out** (−) and **My position** (the target). In landscape they stand in a row along the bottom, in portrait one above the other. Then the map credit (OpenStreetMap). |
+| Bottom right | **Menu** (three lines), **Search** (the magnifier), **Map** (the stacked sheets: it opens **Maps** for now), and the large orange **Actions** button, which opens the wheel (below). While a gamepad is connected, the letter of the gamepad button that does the same is written in a small tag on the button; without a gamepad there is no letter anywhere. |
 | On the map | The **grid**: thin dark lines with numbers (see below). |
 
-Move the map with one finger and zoom with two, as everywhere.
+Move the map with one finger and zoom with two, as everywhere, or with the + and − buttons.
+
+### The action wheel
+
+Eight large actions around the crosshair, each acting where the crosshair is: **Point**, **Go there**, **Measure**, **Line**, **Keep the map**, **Area**, **Track**, **Copy position**, clockwise from the top. Three ways to open it:
+
+- the orange **Actions** button;
+- a **long press on the map**: the crosshair jumps to where you pressed, then the wheel opens;
+- a **long press on Volume +**, or the centre of the direction pad (**OK**, or Enter on a keyboard).
+
+Touch an action to do it; touch the map around it, or **Back**, to close the wheel. With the keys, an arrow selects the action on its side of the wheel (press it again to go further round), **Volume +** and **Volume −** go round one action at a time, and **OK** (or **A**) does the action shown in orange.
+
+| Action | What it does |
+| --- | --- |
+| **Point** | Opens the symbols with the plain point chosen: confirm once more for a plain point. With the crosshair on a point, it reads **Open the point** and opens that point (change its symbol, delete it). |
+| **Go there** | Starts the guiding to the crosshair; reads **Stop guiding** while you are guided. |
+| **Measure** | Starts a measure from the crosshair; reads **End measure** during one. |
+| **Line**, **Area** | Not there yet: a short message says they come in a next version. |
+| **Keep the map** | Opens **Maps** on the map sources, the first one chosen: **Cut this view** keeps the area on screen. For now this works with expert mode off too; a source must have been added first (see *A map from another server*). |
+| **Track** | Starts recording your track; reads **Stop track** while recording. |
+| **Copy position** | Copies the position of the crosshair, in the format shown at the top left, ready to paste in a message. |
+
+### Day, night, red night
+
+**Menu** → **Theme** (the line says *day*, *night* or *red night*) goes to the next theme; the choice is kept after a restart. **Night** darkens the map and the panels; **red night** turns every light of OSTIE red, for eyes used to the dark. The bar of the phone (time, battery) does not change.
 
 ## 3. The basics
 
 | I want to… | I do |
 | --- | --- |
 | See where I am | The **My position** button (**A** on a gamepad). The first time, accept the location request. A blue dot appears; outdoors, allow up to 30 seconds. |
-| Drop a point | Put the crosshair on the place, then press **Volume +**. |
+| Drop a point | Put the crosshair on the place, then press **Volume +** briefly (held longer, it opens the wheel). |
 | Find a place | The **Search** button (**X** on a gamepad), then type a name, an address or coordinates. Touch a result: the map goes there. |
-| Go somewhere | Put the crosshair on the destination, then **Menu** → **Go there** (**B** on a gamepad). An arrow, a bearing and a distance appear. The same line, now **Stop navigating**, ends it. |
+| Go somewhere | Put the crosshair on the destination, then **Go there** on the wheel, or **Menu** → **Go there** (**B** on a gamepad). An arrow, a bearing and a distance appear. The same line, now **Stop navigating**, ends it. |
 | See the other map | **Volume −**, or **Menu** → **Next map on top**. The map on top goes under the others, so each map you have comes up in turn (with two maps they swap). A short message says which map is now on top; with one map it says there is nothing to swap. Pressed several times fast, the map drawn follows the last press, and the message names the map on top now. The order is kept after a restart, like **Put on top** in **Maps**. |
 | Everything, these included | **Menu**: every action is a line there, in three groups (**Map**, **Points and measures**, **Settings**), one line each. A setting shows its state on the right, in bold when it is on (**Grid** *on*). Arrows to choose (left and right jump to the next group), confirm (**A**) to do it, close (**B**) or **Menu** to close. |
 
@@ -319,15 +343,16 @@ Everything can be done without touching the screen, except typing text.
 
 | Button | Action |
 | --- | --- |
-| Volume + | Drop a point |
-| Volume − | Next map on top |
+| Volume + | Short: drop a point. Long: open the action wheel. In the wheel: the action before |
+| Volume − | Next map on top. In the wheel: the next action |
 | A | My position; in a panel: confirm |
 | B | Go there / Stop navigating; in a panel: close |
 | X | Search |
 | Y | Maps |
 | START | Menu (every action is in it) |
 | SELECT | Position formats |
-| Arrows | Move in a panel; in the menu, left and right change group |
+| Arrows | Move in a panel; in the menu, left and right change group; in the wheel, the action on that side |
+| OK (centre of the arrows) | Open the action wheel; in the wheel: do the action chosen |
 
 ## 11. It does not work
 

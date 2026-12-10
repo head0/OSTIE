@@ -1,31 +1,49 @@
 package ostie.app
 
+import android.content.res.Configuration
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.maps.MapView
@@ -81,6 +99,14 @@ fun MapScreen(
     onChooseSymbol: () -> Unit,
     onDeletePoint: () -> Unit,
     onCloseSymbols: () -> Unit,
+    /** Distance in metres and magnetic bearing from my position to the crosshair; `null` without a fix. */
+    fromMe: Pair<Double, Int>?,
+    wheel: WheelState?,
+    onOpenWheel: () -> Unit,
+    onChooseWheel: (WheelAction) -> Unit,
+    onCloseWheel: () -> Unit,
+    onZoom: (Double) -> Unit,
+    onOpenMaps: () -> Unit,
     /** Right and bottom edge of the panels at the top left, in pixels from the screen's corner (D-58). */
     onPanelsMeasured: (right: Int, bottom: Int) -> Unit,
 ) {
@@ -88,27 +114,32 @@ fun MapScreen(
     val gap = with(LocalDensity.current) { PANELS_GAP.toPx() }
     Box(Modifier.fillMaxSize()) {
         AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+        // The night themes dim the map, red night turns it red (D-74).
+        Box(Modifier.fillMaxSize().background(Look.palette.mapFilter))
         Crosshair(Modifier.align(Alignment.Center))
         // Everything on top of the map keeps clear of the system bars and the camera cut-out, in
         // any orientation. Layout: position then navigation top-left, MapLibre's compass top-right,
         // OpenStreetMap credit bottom-left (must stay visible, ODbL), buttons bottom-right.
         Box(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
             Column(
-                Modifier.align(Alignment.TopStart).padding(8.dp).onGloballyPositioned {
-                    // The grid numbers keep clear of this stack; nothing shown means nothing to keep clear of.
-                    val b = it.boundsInRoot()
-                    if (it.size.width ==
-                        0
-                    ) {
-                        onPanelsMeasured(0, 0)
-                    } else {
-                        onPanelsMeasured((b.right + gap).toInt(), (b.bottom + gap).toInt())
-                    }
-                },
+                Modifier
+                    .align(Alignment.TopStart)
+                    .padding(8.dp)
+                    .onGloballyPositioned {
+                        // The grid numbers keep clear of this stack; nothing shown means nothing to keep clear of.
+                        val b = it.boundsInRoot()
+                        if (it.size.width ==
+                            0
+                        ) {
+                            onPanelsMeasured(0, 0)
+                        } else {
+                            onPanelsMeasured((b.right + gap).toInt(), (b.bottom + gap).toInt())
+                        }
+                    },
                 verticalArrangement = Arrangement.spacedBy(6.dp),
             ) {
                 // Touching the position opens its formats (F-23).
-                if (position != null) PositionReadout(position, Modifier.clickable(onClick = onOpenFormats))
+                if (position != null) PositionReadout(position, fromMe, Modifier.clickable(onClick = onOpenFormats))
                 if (nav != null) NavPanel(nav)
                 if (measure != null) MeasurePanel(measure, terrain)
             }
@@ -159,20 +190,9 @@ fun MapScreen(
                         // The menu takes the width its lines need (D-59): no maximum here.
                         .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
                 )
-            } else if (chooser == null) {
-                // Each touch button shows the gamepad button that does the same (F-05).
-                Column(
-                    Modifier.align(Alignment.BottomEnd).padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                    horizontalAlignment = Alignment.End,
-                ) {
-                    MapButton(keyLabel("A", stringResource(R.string.my_position)), onRecenter)
-                    // The magnifier of F-21.
-                    MapButton(keyLabel("X", "\uD83D\uDD0E " + stringResource(R.string.search_button)), onOpenSearch)
-                    // Every other action, Go there and Maps included, is a line of the menu (D-44, D-59).
-                    MapButton(keyLabel("START", stringResource(R.string.menu_button)), onOpenMenu)
-                }
-            } else {
+            } else if (chooser == null && wheel == null) {
+                MapButtons(onZoom, onRecenter, onOpenMenu, onOpenSearch, onOpenMaps, onOpenWheel)
+            } else if (chooser != null) {
                 MapChooser(
                     maps,
                     chooser,
@@ -183,6 +203,8 @@ fun MapScreen(
                 )
             }
         }
+        // Over everything, centred on the crosshair like the whole map (D-71).
+        if (wheel != null) ActionWheel(wheel, onChooseWheel, onCloseWheel)
     }
 }
 
@@ -191,26 +213,97 @@ private val CHOOSER_MAX_WIDTH = 520.dp
 // Height of MapLibre's logo and credit button at the bottom-left, which the chooser must not cover.
 private val ABOVE_CREDIT = 40.dp
 
-/** A touch button on the map, labelled with the gamepad button that does the same (F-05). */
+/**
+ * The buttons of the mock-up (D-71): zoom in, zoom out and My position on the left; Menu, Search, Map
+ * and the larger Actions button on the right. Each is 56 dp or more, for gloves (D-64, point 9); with a
+ * gamepad, the letter of its button is written on it (F-05).
+ */
+@Composable
+private fun BoxScope.MapButtons(
+    onZoom: (Double) -> Unit,
+    onRecenter: () -> Unit,
+    onOpenMenu: () -> Unit,
+    onOpenSearch: () -> Unit,
+    onOpenMaps: () -> Unit,
+    onOpenWheel: () -> Unit,
+) {
+    val left: @Composable () -> Unit = {
+        MapButton(R.drawable.ic_plus, R.string.zoom_in, null) { onZoom(1.0) }
+        MapButton(R.drawable.ic_minus, R.string.zoom_out, null) { onZoom(-1.0) }
+        MapButton(R.drawable.ic_locate, R.string.my_position, "A", onClick = onRecenter)
+    }
+    // In landscape a row along the bottom: a column would meet the measure panel under the readout
+    // (the mock-up puts the measure in a side panel, which comes with its own block).
+    if (LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE) {
+        Row(
+            Modifier.align(Alignment.BottomStart).padding(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) { left() }
+    } else {
+        Column(
+            Modifier.align(Alignment.BottomStart).padding(8.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) { left() }
+    }
+    Column(
+        Modifier.align(Alignment.BottomEnd).padding(8.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        MapButton(R.drawable.ic_menu, R.string.menu_button, "START", onClick = onOpenMenu)
+        MapButton(R.drawable.ic_search, R.string.search_button, "X", onClick = onOpenSearch)
+        MapButton(R.drawable.ic_layers, R.string.map_panel_button, "Y", onClick = onOpenMaps)
+        MapButton(R.drawable.ic_actions, R.string.actions_button, null, actions = true, onClick = onOpenWheel)
+    }
+}
+
 @Composable
 private fun MapButton(
-    label: String,
+    @DrawableRes icon: Int,
+    @StringRes label: Int,
+    key: String?,
+    actions: Boolean = false,
     onClick: () -> Unit,
 ) {
-    BasicText(
-        label,
-        style = TextStyle(color = Look.TEXT, fontSize = Look.MAP_BUTTON),
-        modifier =
+    val p = Look.palette
+    val size = if (actions) 68.dp else 56.dp
+    val text = stringResource(label)
+    Box {
+        Box(
             Modifier
-                .background(Look.PANEL, Look.CORNERS)
+                .size(size)
+                .shadow(4.dp, CircleShape)
+                .background(if (actions) p.accent else p.button, CircleShape)
                 .clickable(onClick = onClick)
-                .padding(horizontal = 10.dp, vertical = 6.dp),
-    )
+                .semantics { contentDescription = text },
+            contentAlignment = Alignment.Center,
+        ) {
+            Image(
+                painterResource(icon),
+                contentDescription = null,
+                modifier = Modifier.size(if (actions) 34.dp else 26.dp),
+                colorFilter = ColorFilter.tint(if (actions) p.accentInk else p.ink),
+            )
+        }
+        if (key != null && LocalGamepad.current) {
+            BasicText(
+                key,
+                style = TextStyle(color = p.panel, fontSize = Look.SMALL, fontWeight = FontWeight.Bold),
+                modifier =
+                    Modifier
+                        .align(Alignment.TopEnd)
+                        .background(p.ink, Look.CORNERS)
+                        .padding(horizontal = 4.dp),
+            )
+        }
+    }
 }
 
 /** Four short arms around an empty centre, dark with a light outline: visible on any map colour. */
 @Composable
 private fun Crosshair(modifier: Modifier) {
+    val night = Look.palette.mapFilter.alpha > 0f
+    val ink = Look.palette.ink
     Canvas(modifier.size(32.dp)) {
         val gap = 5.dp.toPx()
         val arm = size.minDimension / 2
@@ -221,7 +314,9 @@ private fun Crosshair(modifier: Modifier) {
                 Offset(-1f, 0f),
                 Offset(1f, 0f),
             )
-        for ((color, width) in listOf(Color.White to 4.dp.toPx(), Color.Black to 1.5.dp.toPx())) {
+        // At night the light outline takes the theme's ink: no white light in red night.
+        val light = if (night) ink else Color.White
+        for ((color, width) in listOf(light to 4.dp.toPx(), Color.Black to 1.5.dp.toPx())) {
             for (d in arms) {
                 drawLine(color, center + d * gap, center + d * arm, width, StrokeCap.Round)
             }
@@ -229,21 +324,31 @@ private fun Crosshair(modifier: Modifier) {
     }
 }
 
+/**
+ * The readout of the mock-up: the position in the chosen format in large, then the short reference
+ * when it is unambiguous (F-15), the altitude, and the distance and bearing from me.
+ */
 @Composable
 private fun PositionReadout(
     position: MapPosition,
+    fromMe: Pair<Double, Int>?,
     modifier: Modifier,
 ) {
-    val style = TextStyle(color = Look.TEXT, fontFamily = FontFamily.Monospace, fontSize = Look.READOUT)
+    val p = Look.palette
+    val style = TextStyle(color = p.ink, fontFamily = FontFamily.Monospace, fontSize = Look.READOUT)
+    val here = listOfNotNull(position.short, position.altitude?.let { stringResource(R.string.altitude_short, it) })
+    // Its own line: on the 360 dp of a phone in portrait the three parts do not fit on one.
+    val me = fromMe?.let { stringResource(R.string.from_me, formatDistance(it.first), it.second) }
     Column(
         modifier
-            .background(Look.PANEL, Look.CORNERS)
-            .padding(horizontal = 8.dp, vertical = 4.dp),
+            .heightIn(min = 48.dp)
+            .clip(Look.READOUT_SHAPE)
+            .background(p.panel)
+            .drawBehind { drawRect(p.accent, size = Size(4.dp.toPx(), size.height)) }
+            .padding(start = 14.dp, end = 12.dp, top = 5.dp, bottom = 6.dp),
     ) {
-        BasicText(position.full, style = style)
-        if (position.short != null) BasicText(position.short, style = style)
-        if (position.altitude != null) {
-            BasicText(stringResource(R.string.altitude, position.altitude), style = style)
-        }
+        BasicText(position.full, style = style.copy(fontSize = Look.BIG, fontWeight = FontWeight.Bold))
+        if (here.isNotEmpty()) BasicText(here.joinToString(" · "), style = style.copy(fontSize = Look.SMALL))
+        if (me != null) BasicText(me, style = style.copy(fontSize = Look.SMALL))
     }
 }

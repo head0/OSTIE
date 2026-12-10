@@ -164,4 +164,30 @@
     <string name="state_off">off</string>
     <string name="map_next_on_top">Map on top: %1$s</string>
     <string name="map_only_one">Only one map: nothing to swap</string>
+    <!-- Block I1: the map screen of the mock-up (D-71, D-73, D-74) -->
+    <string name="wheel_point">Point</string>
+    <string name="wheel_open">Open the point</string>
+    <string name="wheel_go_there">Go there</string>
+    <string name="wheel_stop_guiding">Stop guiding</string>
+    <string name="wheel_measure">Measure</string>
+    <string name="wheel_end_measure">End measure</string>
+    <string name="wheel_line">Line</string>
+    <string name="wheel_keep">Keep the map</string>
+    <string name="wheel_area">Area</string>
+    <string name="wheel_track">Track</string>
+    <string name="wheel_stop_track">Stop track</string>
+    <string name="wheel_copy">Copy position</string>
+    <string name="wheel_coming">Lines and areas come in a next version</string>
+    <string name="keep_map_notice">Keep the map: pick a map source below, then Cut this view. No source yet? Add a map source… at the bottom of the list.</string>
+    <string name="position_copied">Position copied · %1$s</string>
+    <string name="actions_button">Actions</string>
+    <string name="map_panel_button">Map</string>
+    <string name="zoom_in">Zoom in</string>
+    <string name="zoom_out">Zoom out</string>
+    <string name="from_me">From me: %1$s · %2$03d° mag</string>
+    <string name="altitude_short">%1$d m alt.</string>
+    <string name="menu_theme">Theme</string>
+    <string name="theme_day">day</string>
+    <string name="theme_night">night</string>
+    <string name="theme_red_night">red night</string>
 </resources>

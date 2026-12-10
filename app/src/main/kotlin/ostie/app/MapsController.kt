@@ -64,7 +64,11 @@ class MapsController(
      * Opens on the list; the ready-made regions join it when the catalogue has answered (that is
      * also when updates are found: nothing is downloaded without a press of a button, D-53).
      */
-    fun open(notice: String? = null) {
+    fun open(
+        notice: String? = null,
+        /** *Keep the map* on the wheel (block I1): the sources show even with expert mode off, until I3 removes it. */
+        showSources: Boolean = false,
+    ) {
         job?.cancel()
         state =
             ChooserState.Browsing(
@@ -75,7 +79,7 @@ class MapsController(
                 selected = 0,
                 message = notice,
                 freeBytes = maps.freeBytes(),
-                expert = expert(),
+                expert = expert() || showSources,
                 own = own.percent,
             )
         job =
@@ -84,7 +88,7 @@ class MapsController(
                 (state as? ChooserState.Browsing)?.let { state = it.copy(installed = installed) }
                 val regions = downloader.catalogue()?.let { c -> c.regions to c.defaultIndex() }
                 val browsing = state as? ChooserState.Browsing ?: return@launch
-                state =
+                val loaded =
                     browsing.copy(
                         regions = regions?.first.orEmpty(),
                         offline = regions == null,
@@ -98,6 +102,9 @@ class MapsController(
                                 browsing.selected
                             },
                     )
+                // From *Keep the map*: the selection starts on the first source, past the regions.
+                val firstSource = loaded.rows.indexOfFirst { it is MapRow.Source || it is MapRow.AddSource }
+                state = if (showSources && firstSource >= 0) loaded.copy(selected = firstSource) else loaded
             }
     }
 
