@@ -29,7 +29,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import java.text.NumberFormat
 import ostie.core.map.CatalogueEntry
 import ostie.core.map.CatalogueFile
 import ostie.core.map.CutDetail
@@ -41,6 +40,7 @@ import ostie.core.map.TileSource
 import ostie.core.map.missing
 import ostie.core.map.toFetch
 import ostie.core.map.updateAvailable
+import java.text.NumberFormat
 
 /** One line of the Maps screen: a way to get a map (D-29). */
 sealed interface MapRow {
