@@ -435,3 +435,9 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Why:** naming an address in a how-to informs; filling it in would make OSTIE the one that chose the source. With a copy and paste the choice stays the user's, as D-29 wants, next to the line "check the provider's terms of use".
 **Limits:** only open sources that answer without a key. Never a Google address, in the guide or anywhere else (D-29 stands). Code, tests and fixtures still carry no real tile server address.
 **Settles** the open point of D-54; its other proposals stay to be judged on the phone.
+
+### D-66 — The guide lists every open address we know, pasted at the user's own risk · accepted · 10/12/2026
+**Context:** D-65 let the guide name the open addresses of aerial photos. Block C8 also wrote the address of IGN Plan, a drawn map, which D-65 did not cover.
+**Choice (Hugo):** the guide lists all the open addresses we know, maps as well as photos, and says that the user pastes one at their own risk.
+**Limits, unchanged from D-65:** only sources that answer without a key (IGN SCAN 25 asks for one and is not listed); never a Google address; the app never fills an address in; code, tests and fixtures carry no real tile server address.
+**Widens D-65.**
