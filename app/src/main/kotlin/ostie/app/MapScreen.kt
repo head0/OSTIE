@@ -106,6 +106,7 @@ fun MapScreen(
     /** Right and bottom edge of the panels at the top left, in pixels from the screen's corner (D-58). */
     onPanelsMeasured: (right: Int, bottom: Int) -> Unit,
     library: LibraryController,
+    draw: DrawController,
     formatPlace: (LatLon) -> String,
     fromMeTo: (LatLon) -> Pair<Double, Int>?,
 ) {
@@ -113,7 +114,9 @@ fun MapScreen(
     val gap = with(LocalDensity.current) { PANELS_GAP.toPx() }
     // In landscape a side panel takes the right of the screen and the map narrows beside it, so that the
     // crosshair stays in the middle of what is seen, on the same place (mock-up, block I3).
-    val side = library.screen != null && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    val side =
+        (library.screen != null || draw.state != null) &&
+            LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     Box(Modifier.fillMaxSize()) {
         Box(
             if (side) {
@@ -160,7 +163,8 @@ fun MapScreen(
                         symbols != null ||
                         menuLines != null ||
                         chooser != null ||
-                        library.screen != null
+                        library.screen != null ||
+                        draw.state != null
                 if (!panelOpen && (nav != null || measure != null)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (nav != null) NavPanel(nav)
@@ -189,6 +193,19 @@ fun MapScreen(
                         .align(Alignment.BottomCenter)
                         .widthIn(max = CHOOSER_MAX_WIDTH)
                         .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
+                )
+            } else if (draw.state != null) {
+                // Beside the map in landscape; low in portrait, under the crosshair.
+                val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+                DrawPanel(
+                    draw,
+                    if (landscape) {
+                        Modifier.align(Alignment.CenterEnd).width(LIBRARY_WIDTH).padding(8.dp)
+                    } else {
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .padding(start = 8.dp, end = 8.dp, bottom = ABOVE_CREDIT)
+                    },
                 )
             } else if (library.screen != null) {
                 // A side panel in landscape, a sheet from the bottom in portrait (mock-up, D-73).

@@ -197,6 +197,7 @@ class MainActivity : ComponentActivity() {
                     onOpenMaps = ::openLayers,
                     onPanelsMeasured = ::panelsMeasured,
                     library = library,
+                    draw = draw,
                     formatPlace = { coordinateFormat.format(it) },
                     fromMeTo = ::fromMeTo,
                 )
@@ -335,8 +336,11 @@ class MainActivity : ComponentActivity() {
         m.setStyle(Style.Builder().fromJson(style ?: EMPTY_STYLE)) {
             it.addGrid()
             updateGrid()
-            it.addPoints(POINTS_SOURCE, pois(), resources.displayMetrics.density)
+            // Tracks, then the lines and areas drawn by hand, then the points on top (block L1).
             it.addLine(TRACKS_SOURCE, "#1E6FD9", 3f, lineFeatures(track.lines(library.hidden)))
+            it.addShapes(SHAPES_SOURCE, shapeFeatures(shapes()))
+            it.addShapes(DRAFT_SOURCE, draftFeatures(draw.state))
+            it.addPoints(POINTS_SOURCE, pois(), resources.displayMetrics.density)
             it.addLine(FRAME_SOURCE, "#FF7A1A", 3f, keepFrame())
             it.addLine(MEASURE_SOURCE, "#A3154F", 2.5f)
             updateMeasure()
@@ -441,6 +445,7 @@ class MainActivity : ComponentActivity() {
         symbols = null
         wheel = null
         library.close()
+        draw.finish()
     }
 
     /** The Maps screen (D-29): its list, its steps and its downloads live in [MapsController]. */
@@ -1103,7 +1108,8 @@ class MainActivity : ComponentActivity() {
             }
             WheelAction.GO_THERE -> toggleNavigation()
             WheelAction.MEASURE -> toggleMeasure()
-            WheelAction.LINE, WheelAction.AREA -> toast(getString(R.string.wheel_coming))
+            WheelAction.LINE -> startDrawing(Kinds.LINE)
+            WheelAction.AREA -> startDrawing(Kinds.AREA)
             WheelAction.KEEP_MAP -> keepArea()
             WheelAction.TRACK -> toggleTrack()
             WheelAction.COPY_POSITION -> crosshair()?.let(::copyPlace)
@@ -1182,7 +1188,8 @@ class MainActivity : ComponentActivity() {
             menu == null &&
             symbols == null &&
             wheel == null &&
-            library.screen == null
+            library.screen == null &&
+            draw.state == null
         ) {
             return super.dispatchKeyEvent(event)
         }
@@ -1193,6 +1200,7 @@ class MainActivity : ComponentActivity() {
             handleWheelKey(key, event.repeatCount) ||
                 mapsPanel.handleKey(key) ||
                 library.handleKey(key) ||
+                draw.handleKey(key) ||
                 handleMenuKey(key)
         return handled || handleSymbolsKey(key) || super.dispatchKeyEvent(event)
     }
@@ -1411,6 +1419,58 @@ class MainActivity : ComponentActivity() {
             .objects.values
             .filter { it.kind == Kinds.POI && it.id !in library.hidden }
 
+    // --- Lines and areas drawn by hand (F-20, block L1) ---
+
+    private val draw: DrawController by lazy {
+        DrawController(
+            { session },
+            object : DrawController.Host {
+                override fun crosshair() = this@MainActivity.crosshair()
+
+                override fun pan(
+                    dx: Int,
+                    dy: Int,
+                ) {
+                    val step = PAN_STEP_DP * resources.displayMetrics.density
+                    map?.scrollBy(-dx * step, -dy * step, 0)
+                }
+
+                override fun changed() {
+                    // Saved once, when the drawing ends; each point only redraws.
+                    if (draw.state == null) saveSession()
+                    refreshShapes()
+                }
+
+                override fun newName(kind: String): String {
+                    val count =
+                        session
+                            .state()
+                            .objects.values
+                            .count { it.kind == kind } + 1
+                    return getString(if (kind == Kinds.AREA) R.string.new_area_name else R.string.new_line_name, count)
+                }
+            },
+        )
+    }
+
+    private fun startDrawing(kind: String) {
+        closePanels()
+        keyCatcher.requestFocus()
+        draw.start(kind)
+    }
+
+    private fun shapes(): List<MapObject> =
+        session
+            .state()
+            .objects.values
+            .filter { (it.kind == Kinds.LINE || it.kind == Kinds.AREA) && it.id !in library.hidden }
+
+    private fun refreshShapes() {
+        val style = map?.style ?: return
+        style.getSourceAs<GeoJsonSource>(SHAPES_SOURCE)?.setGeoJson(shapeFeatures(shapes()))
+        style.getSourceAs<GeoJsonSource>(DRAFT_SOURCE)?.setGeoJson(draftFeatures(draw.state))
+    }
+
     private fun refreshPoints() {
         val density = resources.displayMetrics.density
         map?.style?.let { it.getSourceAs<GeoJsonSource>(POINTS_SOURCE)?.setGeoJson(it.pointFeatures(pois(), density)) }
@@ -1504,6 +1564,11 @@ class MainActivity : ComponentActivity() {
         const val MEASURE_SOURCE = "ostie-measure"
         const val PROFILE_SAMPLES = 120
         const val TRACKS_SOURCE = "ostie-tracks"
+        const val SHAPES_SOURCE = "ostie-shapes"
+        const val DRAFT_SOURCE = "ostie-drawing"
+
+        /** How far one arrow press moves the map while drawing: a fine step, held keys repeat. */
+        const val PAN_STEP_DP = 24f
         const val FRAME_SOURCE = "ostie-keep-frame"
         const val RINGS = 4
         const val METERS_PER_DEGREE = 111_320.0

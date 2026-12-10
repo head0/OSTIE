@@ -71,7 +71,7 @@ class WheelTest {
     }
 
     @Test
-    fun D74_lineAndAreaAreShownButNotYetWired() {
-        assertEquals(setOf(WheelAction.LINE, WheelAction.AREA), WheelAction.entries.filter { it.coming }.toSet())
+    fun L1_everyActionOfTheWheelIsWiredNow() {
+        assertEquals(emptyList(), WheelAction.entries.filter { it.coming })
     }
 }
