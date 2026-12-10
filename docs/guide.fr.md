@@ -214,21 +214,45 @@ Quand c'est allumé, l'écran s'éteint comme d'habitude, et en rallumant le té
 | Où | Quoi |
 | --- | --- |
 | Au centre | Le **réticule** (une petite croix). Tout se fait « là où est le réticule » : tu déplaces la carte dessous, pas l'inverse. |
-| En haut à gauche | La **position du réticule**, en MGRS. La deuxième ligne (« 92 99-6 ») est la version courte, facile à dire à la voix. En dessous, l'**altitude** du sol à cet endroit (« alt. 524 m »). |
-| En bas à droite | Trois **boutons** : **Ma position**, **Chercher** et **Menu**. Tout le reste est une ligne du menu. Quand une manette est branchée, la lettre du bouton de la manette qui fait la même chose s'écrit devant le nom (**A · Ma position**) ; sans manette, il n'y a aucune lettre nulle part. |
-| En bas à gauche | Le crédit de la carte (OpenStreetMap). |
+| En haut à gauche | La **position du réticule**, en grand, en MGRS. La ligne dessous donne la version courte (« 92 99-6 », facile à dire à la voix) et l'**altitude** du sol à cet endroit (« 524 m alt. ») ; la ligne suivante, dès que le GPS a une position, à quelle distance le réticule est de toi et dans quelle direction (« De moi : 1.9 km · 104° mag », un cap magnétique). |
+| En bas à gauche | Trois **boutons** ronds : **zoom avant** (+), **zoom arrière** (−) et **Ma position** (la cible). En paysage ils sont en ligne le long du bas, en portrait l'un au-dessus de l'autre. Puis le crédit de la carte (OpenStreetMap). |
+| En bas à droite | **Menu** (trois traits), **Chercher** (la loupe), **Carte** (les feuilles empilées : il ouvre **Cartes** pour l'instant), et le grand bouton orange **Actions**, qui ouvre la roue (plus bas). Quand une manette est branchée, la lettre du bouton de la manette qui fait la même chose est écrite dans une petite étiquette sur le bouton ; sans manette, il n'y a aucune lettre nulle part. |
 | Sur la carte | La **grille** : des traits sombres fins avec des numéros (voir plus bas). |
 
-Tu déplaces la carte avec un doigt et tu zoomes avec deux, comme partout.
+Tu déplaces la carte avec un doigt et tu zoomes avec deux, comme partout, ou avec les boutons + et −.
+
+### La roue d'actions
+
+Huit grandes actions autour du réticule, chacune agit là où est le réticule : **Point**, **Y aller**, **Mesurer**, **Ligne**, **Garder la carte**, **Zone**, **Trace**, **Copier position**, dans le sens des aiguilles d'une montre depuis le haut. Trois façons de l'ouvrir :
+
+- le bouton orange **Actions** ;
+- un **appui long sur la carte** : le réticule saute là où tu as appuyé, puis la roue s'ouvre ;
+- un **appui long sur Volume +**, ou le centre de la croix directionnelle (**OK**, ou Entrée sur un clavier).
+
+Touche une action pour la faire ; touche la carte autour, ou **Retour**, pour fermer la roue. Avec les touches, une flèche choisit l'action de son côté de la roue (appuie encore pour continuer à tourner), **Volume +** et **Volume −** tournent d'une action à la fois, et **OK** (ou **A**) fait l'action montrée en orange.
+
+| Action | Ce qu'elle fait |
+| --- | --- |
+| **Point** | Ouvre les symboles avec le point simple choisi : valide encore une fois pour un point simple. Avec le réticule sur un point, elle devient **Ouvrir le point** et ouvre ce point (changer son symbole, le supprimer). |
+| **Y aller** | Lance le guidage vers le réticule ; devient **Arrêter le guidage** pendant le guidage. |
+| **Mesurer** | Lance une mesure depuis le réticule ; devient **Fin de mesure** pendant une mesure. |
+| **Ligne**, **Zone** | Pas encore là : un court message dit qu'elles arrivent dans une prochaine version. |
+| **Garder la carte** | Ouvre **Cartes** sur les sources de carte, la première choisie : **Découper cette vue** garde la zone à l'écran. Pour l'instant cela marche aussi mode expert éteint ; une source doit avoir été ajoutée avant (voir *Une carte venue d'un autre serveur*). |
+| **Trace** | Lance l'enregistrement de ta trace ; devient **Arrêter la trace** pendant l'enregistrement. |
+| **Copier position** | Copie la position du réticule, dans le format montré en haut à gauche, prête à coller dans un message. |
+
+### Jour, nuit, nuit rouge
+
+**Menu** → **Thème** (la ligne dit *jour*, *nuit* ou *nuit rouge*) passe au thème suivant ; le choix est gardé après un redémarrage. **Nuit** assombrit la carte et les panneaux ; **nuit rouge** rend rouge toute la lumière d'OSTIE, pour des yeux habitués au noir. La barre du téléphone (heure, batterie) ne change pas.
 
 ## 3. Les gestes de base
 
 | Je veux… | Je fais |
 | --- | --- |
 | Voir où je suis | Le bouton **Ma position** (**A** sur une manette). La première fois, accepte la demande de localisation. Un point bleu apparaît ; dehors, compte jusqu'à 30 secondes. |
-| Poser un point | Mets le réticule à l'endroit voulu, puis appuie sur **Volume +**. |
+| Poser un point | Mets le réticule à l'endroit voulu, puis appuie brièvement sur **Volume +** (tenu plus longtemps, il ouvre la roue). |
 | Trouver un endroit | Le bouton **Chercher** (**X** sur une manette), puis tape un nom, une adresse ou des coordonnées. Touche un résultat : la carte s'y rend. |
-| Aller quelque part | Mets le réticule sur la destination, puis **Menu** → **Y aller** (**B** sur une manette). Une flèche, un cap et une distance s'affichent. La même ligne, devenue **Arrêter la navigation**, y met fin. |
+| Aller quelque part | Mets le réticule sur la destination, puis **Y aller** sur la roue, ou **Menu** → **Y aller** (**B** sur une manette). Une flèche, un cap et une distance s'affichent. La même ligne, devenue **Arrêter la navigation**, y met fin. |
 | Voir l'autre carte | **Volume −**, ou **Menu** → **Autre carte dessus**. La carte du dessus passe sous les autres, donc chaque carte que tu as monte à son tour (avec deux cartes, elles s'échangent). Un court message dit quelle carte est maintenant dessus ; avec une seule carte, il dit qu'il n'y a rien à changer. Appuyé plusieurs fois vite, la carte dessinée suit le dernier appui, et le message nomme la carte qui est dessus maintenant. L'ordre est gardé après un redémarrage, comme **Passer au-dessus** dans **Cartes**. |
 | Tout, y compris ce qui précède | **Menu** : chaque action y a sa ligne, en trois groupes (**Carte**, **Points et mesures**, **Réglages**), une ligne chacune. Un réglage montre son état à droite, en gras quand il est allumé (**Grille** *oui*). Les flèches pour choisir (gauche et droite sautent au groupe voisin), valider (**A**) pour faire, fermer (**B**) ou **Menu** pour fermer. |
 
@@ -319,15 +343,16 @@ Tout se fait sans toucher l'écran, sauf taper du texte.
 
 | Bouton | Action |
 | --- | --- |
-| Volume + | Poser un point |
-| Volume − | Autre carte dessus |
+| Volume + | Court : poser un point. Long : ouvrir la roue d'actions. Dans la roue : l'action d'avant |
+| Volume − | Autre carte dessus. Dans la roue : l'action suivante |
 | A | Ma position ; dans un panneau : valider |
 | B | Y aller / Arrêter la navigation ; dans un panneau : fermer |
 | X | Chercher |
 | Y | Cartes |
 | START | Menu (toutes les actions y sont) |
 | SELECT | Formats de position |
-| Flèches | Se déplacer dans un panneau ; dans le menu, gauche et droite changent de groupe |
+| Flèches | Se déplacer dans un panneau ; dans le menu, gauche et droite changent de groupe ; dans la roue, l'action de ce côté |
+| OK (centre des flèches) | Ouvrir la roue d'actions ; dans la roue : faire l'action choisie |
 
 ## 11. Ça ne marche pas
 

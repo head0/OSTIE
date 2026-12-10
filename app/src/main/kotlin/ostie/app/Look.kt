@@ -1,6 +1,9 @@
 package ostie.app
 
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -8,29 +11,42 @@ import androidx.compose.ui.unit.sp
 /**
  * The one look of the app's panels (D-59, point 5): dark grey, white text, the same corners. The panels on
  * the map are the reference (D-58); the menu and the panels that open over the map take the same black,
- * more opaque, so that a page of text stays readable over a photo in the sun. `OneLookTest` checks it.
+ * opaque, so that a page of text stays readable over a photo in the sun. `OneLookTest` checks it.
+ * Since block I1 the colours are those of the theme chosen (D-73, D-74): changing [palette] redraws
+ * every panel in the new theme, the ones not yet redrawn in the *Instrument* look included.
  */
 internal object Look {
+    var palette by mutableStateOf(palette(Theme.DAY))
+
     /** The panels and buttons on the map: position, navigation, measure. */
-    val PANEL = Color(0xB3000000)
+    val PANEL get() = palette.panel
 
     /** The menu and the search, position formats, symbols and maps panels. */
-    val SHEET = Color(0xF2000000)
+    val SHEET get() = palette.panel
 
-    val TEXT = Color.White
+    val TEXT get() = palette.ink
 
     /** Secondary text, and the titles of the panels. */
-    val MUTED = Color(0xFFC8C8C8)
+    val MUTED get() = palette.muted
 
-    /** The selected line and the main button, everywhere: a grey, so that no colour of the map is taken for it. */
-    val SELECTED = Color(0x40FFFFFF)
+    /** The selected line and the main button, everywhere: a grey by day, so that no colour of the map is taken for it. */
+    val SELECTED get() = palette.selected
 
     /** The other buttons, the fields to type in, and the groups of the menu. */
-    val RAISED = Color(0x1FFFFFFF)
+    val RAISED get() = palette.raised
 
-    val ERROR = Color(0xFFFFB4AB)
+    val ERROR get() = palette.error
 
     val CORNERS = RoundedCornerShape(6.dp)
+
+    /** The readout panel of the map: square on the side of its accent edge. */
+    val READOUT_SHAPE = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 12.dp, bottomEnd = 12.dp)
+
+    /** Over the map while the wheel is open; touching it closes the wheel. */
+    val VEIL = Color(0x44000000)
+
+    /** The big line of the readout panel: the position (block I1). */
+    val BIG = 19.sp
 
     /** The two sizes of the menu and the panels: lines, buttons and fields; titles and secondary text. */
     val LINE = 16.sp
@@ -39,10 +55,12 @@ internal object Look {
     /** The panels on the map keep their sizes (D-58): their text, their big figures, the map buttons. */
     val READOUT = 15.sp
     val FIGURE = 22.sp
-    val MAP_BUTTON = 14.sp
 
     /** The terrain profile of the measure panel: the ground, the line of sight clear or blocked. */
-    val GROUND = Color(0x66FFFFFF)
-    val SIGHT_CLEAR = Color(0xFF7CFC9A)
-    val SIGHT_BLOCKED = Color(0xFFFFD166)
+    val GROUND get() = palette.ink.copy(alpha = 0.4f)
+
+    // In red night every light is red (D-74): the profile's two colours become the theme's two reds.
+    private val red get() = palette == palette(Theme.RED_NIGHT)
+    val SIGHT_CLEAR get() = if (red) palette.ink else Color(0xFF7CFC9A)
+    val SIGHT_BLOCKED get() = if (red) palette.muted else Color(0xFFFFD166)
 }

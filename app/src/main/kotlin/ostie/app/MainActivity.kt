@@ -8,6 +8,7 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.hardware.GeomagneticField
 import android.hardware.input.InputManager
 import android.location.LocationListener
@@ -133,6 +134,7 @@ class MainActivity : ComponentActivity() {
                 ?: CoordinateFormat.MGRS
 
         applyLockScreen()
+        Look.palette = palette(themeSetting.theme)
         mapView = MapView(this)
         mapView.onCreate(savedInstanceState)
         lifecycle.addObserver(MapViewLifecycle(mapView))
@@ -183,6 +185,13 @@ class MainActivity : ComponentActivity() {
                     onChooseSymbol = ::chooseSymbol,
                     onDeletePoint = ::deletePoint,
                     onCloseSymbols = { symbols = null },
+                    fromMe = fromMe,
+                    wheel = wheel,
+                    onOpenWheel = { openWheel(keys = false) },
+                    onChooseWheel = ::chooseWheel,
+                    onCloseWheel = { wheel = null },
+                    onZoom = { by -> map?.animateCamera(CameraUpdateFactory.zoomBy(by)) },
+                    onOpenMaps = ::openChooser,
                     onPanelsMeasured = ::panelsMeasured,
                 )
             }
@@ -421,6 +430,7 @@ class MainActivity : ComponentActivity() {
         formats = null
         menu = null
         symbols = null
+        wheel = null
     }
 
     /** The Maps screen (D-29): its list, its steps and its downloads live in [MapsController]. */
@@ -598,6 +608,7 @@ class MainActivity : ComponentActivity() {
         LocationListener { fix ->
             myLocation = runCatching { LatLon(fix.latitude, fix.longitude) }.getOrNull()
             moveDot(ME_SOURCE, myLocation)
+            updateFromMe()
             myLocation?.let(track::record)
         }
 
@@ -760,6 +771,7 @@ class MainActivity : ComponentActivity() {
             grid = gridSetting.shown,
             expert = expertSetting.on,
             lockScreen = lockScreenSetting.on,
+            theme = themeSetting.theme,
         )
 
     // --- Grid (F-15, D-48) ---
@@ -768,6 +780,7 @@ class MainActivity : ComponentActivity() {
     private val expertSetting by lazy { ExpertSetting(filesDir) }
     private val lockScreenSetting by lazy { LockScreenSetting(filesDir) }
     private val seeThroughOwn by lazy { SeeThroughOwnSetting(filesDir) }
+    private val themeSetting by lazy { ThemeSetting(filesDir) }
 
     /** Applies D-56 to the window now. No keep-screen-on flag: the screen still switches off. */
     private fun applyLockScreen() = setShowWhenLocked(overLockScreen(expertSetting.on, lockScreenSetting.on))
@@ -810,12 +823,20 @@ class MainActivity : ComponentActivity() {
     private var lastSymbol = PointSymbols.POINT
     private var lastGlyph = ""
 
-    /** Opens the symbols: for the point under the crosshair if there is one, else for a new point. */
-    private fun openSymbols() {
+    /**
+     * Opens the symbols: for the point under the crosshair if there is one, else for a new point, with
+     * the last symbol chosen or, from the wheel, the plain point (D-71).
+     */
+    private fun openSymbols(plain: Boolean = false) {
         closePanels()
         keyCatcher.requestFocus()
         val point = pointUnderCrosshair()
-        val symbol = if (point == null) lastSymbol else point.fields[Fields.SYMBOL] ?: PointSymbols.POINT
+        val symbol =
+            when {
+                point != null -> point.fields[Fields.SYMBOL] ?: PointSymbols.POINT
+                plain -> PointSymbols.POINT
+                else -> lastSymbol
+            }
         symbols =
             SymbolsState(
                 selected = SYMBOL_CHOICES.indexOf(symbol).coerceAtLeast(0),
@@ -890,6 +911,83 @@ class MainActivity : ComponentActivity() {
         return true
     }
 
+    // --- The action wheel (D-71, block I1) ---
+
+    /** Open while not `null`. */
+    private var wheel by mutableStateOf<WheelState?>(null)
+
+    private fun openWheel(keys: Boolean) {
+        closePanels()
+        keyCatcher.requestFocus()
+        wheel =
+            WheelState(
+                keys = keys,
+                onPoint = pointUnderCrosshair() != null,
+                navigating = navTarget != null,
+                measuring = measureFrom != null,
+                tracking = track.recording,
+            )
+    }
+
+    private fun chooseWheel(action: WheelAction) {
+        wheel = null
+        when (action) {
+            WheelAction.POINT -> openSymbols(plain = true)
+            WheelAction.GO_THERE -> toggleNavigation()
+            WheelAction.MEASURE -> toggleMeasure()
+            WheelAction.LINE, WheelAction.AREA -> toast(getString(R.string.wheel_coming))
+            // shortcut: the Maps screen with its sources until block I3 brings *Keep this area*.
+            WheelAction.KEEP_MAP -> {
+                closePanels()
+                keyCatcher.requestFocus()
+                mapsPanel.open(getString(R.string.keep_map_notice), showSources = true)
+            }
+            WheelAction.TRACK -> toggleTrack()
+            WheelAction.COPY_POSITION -> {
+                val place = crosshair() ?: return
+                val text = coordinateFormat.format(place)
+                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OSTIE", text))
+                toast(getString(R.string.position_copied, text))
+            }
+        }
+    }
+
+    private fun handleWheelKey(
+        keyCode: Int,
+        repeat: Int,
+    ): Boolean {
+        val state = wheel ?: return false
+        // Volume + still held after the long press that opened the wheel must not spin it.
+        if (repeat > 0) return true
+        when (val key = wheelKey(keyCode, state.selected) ?: return false) {
+            is WheelKey.Select -> wheel = state.copy(selected = key.index, keys = true)
+            // A finger opened it: the first key shows the selection before anything is chosen.
+            WheelKey.Confirm ->
+                if (state.keys) {
+                    chooseWheel(WheelAction.entries[state.selected])
+                } else {
+                    wheel =
+                        state.copy(keys = true)
+                }
+            WheelKey.Close -> wheel = null
+        }
+        return true
+    }
+
+    // Distance and magnetic bearing from me to the crosshair, for the readout.
+    private var fromMe by mutableStateOf<Pair<Double, Int>?>(null)
+
+    private fun updateFromMe() {
+        val me = myLocation
+        val here = crosshair()
+        fromMe =
+            if (me == null || here == null) {
+                null
+            } else {
+                UtmProjection.distanceMeters(me, here) to magneticBearing(me, here).roundToInt() % 360
+            }
+    }
+
     private fun chooseMenu(index: Int) {
         val action = menuActions(expertSetting.on).getOrNull(index) ?: return
         menu = null
@@ -920,13 +1018,17 @@ class MainActivity : ComponentActivity() {
      * otherwise use the arrows to move its own focus, and they would never select a line.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (mapsPanel.state == null && formats == null && menu == null && symbols == null) {
+        if (mapsPanel.state == null && formats == null && menu == null && symbols == null && wheel == null) {
             return super.dispatchKeyEvent(event)
         }
         // Keys act when pressed; their release is swallowed so it does not click what Compose has focused.
         if (event.action != KeyEvent.ACTION_DOWN) return true
         val key = event.keyCode
-        val handled = mapsPanel.handleKey(key) || handleFormatsKey(key) || handleMenuKey(key)
+        val handled =
+            handleWheelKey(key, event.repeatCount) ||
+                mapsPanel.handleKey(key) ||
+                handleFormatsKey(key) ||
+                handleMenuKey(key)
         return handled || handleSymbolsKey(key) || super.dispatchKeyEvent(event)
     }
 
@@ -936,9 +1038,42 @@ class MainActivity : ComponentActivity() {
     ): Boolean {
         // The search panel handles its own keys; a button it let through must not act on the map behind.
         if (search != null) return KeyMapping.buttonFor(keyCode) != null || super.onKeyDown(keyCode, event)
+        when (keyCode) {
+            // Short or long: known when the key comes back up, or when Android says it is held (D-71).
+            KeyEvent.KEYCODE_VOLUME_UP -> {
+                if (event.repeatCount == 0) event.startTracking()
+                return true
+            }
+            // The centre of the direction pad opens the wheel: the arrows then drive it (D-64, point 9).
+            KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
+                if (event.repeatCount == 0) openWheel(keys = true)
+                return true
+            }
+        }
         val button = KeyMapping.buttonFor(keyCode) ?: return super.onKeyDown(keyCode, event)
         val action = registry.bindings(isGroup = false)[button] ?: return super.onKeyDown(keyCode, event)
         if (event.repeatCount == 0) perform(action.id)
+        return true
+    }
+
+    override fun onKeyLongPress(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean {
+        if (keyCode != KeyEvent.KEYCODE_VOLUME_UP || search != null) return super.onKeyLongPress(keyCode, event)
+        if (volumeUp(longPress = true) == VolumeUp.OPEN_WHEEL) openWheel(keys = true)
+        return true
+    }
+
+    override fun onKeyUp(
+        keyCode: Int,
+        event: KeyEvent,
+    ): Boolean {
+        if (keyCode != KeyEvent.KEYCODE_VOLUME_UP || search != null) return super.onKeyUp(keyCode, event)
+        // A long press already opened the wheel: Android marks its release as cancelled.
+        if (event.isTracking && !event.isCanceled && volumeUp(longPress = false) == VolumeUp.DROP_POINT) {
+            dropPointAtCenter()
+        }
         return true
     }
 
@@ -956,6 +1091,10 @@ class MainActivity : ComponentActivity() {
             BuiltinModules.POINT_SYMBOL -> openSymbols()
             BuiltinModules.MENU -> openMenu()
             BuiltinModules.GRID -> toggleGrid()
+            BuiltinModules.THEME -> {
+                themeSetting.theme = themeSetting.theme.next()
+                Look.palette = palette(themeSetting.theme)
+            }
             BuiltinModules.EXPERT_MODE -> {
                 expertSetting.on = !expertSetting.on
                 applyLockScreen()
@@ -1010,6 +1149,7 @@ class MainActivity : ComponentActivity() {
         val m = map ?: return
         val target = m.cameraPosition.target ?: return
         position = positionAt(target, m.projection.visibleRegion.latLngBounds)
+        updateFromMe()
         updateMeasure()
     }
 
@@ -1052,6 +1192,15 @@ class MainActivity : ComponentActivity() {
         m.addOnCameraIdleListener(::updateTerrain)
         // When the map stops, not at every frame of a drag.
         m.addOnCameraIdleListener(::updateGrid)
+        // A long press on the map brings the crosshair there and opens the wheel (D-71).
+        m.addOnMapLongClickListener { at ->
+            if (mapsPanel.state == null && search == null && formats == null && menu == null && symbols == null) {
+                m.moveCamera(CameraUpdateFactory.newLatLng(at))
+                openWheel(keys = false)
+            }
+            true
+        }
+        placeCredit()
         lifecycleScope.launch {
             val leftOut = withContext(Dispatchers.IO) { leaveOutAfterCrash() }
             loadStyle(moveToMap = true)
@@ -1059,6 +1208,22 @@ class MainActivity : ComponentActivity() {
             // First launch, or no region map yet: offer one right away (D-23).
             if (stack.installed.isEmpty()) openChooser()
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        placeCredit()
+    }
+
+    /** MapLibre's logo and credit leave the corner to the zoom buttons (block I1); the credit stays visible (ODbL). */
+    private fun placeCredit() {
+        val ui = map?.uiSettings ?: return
+        val density = resources.displayMetrics.density
+        val landscape = resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        val left = (if (landscape) LEFT_ROW_DP else LEFT_COLUMN_DP) * density
+        val bottom = (4 * density).toInt()
+        ui.setLogoMargins(left.toInt(), 0, 0, bottom)
+        ui.setAttributionMargins((left + LOGO_DP * density).toInt(), 0, 0, bottom)
     }
 
     private fun moveDot(
@@ -1153,6 +1318,12 @@ class MainActivity : ComponentActivity() {
         const val TAG = "OSTIE"
         const val POINTS_SOURCE = "ostie-points"
         const val POINT_REACH_DP = 24
+
+        // The zoom buttons at the bottom left, a column in portrait (8 + 56 + 8 dp) and a row in landscape
+        // (8 + 3 x 56 + 2 x 8 + 8 dp), and the width of MapLibre's logo.
+        const val LEFT_COLUMN_DP = 72
+        const val LEFT_ROW_DP = 200
+        const val LOGO_DP = 92
         const val MAX_GLYPH = 8
         const val ME_SOURCE = "ostie-me"
         const val MEASURE_SOURCE = "ostie-measure"
