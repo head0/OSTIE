@@ -263,7 +263,6 @@ internal fun writePmtiles(
     maxZoom: Int,
     southWest: LatLon,
     northEast: LatLon,
-    clustered: Boolean = true,
 ) {
     var root = gzip(PmtilesWriter.directory(entries))
     val leaves = ByteArrayOutputStream()
@@ -289,7 +288,7 @@ internal fun writePmtiles(
             maxZoom = maxZoom,
             southWest = southWest,
             northEast = northEast,
-            clustered = clustered,
+            clustered = PmtilesWriter.clustered(entries),
         )
     target.outputStream().buffered().use { out ->
         out.write(PmtilesWriter.header(layout))

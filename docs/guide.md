@@ -10,7 +10,7 @@ OSTIE is a map that works without a network. You download a region once; after t
 2. At first launch it offers regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
 3. That is all. The map stays on the phone and never expires.
 
-No network, or a map made elsewhere? Turn **Expert mode** on (see below), then on the **Maps** screen the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now.
+No network, or a map made elsewhere? Turn **Expert mode** on (see below), then on the **Maps** screen the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now. Four ways to make your own map: *Your own maps, step by step* below.
 
 ### Several maps
 
@@ -97,6 +97,111 @@ Also for experts. Mobile Atlas Creator, QGIS and GDAL can save a map as one **MB
 - On the test emulator a 43 MB file took about 2 seconds.
 - OSTIE refuses, says why and adds nothing when the file is not an MBTiles, has no tiles, mixes image kinds, has zooms outside 0 to 22 or bounds outside the world, holds more than 500,000 tiles, or is damaged or cut short.
 - Like a cut map, it is made of images: no place names to search, no relief.
+
+### Your own maps, step by step
+
+Four ways to get a map that is not in the list of regions. All of them need **expert mode** on (**Menu** → **Expert mode**). What OSTIE refuses, and why, is in the two parts just above.
+
+| You want | Route | Needs |
+| --- | --- | --- |
+| A drawn map of an area of your choice, like the regions, built the same way | 1. A copy of `OSTIE-Maps` | A GitHub account, a web browser |
+| A map made from your own data, or any picture of the ground | 2. QGIS | QGIS on a computer |
+| A map from a server, made on a computer | 3. Mobile Atlas Creator | Mobile Atlas Creator (and Java) on a computer |
+| Aerial photos | 4. An open source, cut on the phone | A network on the phone while cutting |
+
+#### 1. Your own region, built like the others
+
+The regions of the catalogue are built by the `OSTIE-Maps` repository on GitHub. A copy of it builds your own regions with the same tools and style.
+
+1. On github.com, open `head0/OSTIE-Maps`. If it is not yours, click **Fork** (top right), then **Create fork**: you now have your own copy. In that copy, open the **Actions** tab and click **I understand my workflows, go ahead and enable them**.
+2. Open the file `regions.json` and click the pencil (**Edit this file**).
+3. Right after the line `"regions": [`, paste this block:
+
+   ```json
+       {
+         "id": "my-area",
+         "name": "My area",
+         "maxzoom": 15,
+         "osm": ["europe/france/lorraine"],
+         "elevation": "rgealti",
+         "polygon": [[6.15, 49.08], [6.25, 49.08], [6.25, 49.15], [6.15, 49.15], [6.15, 49.08]]
+       },
+   ```
+
+   You should see your block above the `luxembourg` one, with the same indentation.
+4. Change it to your area:
+   - `id`: a short name in lowercase, with dashes, no spaces. `name`: the name shown in the app.
+   - `polygon`: the corners of your area, each as `[longitude, latitude]`, the last one the same as the first. On openstreetmap.org a right click → **Show address** gives *latitude, longitude* of a place (note the other order). Start small: 0.1° is about 7 to 11 km.
+   - `osm`: the Geofabrik extract that covers the area (the path on download.geofabrik.de without `-latest.osm.pbf`), for the place names: `europe/luxembourg`, `europe/france/lorraine`, `europe/france/alsace`…
+   - `elevation`: `rgealti` in France, `lidar-lu` in Luxembourg. The *Build one region* check below needs one of those two.
+5. Click **Commit changes…**, choose **Create a new branch for this commit**, keep the name GitHub offers, then **Propose changes**. You do not need to open the pull request it offers.
+6. Open **Actions** → **Build one region** (left) → **Run workflow**. In *Use workflow from*, pick your new branch; in *Id of the region*, type your `id`. Click the green **Run workflow**.
+7. Wait. After a minute a line appears with a yellow dot; it turns into a green tick when the files are built (about 3 minutes for the example area, 7 km × 8 km, whose map weighs 6 MB). A red cross: click it, the step in red says why (often a typo in `regions.json`).
+8. Click the run, scroll to the bottom: under **Artifacts**, click your `id` to download a zip. Unzip it on the computer: `my-area.pmtiles` is the map; the other files are its relief, contours and place names.
+9. Send `my-area.pmtiles` to the phone (by a USB cable into `Download/`, or by mail).
+10. In OSTIE: **Maps** → **Import a map file…** → pick it. You should see *Map installed*, and your area drawn, on top of the others.
+
+Good to know:
+
+- A map imported from a file comes **without** its place names, relief and contours for now, even though the zip has them.
+- To have your copy publish its regions every month like the original, put your block on the main branch (in step 5, **Commit directly to the main branch**) and run **Actions** → **Publish maps** → **Run workflow**: it builds every region of the file (up to two hours) and puts them in **Releases**.
+- The app only reads the catalogue of `head0/OSTIE-Maps`. For an app that lists the regions of your copy, one line of a copy of the OSTIE app must point to `https://github.com/<your account>/OSTIE-Maps/releases/latest/download/catalogue.json` (`CATALOGUE_URL` in `core/src/commonMain/kotlin/ostie/core/map/MapCatalogue.kt`), and that copy builds its own APK. The README of `OSTIE-Maps` explains the rest (other sources, relief, checks).
+
+#### 2. QGIS to an MBTiles file
+
+QGIS (free, qgis.org) draws any data you have and saves what it shows as an MBTiles file.
+
+1. Install QGIS and open it with a new project.
+2. Add what you want to see: your own files (drag them onto the window), or a picture of the ground from a server: in the **Browser** panel, right click **XYZ Tiles** → **New Connection…**, give a name, paste one of the addresses of route 4 in **URL**, **OK**, then double click the new line. Do not use the OpenStreetMap tile server for this: its rules forbid saving its tiles in bulk.
+3. Move and zoom the map until your area fills the window.
+4. Menu **Processing** → **Toolbox**. In its search field type `xyz`, then double click **Generate XYZ tiles (MBTiles)**.
+5. Fill in: **Extent** → the arrow → **Use Current Map Canvas Extent**; **Minimum zoom** 10; **Maximum zoom** 16 (each step more is about four times the size); **Tile format** PNG or JPG; **Output file** → **Save to File…**, a name ending in `.mbtiles`.
+6. Click **Run**. The bar fills; the log ends with the name of your file. A few minutes for a small area.
+7. Send the file to the phone (USB cable into `Download/`, or mail).
+8. Tap it and choose **Open with OSTIE**, or in OSTIE **Maps** → **Import a map file…**. You should see *Converting … into a map… N %*, then *Map installed*.
+
+#### 3. Mobile Atlas Creator to an MBTiles file, or a source file
+
+Mobile Atlas Creator (free, needs Java) downloads an area from a map server and packs it. Its map sources are small `.xml` files; the same files open in OSTIE as a source to cut from on the phone.
+
+**An MBTiles file:**
+
+1. Write a source file for the server (the example of *A source from a file* above, with an address of route 4) and put it in the `mapsources` folder of Mobile Atlas Creator. Start Mobile Atlas Creator: the source is in the **Map source** list. Pick it.
+2. When it asks for a new atlas, choose the format **MBTiles SQLite** (later: menu **Atlas** → **Convert Atlas Format**).
+3. Tick the zoom levels you want under **Zoom Levels** (for example 10 to 16).
+4. On the map, drag a rectangle over your area. **Add selection**.
+5. **Create atlas**. A window shows the download; at the end, **Open Atlas Folder** shows the `.mbtiles` file (in the `atlases` folder).
+6. Send it to the phone and open it with OSTIE, as in steps 7 and 8 of route 2.
+
+**A source file, to cut on the phone instead:**
+
+1. Send the same `.xml` source file to the phone (mail or USB cable).
+2. Tap it and choose **Open with OSTIE**, or **Maps** → **Import a map file…**. You should see its line among the sources of the Maps screen, with its zooms.
+3. Go on as in steps 2 to 4 of *A map from another server* (put the area on screen, **Cut this view**, choose the detail, **Download**).
+
+ATAK uses the same source files: one received from an ATAK user opens the same way.
+
+#### 4. Aerial photos from an open source
+
+Two public services give aerial photos without a key. Copy an address exactly as it is written. **Check the provider's terms of use** before keeping its photos: that choice is yours, OSTIE ships none of these addresses.
+
+- France, IGN aerial photos (20 cm, Licence Ouverte):
+  ```
+  https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=ORTHOIMAGERY.ORTHOPHOTOS&STYLE=normal&FORMAT=image/jpeg&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}
+  ```
+- France, IGN Plan (IGN's own drawn map, open):
+  ```
+  https://data.geopf.fr/wmts?SERVICE=WMTS&REQUEST=GetTile&VERSION=1.0.0&LAYER=GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2&STYLE=normal&FORMAT=image/png&TILEMATRIXSET=PM&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}
+  ```
+- Luxembourg, latest aerial photos (CC0):
+  ```
+  https://wmts1.geoportail.lu/opendata/wmts/ortho_latest/GLOBAL_WEBMERCATOR_4_V3/{z}/{x}/{y}.jpeg
+  ```
+
+1. Get the address onto the phone: send this guide or the address to yourself by mail or message, then copy it there (long press → **Copy**).
+2. In OSTIE: **Maps** → **Add a map source…**. Give a name (*IGN photos*), paste the address, confirm. You should see its line among the sources.
+3. Put your area on screen, then go on as in steps 3 and 4 of *A map from another server*: **Cut this view**, choose the detail, **Download**. A 10 km × 10 km area down to *fine* (zoom 17, 0.8 m per point) is about 3,400 tiles and 75 MB.
+4. You should see *Map installed* and the photo on top. To see the drawn map over it, *Seeing two maps at once* above.
 
 ### Keep OSTIE usable over the lock screen
 

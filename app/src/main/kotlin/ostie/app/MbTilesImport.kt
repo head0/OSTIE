@@ -119,7 +119,6 @@ class MbTilesImport(
                 map.maxZoom,
                 map.southWest,
                 map.northEast,
-                clustered = false,
             )
             metadata["name"]
         }
