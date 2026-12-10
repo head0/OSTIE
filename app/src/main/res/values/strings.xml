@@ -17,7 +17,7 @@
     <string name="map_left_out">Map “%1$s” left out: OSTIE stopped while drawing it. See Maps</string>
     <string name="map_left_out_mark">%1$s (left out)</string>
     <string name="maps_button">Maps</string>
-    <string name="choose_map_title">Maps</string>
+    <string name="choose_map_title">My maps</string>
     <string name="choose_map_loading">Looking for the maps…</string>
     <string name="choose_map_wifi">Downloaded once, then it works offline. Wi-Fi recommended.</string>
     <string name="size_mb">%1$d MB</string>
