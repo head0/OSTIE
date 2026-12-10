@@ -1,69 +1,77 @@
-# Phase 2 plan: solo mode in the app
+# Phase 2 plan: the offline map app
 
-*Approved by Hugo on 08/12/2026 (D-46). One block is one session and one pull request, in this order, never two at once (D-41). The prompt of each block is written by the orchestrator session when the block starts; this page is the list.*
+*Approved by Hugo on 08/12/2026 (D-46); rewritten on 10/12/2026 for the course of D-67 (the best offline map app, team mode shelved) and Hugo's answers of the same day (D-68, D-69). One block is one session and one pull request, in this order, never two at once (D-41). The prompt of each block is written by the orchestrator session when the block starts; this page is the list. What each done block did and how it was checked is in [`STATUS.md`](STATUS.md).*
 
 ## Rules of a block
 
 - It works in its own worktree and branch (`CLAUDE.md`).
 - Test first. ktlint, core tests and app tests are green. The pull request carries the `docs/STATUS.md` update and, when the user sees a change, both guides.
 - It ends with the CI APK, which Hugo installs on a real phone, and with the check written below. A block is done when Hugo says the check passed.
-- Every new action is a menu line (D-44). Landscape first.
+- Every new action is reachable with the keys (D-44, D-64). Landscape first; gloves and direction pad.
 - What a block finds and does not do goes to `BACKLOG.md`, not into code.
+- A block that needs a choice expensive to reverse (an engine, a data source, a file format) starts with a study that ends in an ADR; Hugo picks before any code.
 
-## Blocks
-
-| # | Repo | Block | What Hugo checks | State |
-| --- | --- | --- | --- | --- |
-| 0 | OSTIE | Contours on the map | Download Luxembourg again, zoom on the Kneiff: thin lines every 10 m, thicker ones every 50 m with their altitude | Done (#37); seen on the Galaxy S7 on 08/12/2026 |
-| M1 | OSTIE-Maps | The release clean-up of *Publish maps* keeps the two most recent releases by date of publication | No phone. The pull request shows, on the real list of releases, which ones the old rule and the new rule would delete | Done (OSTIE-Maps #6) |
-| M2 | OSTIE-Maps | Contours every 5 m in the finest tiles (zoom 14) for LiDAR and RGE ALTI regions (D-49); contours file version 2; then one run of *Publish maps*. The orchestrator updates `formats/contours-file.md` | In the viewer, then on the phone after downloading Luxembourg again: lines every 5 m in the close view, nothing changed from zoom 13 down; the size of the file is reported | Done (OSTIE-Maps #7); published in `maps-20261208-2148`, 25.5 MB for Luxembourg; phone check to do |
-| 1 | OSTIE | MGRS grid lines on the map (F-15), from `GridLines` and `GridDisplay`. The menu lists every action (D-44): My position, Go to, Search and Maps are added. A stronger hillshade (D-49) | Wide view: 10 km lines. Medium view: 1 km squares, numbered like the short reference. Close view: the nine sub-squares. The numbers agree with the position written under the crosshair. A menu line hides and shows the grid. Every action is reachable from START. The relief stands out more than before, without hiding the map | Done (#44); seen on the Galaxy S7 on 09/12/2026; the junction line, added after, is to check |
-| 2 | OSTIE | The track is recorded with the screen off (F-02) | Ten minutes of walking, phone locked in a pocket: the track has no hole. Stopping the track removes the notification | To do |
-| 3 | OSTIE | (Moved up: C2a and C2b of the maps chapter.) Several maps on the phone at once: downloading or cutting no longer replaces a map; the Maps screen lists what is on the phone and deletes one map at a time; the map draws every installed region with its names, relief and contours. May take two sessions (the files and the list, then drawing several) | Luxembourg and Metz–Luxembourg both on the phone and both drawn; search finds a place in each; deleting one leaves the other | To do |
-| 4 | OSTIE | Private or shared switch on a point (F-17, D-35, D-36), with the sentence on what taking a point back does | A point shows its state; the switch is in the point's panel; the state is still there after the app is killed | To do |
-| 5 | OSTIE | Session log screen (F-22, D-37) | Drop, change and delete a point: each appears in the log within a second, in words one can read; the list of 8-hour pieces opens | To do |
-| 6 | OSTIE | Lines and areas (F-20) | A 4-point area with a name and a colour, drawn in under 30 s with buttons only; still there after the app is killed | To do |
-| 7 | OSTIE | Several sessions (F-16): create, name, open | Two sessions with different points; kill the app and open it again: the same session comes back identical | To do |
-| 8 | OSTIE | Giving a session (D-47): the shared objects exported as one `.ostie` file and imported on another install. The delete action checks `Session.mayDecide` first | The file, sent to a second phone or to the emulator, recreates the shared points; the private ones are not in it | To do |
-| 9 | OSTIE | GPX, KML and GeoJSON, in and out, lines and areas included (F-18, F-20) | A GPX made by another app shows on the map; an exported KML opens in another viewer | To do |
-
-## Maps chapter (D-50), before block 2
-
-C1, C4 and M3 are done. C2a, then C2b, run next (Hugo, 09/12/2026; D-53). The other blocks and their order are the orchestrator's draft, not yet confirmed by Hugo.
+## Next, in this order (D-69)
 
 | # | Repo | Block | What Hugo checks | State |
 | --- | --- | --- | --- | --- |
-| C1 | OSTIE-Maps | Trial: a region Thionville – Metz drawn from BD TOPO (D057), hillshade and contours every 5 m from RGE ALTI | Viewer screenshots next to the same place from OpenStreetMap; after publication, the region on the Galaxy S7 | Done (OSTIE-Maps #8, release `maps-20261209-0905`); seen on the Galaxy S7 on 09/12/2026: smooth enough, Hugo keeps BD TOPO (D-52) |
-| M3 | OSTIE-Maps | The copy of the app's style (`viewer/style`, `schema.json`) follows block C4; `highways-casing` may be empty in the BD TOPO checks | No phone. The check workflow is green; the viewer draws with the new style | Done (OSTIE-Maps #9) |
-| C2a | OSTIE | Several maps on the phone at once (block 3 above, moved up; D-53). Downloading, opening or cutting a map no longer replaces another. Every installed map is drawn with its relief and contours; where two overlap, the upper one hides the lower one. The Maps screen lists the installed maps in drawing order, with "Put on top" and "Delete". Search and altitude read every installed map | Luxembourg and Thionville – Metz both on the phone and both drawn; at the border one map only, and "Put on top" swaps which; search finds a place in each; deleting one leaves the other; all still there after a restart | Done in code (PR of 09/12/2026), checked on the emulator at the Galaxy S7 screen size; Hugo to check on the phone |
-| C2b | OSTIE | The Maps screen shows what an installed region is missing (names, relief, contours) and fetches only that (backlog); it says when the catalogue has a newer version of an installed map and offers to download it again (D-53); the size of each map and the free space | Cut the Wi-Fi during a download: the region says what is missing, one line fetches it. A region published again shows "update available" | Done in code (PR open), Hugo to check on the Galaxy S7 |
-| C3 | OSTIE-Maps | Contours and hillshade for Metz – Luxembourg (LiDAR and RGE ALTI in one grid), then Provence; sizes and build times measured; Normandie decided on these figures | Download each region again: contours on both sides of the border | To do |
-| C4 | OSTIE | The style towards the 1:25,000 look (D-52), without changing what the tiles hold; runs right after C1, at Hugo's request | Screenshots before and after, then the Galaxy S7 | Done (#51); seen and approved by Hugo on the Galaxy S7 on 09/12/2026, no change asked |
-| C5 | OSTIE-Maps, OSTIE | France by regions in the catalogue, drawn from BD TOPO (several départements in one region, D-52); the list of the app grouped by country; the line at download | Pick a French region in the list; it comes with its relief | To do |
-| C6 | OSTIE | Expert switch (D-51): off, the Maps screen shows the list of regions only; on, the other ways to get a map | Off by default; the choice is kept after a restart | Done in code (#63), checked on the emulator at the Galaxy S7 screen size; Hugo to check on the phone. Also behind the switch: *Import a map file…*, which D-51 lists as one of the other ways; *Open with OSTIE* works in both modes |
-| C6b | OSTIE | In the expert settings, off by default: OSTIE stays usable over the lock screen (D-56). One line next to the setting says that the map is then visible without the password | Setting on, phone locked, screen off for two minutes or more away from the charger: the power key shows OSTIE without the password, and leaving OSTIE asks for it. Setting off: as before. No freeze either way, the log being recorded | Done in code; emulator only, the S7 test is Hugo's |
-| C2c | OSTIE | Two maps superposed, in expert mode (D-55): an image map can be see-through (opaque, 60 %, 30 %, and a fourth value set in the settings); a drawn map can be shown as lines only, without ground colours or hillshade. Runs after C6 | An aerial photo cut from an open source and Luxembourg both on the phone: the photo see-through over the map at each step; the map as lines only over the photo, paths, contours and names readable over a forest and over open ground; the choice is kept after a restart | Done in code (#66), checked on the emulator; the values to tune on the Galaxy S7 are in `STATUS.md` |
-| 1b | OSTIE | Measure panel (Hugo on the Galaxy S7, 09/12/2026; D-57): the grid numbers stay readable while measuring (today those of the top and left edges slide under the panel), and the panel takes another colour than the magenta of the grid. How (D-58): a number that would fall under a panel is written just past it on its own line, for the position, navigation and measure panels; the measure panel takes the dark translucent grey of the position panel; its line on the map and its content are not touched. Fixing the measure is not in this block (backlog) | Measure on, in landscape and in portrait: every grid number on screen is readable, none under the measure panel or the position panel; the panel cannot be taken for the grid | Done in code; checked on the emulator only, the S7 look is Hugo's (`STATUS.md`) |
-| 1c | OSTIE | Menu, map buttons and Volume − (D-59, points 1 to 4 and 6): the menu in three titled groups (Map; Points and measures; Settings), every label on one line with the state of a setting on its right, three buttons on the map (My position, Search, Menu), gamepad letters shown only while a gamepad is connected, Volume − puts the map under the top one on top, with its menu line | In landscape and in portrait, in French and in English: the three groups, no label on two lines, "Grid: on" and the like; three buttons on the map, without letters when no gamepad is connected; with a map and a photo on the phone, Volume − swaps them, and with one map it says so. Every action is still reachable from the menu (D-44) | **Done in code** (#72, 09/12/2026), checked on the emulator only; run before M4 at Hugo's request |
-| 1d | OSTIE | One look (D-59, point 5): the menu and the search, position formats, symbols and maps panels take the dark translucent grey and white text of the panels on the map, two font sizes only, one colour for the selected line | Every panel opened in turn, in landscape and in portrait: same grey, same two sizes, the selected line stands out, text readable over a pale map and over a photo | Done in code; checked on the emulator, Galaxy S7 not tried |
-| A1 | OSTIE | Code audit (D-60, D-61): one session on Fable that reads and changes nothing. It runs the tools one after the other, never in parallel: Graphify for the structure, the Ponytail audit, the code review, the security review. One report in `docs/`, ranked by severity, each finding explained in plain words. App repository only; `OSTIE-Maps` in a second pass if this one pays | Hugo reads the report and picks what is fixed; each pick becomes a block (A2, A3…) before M4 | **Done** (#76): [`AUDIT-2026-12.md`](AUDIT-2026-12.md), 27 findings, fix blocks A2 to A7 proposed; Hugo picks |
-| A2 | OSTIE | A bad map file cannot lock OSTIE out (D-63; audit findings 1, 2, 5, 11): a file is checked before it is installed (corners in order, header and first table readable), the framing of a map is guarded, a file OSTIE may not read gives a message, a damaged relief file no longer crashes, and a **safe start** leaves out the map added last when the previous start did not finish, and says so. Tests with the damaged files of the audit | The damaged files of the block, opened from the phone's file manager with *Open with OSTIE*: each is refused with a message, and OSTIE still starts | **Done in code**, checked on the emulator: the files are made by `tools/map/damage.py`; a map cut short is refused, a map whose corners are one point is accepted; the safe start leaves a map out only after a crash (Android's exit reason), not after a start the user cut short |
-| A3 | OSTIE | Points saved at once (D-63; finding 3): dropping a point, giving it a symbol and deleting it write the session right away, not only when OSTIE leaves the screen | Drop a point, force OSTIE to stop from Android's settings, open it: the point is there | **Done in code**, checked on the emulator: a point dropped, its symbol changed, then deleted, each followed by a forced stop, all came back as left |
-| A4 | OSTIE | Wake-up (D-63; finding 4, a and b): no map work while OSTIE is stopped (the result of a download is kept and applied when OSTIE comes back); logs kept. The cause of the Galaxy S7's freeze is not known: this block removes the likely trigger | On the Galaxy S7: the two-minute test of C6b, and a download that ends with the phone in a pocket | **Done in code**, checked on the emulator only (two downloads ended with the screen off, one with *Over lock screen* on): nothing asked while stopped, the map installed, framed and announced at wake-up. Whether the S7 still freezes is for Hugo to try |
-| A5 | OSTIE | Cut maps without silent holes (D-63; finding 6): the tiles that did not arrive are counted and tried again once; OSTIE says how many are missing, or refuses | Cut an area, switch the network off halfway: OSTIE says how much is missing | **Done in code**, checked on the emulator: a cut of 770 tiles with the network cut at 21 % ended with *Map installed with holes: 603 of its 770 tiles are missing*; a tile the server says it has not (404, 204) is not counted as missing |
-| A6 | OSTIE | One map change at a time, the last request wins; file reads off the main thread; the maps index written safely; the first copy of the world map protected (D-63; findings 8, 9, 19, 20) | Volume − pressed fast ten times with three maps: the order drawn is the order listed | Done in code; checked on the emulator only |
-| A7 | OSTIE | Build hygiene (D-63; findings 14, 15, 24, 25, 27): CI actions pinned by commit, checksums for the downloaded tools and for Gradle, read-only rights for the job; the old map workflow and the dead lines removed; a test opens the world map built by CI | CI green; the APK installs over the previous one | **Done in code** |
-| 1e | OSTIE | Two remarks of Hugo's that do not wait for the interface rethink (D-62). The pale edge under the lines of a drawn map shown as *lines only* (D-55) is thinner and softer. In *Cut this view*, the detail is said in words and metres per point (from a wide view to a very fine one) with the weight, not as zoom numbers | A map as lines only over an aerial photo: the lines stay readable without a thick white edge. A cut: each level of detail says what it shows, without a zoom number | Done in code; checked on the emulator only |
-| M4 | OSTIE-Maps | The relief tiles are padded flat outside a region's area (`relief.py`), so that the hillshade no longer smears in bands past the edge of a map (cause found in C2c; backlog) | A relief file built locally shows no bands at the edge, in the viewer or on the emulator, same framing before and after; the check workflow is green. Publishing the rebuilt relief files waits for Hugo's explicit agreement; the phones then say *Update available* (D-53) | **Done in code** (`OSTIE-Maps` #10, 10/12/2026): the fix is in `elevation.py`, where the padding is made; seen in the viewer on the Kneiff test square. The relief files of Luxembourg and Thionville – Metz are published on 10/12/2026 in `maps-20261210-1055`; the phone check is Hugo's |
-| C7a | OSTIE | "Open with OSTIE" on a map source file of Mobile Atlas Creator or ATAK (`customMapSource`, `.xml`) adds the source with its zooms, in expert mode (D-54, ADR 0005) | A source file sent to the phone adds its line in the Maps screen; cutting an area from it works | Done in code; checked on the emulator only |
-| C7b | OSTIE | Open a map made on a computer: an MBTiles file (Mobile Atlas Creator, QGIS, GDAL) is converted on the phone into the usual map file, in expert mode (D-54, ADR 0005) | An MBTiles file made on the PC shows on the phone, offline, beside the other maps | Done in code; checked on the emulator only |
-| C8 | OSTIE-Maps, OSTIE | How-to: your own maps. Three routes: a copy of the repository with its own regions; QGIS to MBTiles; Mobile Atlas Creator to MBTiles. Aerial photos from an open source added by its address (ADR 0005) | Hugo follows it without help | Done (guides, *Your own maps, step by step*); Hugo to follow it |
-| C9 | OSTIE-Maps | Other countries with base map and hillshade; study of elevation sources for their contours | A German or Belgian region in the list | To do |
+| 2 | OSTIE | The track is recorded with the screen off and the phone in a pocket (F-02); a finished track is kept and can be shown again (a first, plain list of tracks; the screen of D-64, point 8, comes with the interface rethink) | Ten minutes of walking, phone locked in a pocket: the track has no hole. Stopping the track removes the notification. The track is still there after a restart and can be shown | To do, **next** |
+| C5 | OSTIE-Maps, OSTIE | France by regions in the catalogue, drawn from BD TOPO (several départements in one region, D-52), with RGE ALTI relief and contours; the list of the app grouped by country (F-27) | Pick a French region outside Moselle in the list; it comes with its relief and contours | To do |
+| C3 | OSTIE-Maps | Contours and hillshade for Metz – Luxembourg (LiDAR and RGE ALTI in one grid), then Provence; sizes and build times measured; Normandie decided on these figures (F-27) | Download each region again: contours on both sides of the border | To do |
+| C9 | OSTIE-Maps | Other countries from OpenStreetMap in the same style, with base map and hillshade; study of elevation sources for their contours (F-27) | A German or Belgian region in the list, with its relief | To do |
+| R0 | OSTIE | Routing study (F-28, D-69): which offline routing engine and which data (from the region files or a file of its own per region), size per region, speed on the Galaxy S7, licence. Ends in an ADR with options and a pick | Hugo reads the ADR and picks | To do |
+| R1 | OSTIE, OSTIE-Maps | Routing (F-28), as picked in R0: a route along paths and roads from the position or the crosshair to a chosen point, with its length and climb, followed like *Go there*. May take more than one block; R0 says how many | In airplane mode on the Galaxy S7: a route of about 10 km on paths, in under 10 s, along real paths | After R0 |
+| P0 | OSTIE, OSTIE-Maps | Places by kind, study (F-29, D-69): which kinds, from which data (BD TOPO, OpenStreetMap), how the names file carries them | Hugo reads the ADR, picks the kinds | To do |
+| P1 | OSTIE-Maps, OSTIE | Places by kind (F-29), as picked in P0 | In airplane mode: the water points within 5 km, with distance and bearing; choosing one centres the map | After P0 |
 
-**Order since D-60 (Hugo, 09/12/2026), which replaces what follows:** solo mode is finished before anything else. 1c (done), 1d (done), the audit A1 (done), all its fixes A2 to A7 (D-63; A3 and A4 in one session), 1e (D-62), M4, C7a, C7b, C8, then blocks 2, 4, 5, 6, 7, 8 and 9 of the first table. The other regions (C3, C5, C9) come after solo mode is complete. Blocks 1c and 1d (D-59) were added on 09/12/2026. Hugo had 1c run on 09/12/2026, before M4, while he tests on the phone; 1d is proposed right after it and he will confirm. Order after C2c (Hugo, 09/12/2026, D-57; C6, C6b and C2c are done): the measure panel, 1b; then maps from everywhere, M4, C7a, C7b, C8; then the other regions, C3, C5, C9, whose order is still the orchestrator's draft.
+**Interface rethink (D-62, D-64):** no block until Hugo validates his mock-up. When he does, its block goes in at the next free place in this order.
 
-## Not in phase 2
+## Not in the plan now
 
-- Backup of everything with the device identity (D-47): waits for the crypto envelope in the app.
-- Measuring the budgets of D-18: no floor device chosen (D-46).
-- A block of its own to split `MainActivity.kt` (backlog): a block that adds much to it moves its own feature out, as the Maps screen did with `MapsController`.
+**Parked by D-68** (in `BACKLOG.md`; each comes back with a word from Hugo):
+
+| # | Block | Requirement |
+| --- | --- | --- |
+| 6 | Lines and areas | F-20 |
+| 7 | Several sessions: create, name, open | F-16 |
+| 8 | Giving a session as one `.ostie` file (D-47) | F-18 |
+| 9 | GPX, KML and GeoJSON, in and out | F-18, F-20 |
+
+**Shelved by D-67** (team mode: specs kept, no code; `specification.md`, *Shelved by D-67*):
+
+| # | Block | Requirement |
+| --- | --- | --- |
+| 4 | Private or shared switch on a point (D-35, D-36) | F-17 |
+| 5 | Session log screen (D-37) | F-22 |
+| — | Everything of the former phase 3: group, positions, SOS, encryption, chat, transports, push-to-talk, radio silence, walkie-talkie | F-06 to F-14 |
+
+**Also not in phase 2:** backup of everything with the device identity (D-47); measuring the budgets of D-18 (no new floor device chosen, D-46); a block of its own to split `MainActivity.kt` (backlog).
+
+## Done
+
+Detail and checks in [`STATUS.md`](STATUS.md). "Done in code" means CI is green and the emulator check passed; Hugo's check on the Galaxy S7 is listed there when still to do.
+
+| # | Repo | Block | State |
+| --- | --- | --- | --- |
+| 0 | OSTIE | Contours on the map | Done (#37); seen on the Galaxy S7 |
+| M1 | OSTIE-Maps | Release clean-up of *Publish maps* | Done (OSTIE-Maps #6) |
+| M2 | OSTIE-Maps | Contours every 5 m (D-49) | Done (OSTIE-Maps #7), published |
+| 1 | OSTIE | MGRS grid, menu, hillshade (F-15, D-44, D-48, D-49) | Done (#44); seen on the Galaxy S7 |
+| C1 | OSTIE-Maps | Thionville – Metz from BD TOPO | Done (OSTIE-Maps #8); seen on the Galaxy S7 (D-52) |
+| C4 | OSTIE | Style towards the 1:25,000 map (D-52) | Done (#51); approved on the Galaxy S7 |
+| M3 | OSTIE-Maps | Style copy follows C4 | Done (OSTIE-Maps #9) |
+| C2a | OSTIE | Several maps on the phone (D-53; was block 3) | Done in code |
+| C2b | OSTIE | What a region is missing, updates, sizes (D-53) | Done in code |
+| C6 | OSTIE | Expert switch (D-51) | Done in code (#63) |
+| C6b | OSTIE | Usable over the lock screen (D-56) | Done in code |
+| C2c | OSTIE | Two maps superposed (D-55) | Done in code (#66) |
+| 1b | OSTIE | Measure panel and grid numbers (D-57, D-58) | Done in code |
+| 1c | OSTIE | Menu, map buttons, Volume − (D-59) | Done in code (#72) |
+| 1d | OSTIE | One look (D-59) | Done in code |
+| A1 | OSTIE | Code audit (D-60, D-61) | Done (#76) |
+| A2 to A7 | OSTIE | The audit's fixes (D-63) | Done in code |
+| 1e | OSTIE | Lines-only edge, cut detail in words (D-62) | Done in code |
+| M4 | OSTIE-Maps | Relief padded flat past a region's edge | Done (OSTIE-Maps #10), published |
+| C7a | OSTIE | A map source from a file (D-54) | Done in code (#91) |
+| C7b | OSTIE | A map made on a computer, MBTiles (D-54, F-26) | Done in code (#92) |
+| C8 | OSTIE-Maps, OSTIE | How-to: your own maps | Done (#93); Hugo to follow it |

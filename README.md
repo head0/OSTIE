@@ -4,8 +4,7 @@
 
 **Open Source Tactical and Informational Exchange**
 
-*A map for a small group, with no server, no account and no network.*
-*What ATAK does after 25 minutes of set-up, OSTIE does with one button.*
+*The most detailed map we can make, with your own maps, no server, no account and no network.*
 
 [![Build and test](https://github.com/head0/OSTIE/actions/workflows/build.yml/badge.svg)](https://github.com/head0/OSTIE/actions/workflows/build.yml)
 ![Android 12+](https://img.shields.io/badge/Android-12%2B-3ddc84)
@@ -20,7 +19,7 @@
 
 You download a region once. After that the phone is a topographic map that works in airplane mode: where you are, where to go, what you marked, how far and how steep. Nothing leaves the device.
 
-Later, the same map becomes a shared one: a handful of people see each other, exchange points and talk, over whatever channel is there (local Wi-Fi, a mesh, the mobile network, a LoRa radio), encrypted end to end. Solo is built as already shared, so that step is an addition and not a rewrite.
+Your own maps sit beside the catalogue's: a map made on a computer, a source of another tool, an aerial photo cut from an open source. Team mode (sharing, radios, voice) is shelved since December 2026; its specifications stay in the repository.
 
 Read the [manifesto](MANIFESTO.md) for what OSTIE stands for.
 
@@ -44,7 +43,7 @@ Solo mode, on a real phone (tested on a 2016 Galaxy S7). The up-to-date state is
 <img src="docs/img/screen-menu.png" alt="The OSTIE menu, driven with buttons" width="640">
 </div>
 
-Not there yet: the group. Sharing, positions of the others, messages, radio channels and voice come after solo mode is solid ([plan](docs/PLAN-phase2.md)).
+Next: the track recorded with the screen off, more regions and countries, then routing and places by kind ([plan](docs/PLAN-phase2.md)).
 
 ## Try it
 
