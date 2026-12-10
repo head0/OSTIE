@@ -160,7 +160,7 @@ private fun ColumnScope.ListScreen(
                             val glyph = if (symbol == PointSymbols.CUSTOM) it.glyph else null
                             val image =
                                 remember(symbol, glyph) { SymbolIcons.bitmap(symbol, glyph, density).asImageBitmap() }
-                            Image(image, contentDescription = null, modifier = Modifier.size(30.dp))
+                            Image(image, contentDescription = null, modifier = Modifier.size(30.dp).likeTheMap())
                         } else {
                             Icon(R.drawable.ic_track)
                         }

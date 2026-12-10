@@ -89,7 +89,11 @@ fun SymbolPanel(
                             .clickable { onSelect(i) },
                         contentAlignment = Alignment.Center,
                     ) {
-                        Image(image, contentDescription = symbolLabel(symbol), modifier = Modifier.size(36.dp))
+                        Image(
+                            image,
+                            contentDescription = symbolLabel(symbol),
+                            modifier = Modifier.size(36.dp).likeTheMap(),
+                        )
                     }
                 }
             }
