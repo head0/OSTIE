@@ -24,7 +24,7 @@
 | P0 | OSTIE, OSTIE-Maps | Places by kind, study (F-29, D-69): which kinds, from which data (BD TOPO, OpenStreetMap), how the names file carries them | Hugo reads the ADR, picks the kinds | To do |
 | P1 | OSTIE-Maps, OSTIE | Places by kind (F-29), as picked in P0 | In airplane mode: the water points within 5 km, with distance and bearing; choosing one centres the map | After P0 |
 
-**Interface rethink (D-62, D-64):** the mock-up is drawn (`mockup/index.html`, D-70 to D-72); no block until Hugo validates it. When he does, its block goes in at the next free place in this order.
+**Interface rethink (D-62, D-64):** the mock-up (`mockup/index.html`, D-70 to D-72) is validated (D-73, D-74): its blocks run now, before block 2, split by the first of them; lines and areas (F-20) follow them. When he does, its block goes in at the next free place in this order.
 
 ## Not in the plan now
 
