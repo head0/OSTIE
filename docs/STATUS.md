@@ -1,10 +1,10 @@
 # Status
 
-*Updated 10/12/2026, blocks C4 (map style) and M3 (its copy in `OSTIE-Maps`) merged, C2a, C2b, C6, C6b, C2c, 1b, 1c and 1d done in code and waiting for Hugo's check, the code audit (A1) done, its fix blocks A2 to A7 all done in code (D-63), block 1e (D-62) done in code, M4 merged in `OSTIE-Maps` (#10) and its relief files published on 10/12/2026 in `maps-20261210-1055`, the maps-from-outside chapter done in code (C7a a map source from a file, C7b an MBTiles file converted on the phone, C8 the how-to for one's own maps), block 2 next: [`AUDIT-2026-12.md`](AUDIT-2026-12.md); block 1 of phase 2 merged on 08/12/2026. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
+*Updated 10/12/2026, brief, specification and plan rewritten for the course of D-67 (D-68, D-69), blocks C4 (map style) and M3 (its copy in `OSTIE-Maps`) merged, C2a, C2b, C6, C6b, C2c, 1b, 1c and 1d done in code and waiting for Hugo's check, the code audit (A1) done, its fix blocks A2 to A7 all done in code (D-63), block 1e (D-62) done in code, M4 merged in `OSTIE-Maps` (#10) and its relief files published on 10/12/2026 in `maps-20261210-1055`, the maps-from-outside chapter done in code (C7a a map source from a file, C7b an MBTiles file converted on the phone, C8 the how-to for one's own maps), block 2 next: [`AUDIT-2026-12.md`](AUDIT-2026-12.md); block 1 of phase 2 merged on 08/12/2026. The history up to 24/11/2026 is in [`../NEXT.md`](../NEXT.md), which is left as it is. Decisions and their reasons: [`DECISIONS.md`](DECISIONS.md). Parked ideas: [`BACKLOG.md`](BACKLOG.md).*
 
-## Course change on 10/12/2026 (D-67)
+## Course since 10/12/2026 (D-67, D-68, D-69)
 
-OSTIE is now the best offline map app: most detail, map tools, one's own maps. Team mode (shared positions, push-to-talk, mesh radio) is shelved: its specs stay, no code. `BRIEF.md`, `specification.md` and `PLAN-phase2.md` still describe the former course and are to be rewritten in a block of their own, before any new block is launched.
+OSTIE is the best offline map app: most detail, map tools, one's own maps. [`BRIEF.md`](BRIEF.md), [`specification.md`](specification.md) and [`PLAN-phase2.md`](PLAN-phase2.md) are rewritten for it (requirement numbers unchanged; F-26 to F-29 added). **Kept:** the tools already done and the track with the screen off (D-68). **Parked** (backlog): lines and areas, several sessions, giving a session, GPX/KML/GeoJSON. **Shelved with team mode** (specs kept, no code): group, positions, chat, radio, voice, the private/shared switch and the session log screen. **Order (D-69):** block 2, then C5, C3, C9, then routing (R0, R1) and places by kind (P0, P1). The interface mock-up is drawn (D-70 to D-72) and waits for Hugo's validation.
 
 ## Phase 1: where each stream stands
 
@@ -110,6 +110,10 @@ Settled on 08/12/2026: profile and line of sight stay (D-43); four commands reac
 Settled on 09/12/2026: the maps come first, by whole regions with relief, and no map tool of our own (D-50); the first launch asks solo or team, team mode stays easy to find, and an expert switch holds the advanced map settings (D-51). BD TOPO is the base map in France and the style moves towards the 1:25,000 map (D-52). Several maps on the phone: the last one goes on top and the user can change the order, updates are announced and never fetched alone (D-53). Two maps can be superposed, in expert mode: an image map seen through, a drawn map as lines only (D-55). In expert mode, a setting keeps OSTIE usable over the lock screen (D-56). Measure panel: the grid numbers move clear of the panels, the panel is dark grey, its line keeps its dark red for now (D-58). Buttons and menu: three groups, one line per label, three map buttons, gamepad letters only with a gamepad, one dark look, Volume − swaps the top map (D-59). Solo mode is finished before anything else: the ergonomics (1c, 1d), a read-only code audit on Fable right after 1d, its fixes, map import (M4, C7a, C7b, C8), then blocks 2, 4, 5, 6, 7, 8 and 9; the other regions (C3, C5, C9) come after, and no radio or team work before (D-60). The audit reads the app repository first (D-61).
 
 ## Next
+
+**Since D-69 (10/12/2026), which replaces the order written below:** the plan is [`PLAN-phase2.md`](PLAN-phase2.md), one block per session, each waiting for Hugo's word to start. **Next: block 2**, the track recorded with the screen off and shown again (F-02); then C5, C3, C9 (more map, F-27); then the routing study R0 and the places study P0, each ending in an ADR Hugo picks from. Hugo's checks on the Galaxy S7 listed under *Not verified* still stand. The interface block waits for his validation of the mock-up (D-62, D-70 to D-72).
+
+History, kept as it was written:
 
 The plan is [`PLAN-phase2.md`](PLAN-phase2.md): one block per session, in its order (D-46). Next blocks:
 
