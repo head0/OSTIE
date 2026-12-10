@@ -919,7 +919,8 @@ class MainActivity : ComponentActivity() {
                 applyLockScreen()
                 if (lockScreenSetting.on) Toast.makeText(this, R.string.lock_screen_warning, Toast.LENGTH_LONG).show()
             }
-            else -> toast(getString(R.string.coming_action, actionId))
+            // Every action the registry binds is handled above.
+            else -> Unit
         }
     }
 

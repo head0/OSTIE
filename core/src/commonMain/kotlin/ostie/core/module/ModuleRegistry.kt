@@ -58,8 +58,6 @@ class ModuleRegistry {
     /** Active modules: all of them in a group, only the solo ones otherwise. */
     fun active(isGroup: Boolean): List<OstieModule> = modules.values.filter { isGroup || !it.groupOnly }
 
-    fun ownerOfKind(kind: String): OstieModule? = modules.values.firstOrNull { kind in it.objectKinds }
-
     fun ownerOfEvent(type: String): OstieModule? = modules.values.firstOrNull { type in it.eventTypes }
 
     /** An event nobody knows is kept and relayed, never rejected. */
