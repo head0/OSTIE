@@ -461,7 +461,8 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 - D-64, point 1: the two groups *Actions* and *My data* give way to the wheel and a short menu. Point 4: *Point* on the wheel opens the symbols with the plain point chosen, or the sheet of the point under the crosshair. Point 7: a long press on Volume + opens the wheel instead of the symbols; the rest stays.
 - D-64, points 3, 5, 6, 8 and 9 stay: My position and Search are map buttons, one chosen view for the maps, the narrow Map panel, tracks shown by choice, everything usable with gloves or the direction pad.
 **Mock-up:** [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). It awaits Hugo's validation; nothing is coded from it before.
-**Open, to settle on the mock-up:** the style, *Instrument* or *Plain* (Hugo asked to see both); which eight actions sit on the wheel; the red night theme.
+**First look by Hugo, 10/12/2026:** the wheel is kept, with the map under it darkened more; the style is *Instrument* for its shapes and colours, with the plain font of the other style, which reads better (done in the mock-up).
+**Open, to settle on the mock-up:** which eight actions sit on the wheel; the red night theme; which readouts serve a hike, a hunt or a reconnaissance best; preparing an outing on the phone, then following it (asked by Hugo, not drawn yet).
 
 ### D-72 — Expert mode goes; the mock-up also draws four tools not coded yet · accepted · 10/12/2026
 **Choice (Hugo):**
