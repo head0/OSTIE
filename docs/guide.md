@@ -10,7 +10,7 @@ OSTIE is a map that works without a network. You download a region once; after t
 2. At first launch it offers regions. Pick one and download it, preferably over Wi-Fi: a region weighs 70 to 400 MB.
 3. That is all. The map stays on the phone and never expires.
 
-No network, or a map made elsewhere? Turn **Expert mode** on (see below), then on the **Maps** screen the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now. Four ways to make your own map: *Your own maps, step by step* below.
+No network, or a map made elsewhere? On **My maps** the line **Import a map file…** takes a map file (`.pmtiles`) from the phone: one received from someone, or made on a computer with the scripts of the OSTIE-Maps repository. A map imported this way comes without its place names, relief and contour lines for now. Four ways to make your own map: *Your own maps, step by step* below.
 
 ### Several maps
 
@@ -18,7 +18,7 @@ Each map you download, open or cut is one more map on the phone: nothing is eras
 
 Where two maps cover the same place, **one only is drawn**: the upper one hides the lower one over its whole rectangle, so that no road or name shows twice. Each map keeps its own hillshade and contour lines.
 
-- **A · Put on top** on a map swaps which map you see where they overlap.
+- **A · Show first** on a map puts it first, so you see it where it overlaps a map of the same kind (two drawn maps, or two photos). Which kind is on top is the view's choice, in the Map panel.
 - **X · Delete** removes a map with its place names, relief and contour lines, after asking. The other maps stay. A ready-made region can be downloaded again.
 - A region you download again replaces its own copy and nothing else. A map opened from a file, or cut from a map server, is one more map, named after its date.
 - The search reads the place names of every map (a place that is in two maps is listed once). The altitude, the profile and the line of sight come from the upper map that covers the point and has relief.
@@ -30,22 +30,22 @@ Where two maps cover the same place, **one only is drawn**: the upper one hides 
 - A map that was on your phone before this version, or that you opened from a file or cut yourself, never says *missing* or *update available*: the app does not know where it came from. Download its region again once and it will.
 - The world map is under all of them and is not in the list.
 
-### Seeing two maps at once
+### The Map panel: what I see
 
-Expert only: this is hidden until expert mode is on (see below), and with it off every map is drawn opaque and complete, whatever you chose. What you chose comes back when you turn expert mode on again, and is kept after a restart.
+The **Map** button (the stacked sheets), a **long press on Volume −**, **Y** on a gamepad, or **Menu** → **Map view and layers** opens the Map panel. In landscape it sits on the right and the map narrows beside it, the crosshair still in the middle of what you see.
 
-On **Maps**, a map on the phone has a **look**, shown under its name and on the **SELECT** key. **SELECT** changes it:
+- **What I see**, one view for all the maps: **Map** (the drawn maps on top), **Photo** (the photos on top), **Lines over photo** (the drawn maps as lines only over the photos: paths, roads, contour lines, rivers, buildings and names, with a soft pale edge), **See-through photo** (the photo over the map, seen at a percent you choose: **−** and **+**, or left and right, by 10 %, from 10 to 90 %). A photo is a map cut out of a photo or tile server; without one, only **Map** is offered.
+- **Volume −** (a short press) goes to the next view and says which in a short message; without a photo it says so.
+- **Grid**, **Relief**, **Contour lines**: shown or not (*yes* / *no*).
+- **Keep this area offline ›** and **All my maps ›** open *My maps*.
 
-- **A map cut from a photo or tile server (image map):** opaque → 60 % → 30 % → *own* → opaque. A see-through image map lets the map under it show, so put it **above** the map it should be seen through (**A · Put on top**). The *own* step is a value you set yourself: with the map on that step, **left** and **right** change it by 10 % (10 to 90 %); it is the same value for every map.
-- **A drawn map (a ready-made region):** complete → *lines only* → complete. Lines only drops the ground colours and the hillshade and keeps paths, roads, contour lines, rivers, buildings and place names, with a thin, soft pale edge so they stay readable on dark forest and on bright ground. Put it above a photo to read the photo with the map's lines on it.
-
-Search, altitude, profile and line of sight do not change.
+The view, the percent and the three switches are kept after a restart. Search, altitude, profile and line of sight do not change. The look each map had before (*lines only*, *60 %*…) is kept on the phone but no longer used: the view replaces it.
 
 ### A map from another server
 
 OSTIE can also cut a map out of a map server you know, as long as it publishes its address in the usual form (with `{z}`, `{x}` and `{y}` in it).
 
-This is for experts: the lines below are hidden until you turn expert mode on. **Menu** → **Expert mode** (the line says *off*) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart. Turning it off hides these lines and loses nothing: your sources are back when you turn it on, and maps already cut or opened from a file stay on the phone. Opening a map file from another app (**Open with OSTIE**) works in both modes.
+Since the Map panel came (block I3) there is no expert mode: these lines are in **My maps** for everyone. Maps already cut or opened from a file stay on the phone.
 
 1. **Maps** → **Add a map source…**: give it a name and paste its address. This is done once.
 2. Put on screen the area you want, at the zoom you want to start from.
@@ -62,7 +62,7 @@ This is for experts: the lines below are hidden until you turn expert mode on. *
 
    It also says how many tiles and about how many MB. **A · Download**.
 
-**A source from a file.** Mobile Atlas Creator and ATAK keep each map source in a small `.xml` file (a *customMapSource*: a name, zooms and an address). Send such a file to the phone (by mail, a messaging app or a USB cable), then tap it and choose **Open with OSTIE**, or use **Maps** → **Import a map file…**. In expert mode its line joins the sources of the Maps screen, with its zooms (*zooms 10 to 16*), and a cut then stays inside them. With expert mode off, OSTIE says so and adds nothing.
+**A source from a file.** Mobile Atlas Creator and ATAK keep each map source in a small `.xml` file (a *customMapSource*: a name, zooms and an address). Send such a file to the phone (by mail, a messaging app or a USB cable), then tap it and choose **Open with OSTIE**, or use **Maps** → **Import a map file…**. Its line joins the sources of the Maps screen, with its zooms (*zooms 10 to 16*), and a cut then stays inside them.
 
 The smallest such file, to write by hand with the address of a server you may use:
 
@@ -89,7 +89,7 @@ Good to know:
 
 ### A map made on a computer (MBTiles)
 
-Also for experts. Mobile Atlas Creator, QGIS and GDAL can save a map as one **MBTiles** file (`.mbtiles`). Send it to the phone (mail, messaging app or USB cable into `Download/`), then tap it and choose **Open with OSTIE**, or use **Maps** → **Import a map file…**. With expert mode on, OSTIE converts it on the phone into its own map file (*Converting … into a map… N %*; **BACK** cancels and leaves nothing) and installs it on top of the others, under the name written in the file. With expert mode off, OSTIE says so and adds nothing.
+Mobile Atlas Creator, QGIS and GDAL can save a map as one **MBTiles** file (`.mbtiles`). Send it to the phone (mail, messaging app or USB cable into `Download/`), then tap it and choose **Open with OSTIE**, or use **Maps** → **Import a map file…**. OSTIE converts it on the phone into its own map file (*Converting … into a map… N %*; **BACK** cancels and leaves nothing) and installs it on top of the others, under the name written in the file.
 
 - In Mobile Atlas Creator: *Atlas format* → **MBTiles SQLite**. In QGIS: *Processing* → **Generate XYZ tiles (MBTiles)**, in PNG or JPEG.
 - Only image maps are read (PNG, JPEG or WebP, one kind per file). A vector MBTiles (`pbf`) is refused: OSTIE's style cannot draw another schema.
@@ -100,7 +100,7 @@ Also for experts. Mobile Atlas Creator, QGIS and GDAL can save a map as one **MB
 
 ### Your own maps, step by step
 
-Four ways to get a map that is not in the list of regions. All of them need **expert mode** on (**Menu** → **Expert mode**). What OSTIE refuses, and why, is in the two parts just above.
+Four ways to get a map that is not in the list of regions, all in **My maps**. What OSTIE refuses, and why, is in the two parts just above.
 
 | You want | Route | Needs |
 | --- | --- | --- |
@@ -205,9 +205,9 @@ Two public services give aerial photos and a map without a key. These are all th
 
 ### Keep OSTIE usable over the lock screen
 
-Also for experts: it only works while expert mode is on. **Menu** → **Over lock screen** (the line says *off*) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart.
+**Menu** → **Over lock screen** (the line says *off*) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart.
 
-When it is on, the screen still switches off as usual, and when you wake the phone you find OSTIE at once, without typing the password. **Whoever wakes the phone sees your map, your position and your points without the password.** The phone stays locked for everything else: pressing Home or opening another app asks for the password. Turn expert mode off and OSTIE goes back behind the lock screen at once; the choice comes back when you turn expert mode on again. Importing a map file opens the phone's file picker, which asks for the password first.
+When it is on, the screen still switches off as usual, and when you wake the phone you find OSTIE at once, without typing the password. **Whoever wakes the phone sees your map, your position and your points without the password.** The phone stays locked for everything else: pressing Home or opening another app asks for the password. Importing a map file opens the phone's file picker, which asks for the password first.
 
 ## 2. The screen
 
@@ -216,7 +216,7 @@ When it is on, the screen still switches off as usual, and when you wake the pho
 | Centre | The **crosshair** (a small cross). Everything happens "where the crosshair is": you move the map under it, not the other way round. |
 | Top left | The **position of the crosshair**, large, in MGRS. The line under it gives the short form ("92 99-6", easy to say aloud) and the **altitude** of the ground there ("524 m alt."); the next line, once the GPS has a fix, how far the crosshair is from you and in which direction ("From me: 1.9 km · 104° mag", a magnetic bearing). |
 | Bottom left | Three round **buttons**: **zoom in** (+), **zoom out** (−) and **My position** (the target). In landscape they stand in a row along the bottom, in portrait one above the other. Then the map credit (OpenStreetMap). |
-| Bottom right | **Menu** (three lines), **Search** (the magnifier), **Map** (the stacked sheets: it opens **Maps** for now), and the large orange **Actions** button, which opens the wheel (below). While a gamepad is connected, the letter of the gamepad button that does the same is written in a small tag on the button; without a gamepad there is no letter anywhere. |
+| Bottom right | **Menu** (three lines), **Search** (the magnifier), **Map** (the stacked sheets: it opens the Map panel, below), and the large orange **Actions** button, which opens the wheel (below). While a gamepad is connected, the letter of the gamepad button that does the same is written in a small tag on the button; without a gamepad there is no letter anywhere. |
 | On the map | The **grid**: thin dark lines with numbers (see below). |
 
 Move the map with one finger and zoom with two, as everywhere, or with the + and − buttons.
@@ -237,7 +237,7 @@ Touch an action to do it; touch the map around it, or **Back**, to close the whe
 | **Go there** | Starts the guiding to the crosshair; reads **Stop guiding** while you are guided. |
 | **Measure** | Starts a measure from the crosshair; reads **End measure** during one. |
 | **Line**, **Area** | Not there yet: a short message says they come in a next version. |
-| **Keep the map** | Opens **Maps** on the map sources, the first one chosen: **Cut this view** keeps the area on screen. For now this works with expert mode off too; a source must have been added first (see *A map from another server*). |
+| **Keep the map** | *Keep this area offline*: with one map source, straight to how much the area on screen weighs, with an orange frame around it on the map, then **Download**; with several, **My maps** on the sources to pick one. A source must have been added first (see *A map from another server*). |
 | **Track** | Starts recording your track; reads **Stop track** while recording. |
 | **Copy position** | Copies the position of the crosshair, in the format shown at the top left, ready to paste in a message. |
 
@@ -269,7 +269,7 @@ Touch a line (or **OK**) to open its sheet:
 | Drop a point | Put the crosshair on the place, then press **Volume +** briefly (held longer, it opens the wheel). |
 | Find a place | The **Search** button (**X** on a gamepad), then type a name, an address or coordinates. Touch a result: the map goes there. |
 | Go somewhere | Put the crosshair on the destination, then **Go there** on the wheel, or **Menu** → **Go there** (**B** on a gamepad). An arrow, a bearing and a distance appear. The same line, now **Stop navigating**, ends it. |
-| See the other map | **Volume −**, or **Menu** → **Next map on top**. The map on top goes under the others, so each map you have comes up in turn (with two maps they swap). A short message says which map is now on top; with one map it says there is nothing to swap. Pressed several times fast, the map drawn follows the last press, and the message names the map on top now. The order is kept after a restart, like **Put on top** in **Maps**. |
+| See the other map | **Menu** → **Next map on top** (Volume − now changes the view, see *The Map panel*). The map on top goes under the others, so each map you have comes up in turn (with two maps they swap). A short message says which map is now on top; with one map it says there is nothing to swap. Pressed several times fast, the map drawn follows the last press, and the message names the map on top now. The order is kept after a restart, like **Put on top** in **Maps**. |
 | Everything, these included | **Menu**: every action is a line there, in three groups (**Map**, **Points and measures**, **Settings**), one line each. A setting shows its state on the right, in bold when it is on (**Grid** *on*). Arrows to choose (left and right jump to the next group), confirm (**A**) to do it, close (**B**) or **Menu** to close. |
 
 ## The grid
@@ -360,11 +360,11 @@ Everything can be done without touching the screen, except typing text.
 | Button | Action |
 | --- | --- |
 | Volume + | Short: drop a point. Long: open the action wheel. In the wheel: the action before |
-| Volume − | Next map on top. In the wheel: the next action |
+| Volume − | Short: the next view. Long: the Map panel. In the wheel: the next action |
 | A | My position; in a panel: confirm |
 | B | Go there / Stop navigating; in a panel: close |
 | X | Search |
-| Y | Maps |
+| Y | The Map panel |
 | START | Menu (every action is in it) |
 | SELECT | Position formats |
 | Arrows | Move in a panel; in the menu, left and right change group; in the wheel, the action on that side |

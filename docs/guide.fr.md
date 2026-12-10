@@ -10,7 +10,7 @@ OSTIE est une carte qui marche sans réseau. Tu télécharges une région une fo
 2. Au premier lancement, elle te propose des régions. Choisis-en une et télécharge-la, en Wi-Fi de préférence : une région pèse entre 70 et 400 Mo.
 3. C'est tout. La carte reste sur le téléphone et n'expire jamais.
 
-Pas de réseau, ou une carte faite ailleurs ? Allume le **Mode expert** (voir plus bas), puis sur l'écran **Cartes** la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux, son relief ni ses courbes de niveau. Quatre façons de faire ta propre carte : *Tes propres cartes, pas à pas* plus bas.
+Pas de réseau, ou une carte faite ailleurs ? Sur **Mes cartes** la ligne **Importer un fichier carte…** prend un fichier carte (`.pmtiles`) présent sur le téléphone : reçu de quelqu'un, ou fabriqué sur un ordinateur avec les scripts du dépôt OSTIE-Maps. Une carte importée ainsi vient pour l'instant sans ses noms de lieux, son relief ni ses courbes de niveau. Quatre façons de faire ta propre carte : *Tes propres cartes, pas à pas* plus bas.
 
 ### Plusieurs cartes
 
@@ -18,7 +18,7 @@ Chaque carte que tu télécharges, ouvres ou découpes s'ajoute aux autres : rie
 
 Là où deux cartes couvrent le même endroit, **une seule est dessinée** : celle du dessus cache celle du dessous sur tout son rectangle, si bien qu'aucune route ni aucun nom n'apparaît en double. Chaque carte garde son ombrage et ses courbes de niveau.
 
-- **A · Passer au-dessus**, sur une carte, change celle que tu vois là où elles se recouvrent.
+- **A · Montrer en premier**, sur une carte, la met en premier : tu la vois là où elle recouvre une carte du même genre (deux cartes dessinées, ou deux photos). Quel genre est dessus, c'est la vue qui le dit, dans le panneau Carte.
 - **X · Supprimer** retire une carte avec ses noms de lieux, son relief et ses courbes de niveau, après confirmation. Les autres cartes restent. Une région toute faite peut être téléchargée de nouveau.
 - Une région téléchargée de nouveau remplace sa propre copie, et rien d'autre. Une carte ouverte depuis un fichier, ou découpée sur un serveur de cartes, est une carte de plus, nommée d'après sa date.
 - La recherche lit les noms de lieux de toutes les cartes (un lieu présent dans deux cartes n'est listé qu'une fois). L'altitude, le profil et la ligne de vue viennent de la carte du dessus qui couvre le point et qui a un relief.
@@ -30,22 +30,22 @@ Là où deux cartes couvrent le même endroit, **une seule est dessinée** : cel
 - Une carte qui était sur ton téléphone avant cette version, ou que tu as ouverte depuis un fichier ou découpée toi-même, ne dit jamais *manque* ni *mise à jour disponible* : l'app ne sait pas d'où elle vient. Télécharge sa région une fois de nouveau et elle le saura.
 - La carte du monde est sous toutes les autres et n'est pas dans la liste.
 
-### Voir deux cartes à la fois
+### Le panneau Carte : ce que je vois
 
-Pour les experts : c'est caché tant que le mode expert est éteint (voir plus bas), et mode éteint chaque carte est dessinée opaque et complète, quoi que tu aies choisi. Ton choix revient quand tu rallumes le mode expert et il est gardé après un redémarrage.
+Le bouton **Carte** (les feuilles empilées), un **appui long sur Volume −**, **Y** sur une manette, ou **Menu** → **Vue et couches de carte** ouvre le panneau Carte. En paysage il se met à droite et la carte se rétrécit à côté, le réticule toujours au milieu de ce que tu vois.
 
-Sur **Cartes**, une carte du téléphone a un **aspect**, affiché sous son nom et sur la touche **SELECT**. **SELECT** le change :
+- **Ce que je vois**, une vue pour toutes les cartes : **Carte** (les cartes dessinées dessus), **Photo** (les photos dessus), **Lignes sur photo** (les cartes dessinées en traits seuls sur les photos : chemins, routes, courbes de niveau, rivières, bâtiments et noms, avec un léger liseré clair), **Photo transparente** (la photo sur la carte, vue au pourcentage que tu choisis : **−** et **+**, ou gauche et droite, de 10 en 10 %, de 10 à 90 %). Une photo est une carte découpée dans un serveur de photos ou de tuiles ; sans photo, seule **Carte** est proposée.
+- **Volume −** (appui court) passe à la vue suivante et la nomme dans un court message ; sans photo, il le dit.
+- **Grille**, **Relief**, **Courbes de niveau** : affichés ou non (*oui* / *non*).
+- **Garder cette zone hors ligne ›** et **Toutes mes cartes ›** ouvrent *Mes cartes*.
 
-- **Une carte découpée depuis un serveur de photos ou de tuiles (carte image) :** opaque → 60 % → 30 % → *à moi* → opaque. Une carte image transparente laisse voir la carte dessous : mets-la **au-dessus** de la carte à voir à travers (**A · Passer au-dessus**). Le palier *à moi* est une valeur que tu règles : la carte étant sur ce palier, **gauche** et **droite** la changent de 10 % (de 10 à 90 %) ; c'est la même valeur pour toutes les cartes.
-- **Une carte dessinée (une région toute faite) :** complète → *traits seuls* → complète. Les traits seuls enlèvent les couleurs du sol et l'ombrage du relief et gardent chemins, routes, courbes de niveau, rivières, bâtiments et noms de lieux, avec un liseré clair, fin et doux, pour rester lisibles sur la forêt sombre comme sur un sol clair. Mets-la au-dessus d'une photo pour lire la photo avec les traits de la carte.
-
-La recherche, l'altitude, le profil et la ligne de vue ne changent pas.
+La vue, le pourcentage et les trois interrupteurs sont gardés après un redémarrage. La recherche, l'altitude, le profil et la ligne de vue ne changent pas. L'aspect qu'avait chaque carte avant (*traits seuls*, *60 %*…) est gardé sur le téléphone mais n'est plus utilisé : la vue le remplace.
 
 ### Une carte venue d'un autre serveur
 
 OSTIE peut aussi découper une carte dans un serveur de cartes que tu connais, du moment qu'il publie son adresse sous la forme habituelle (avec `{z}`, `{x}` et `{y}` dedans).
 
-C'est pour les experts : les lignes ci-dessous sont cachées tant que le mode expert est éteint. **Menu** → **Mode expert** (la ligne dit *non*) l'allume ; la même ligne l'éteint. Il est éteint au départ et le choix est gardé après un redémarrage. L'éteindre cache ces lignes sans rien perdre : tes sources reviennent quand tu le rallumes, et les cartes déjà découpées ou ouvertes depuis un fichier restent sur le téléphone. Ouvrir un fichier carte depuis une autre app (**Ouvrir avec OSTIE**) marche dans les deux modes.
+Depuis le panneau Carte (bloc I3), il n'y a plus de mode expert : ces lignes sont dans **Mes cartes** pour tout le monde. Les cartes déjà découpées ou ouvertes depuis un fichier restent sur le téléphone.
 
 1. **Cartes** → **Ajouter une source de carte…** : donne-lui un nom et colle son adresse. Ça se fait une seule fois.
 2. Affiche à l'écran la zone que tu veux, au zoom de départ que tu veux.
@@ -62,7 +62,7 @@ C'est pour les experts : les lignes ci-dessous sont cachées tant que le mode ex
 
    Il annonce aussi le nombre de tuiles et le poids approximatif en Mo. **A · Télécharger**.
 
-**Une source depuis un fichier.** Mobile Atlas Creator et ATAK gardent chaque source de carte dans un petit fichier `.xml` (un *customMapSource* : un nom, des zooms et une adresse). Envoie ce fichier sur le téléphone (par mail, une messagerie ou un câble USB), puis touche-le et choisis **Ouvrir avec OSTIE**, ou passe par **Cartes** → **Importer un fichier carte…**. En mode expert, sa ligne rejoint les sources de l'écran Cartes, avec ses zooms (*zooms 10 à 16*), et une découpe reste ensuite dedans. Mode expert éteint, OSTIE le dit et n'ajoute rien.
+**Une source depuis un fichier.** Mobile Atlas Creator et ATAK gardent chaque source de carte dans un petit fichier `.xml` (un *customMapSource* : un nom, des zooms et une adresse). Envoie ce fichier sur le téléphone (par mail, une messagerie ou un câble USB), puis touche-le et choisis **Ouvrir avec OSTIE**, ou passe par **Cartes** → **Importer un fichier carte…**. Sa ligne rejoint les sources de l'écran Cartes, avec ses zooms (*zooms 10 à 16*), et une découpe reste ensuite dedans.
 
 Le plus petit fichier de ce genre, à écrire à la main avec l'adresse d'un serveur que tu as le droit d'utiliser :
 
@@ -89,7 +89,7 @@ Bon à savoir :
 
 ### Une carte faite sur un ordinateur (MBTiles)
 
-Aussi pour les experts. Mobile Atlas Creator, QGIS et GDAL savent enregistrer une carte en un seul fichier **MBTiles** (`.mbtiles`). Envoie-le sur le téléphone (mail, messagerie ou câble USB dans `Download/`), puis touche-le et choisis **Ouvrir avec OSTIE**, ou passe par **Cartes** → **Importer un fichier carte…**. Mode expert activé, OSTIE le convertit sur le téléphone en sa propre carte (*Conversion de … en carte… N %* ; **RETOUR** annule et ne laisse rien) et l'installe au-dessus des autres, sous le nom écrit dans le fichier. Mode expert désactivé, OSTIE le dit et n'ajoute rien.
+Mobile Atlas Creator, QGIS et GDAL savent enregistrer une carte en un seul fichier **MBTiles** (`.mbtiles`). Envoie-le sur le téléphone (mail, messagerie ou câble USB dans `Download/`), puis touche-le et choisis **Ouvrir avec OSTIE**, ou passe par **Cartes** → **Importer un fichier carte…**. OSTIE le convertit sur le téléphone en sa propre carte (*Conversion de … en carte… N %* ; **RETOUR** annule et ne laisse rien) et l'installe au-dessus des autres, sous le nom écrit dans le fichier.
 
 - Dans Mobile Atlas Creator : *Atlas format* → **MBTiles SQLite**. Dans QGIS : *Traitement* → **Générer des tuiles XYZ (MBTiles)**, en PNG ou JPEG.
 - Seules les cartes en images sont lues (PNG, JPEG ou WebP, un seul type par fichier). Un MBTiles vectoriel (`pbf`) est refusé : le style d'OSTIE ne sait pas dessiner un autre schéma.
@@ -100,7 +100,7 @@ Aussi pour les experts. Mobile Atlas Creator, QGIS et GDAL savent enregistrer un
 
 ### Tes propres cartes, pas à pas
 
-Quatre façons d'avoir une carte qui n'est pas dans la liste des régions. Toutes demandent le **mode expert** activé (**Menu** → **Mode expert**). Ce qu'OSTIE refuse, et pourquoi, est dans les deux parties juste au-dessus.
+Quatre façons d'avoir une carte qui n'est pas dans la liste des régions, toutes dans **Mes cartes**. Ce qu'OSTIE refuse, et pourquoi, est dans les deux parties juste au-dessus.
 
 | Tu veux | Route | Il faut |
 | --- | --- | --- |
@@ -205,9 +205,9 @@ Deux services publics donnent des photos aériennes et une carte sans clé. Voic
 
 ### Garder OSTIE utilisable par-dessus l'écran de verrouillage
 
-Aussi pour les experts : ça ne marche que si le mode expert est allumé. **Menu** → **Sur écran verrouillé** (la ligne dit *non*) l'allume ; la même ligne l'éteint. C'est éteint au départ et le choix est gardé après un redémarrage.
+**Menu** → **Sur écran verrouillé** (la ligne dit *non*) l'allume ; la même ligne l'éteint. C'est éteint au départ et le choix est gardé après un redémarrage.
 
-Quand c'est allumé, l'écran s'éteint comme d'habitude, et en rallumant le téléphone tu retrouves OSTIE tout de suite, sans taper le mot de passe. **Quiconque rallume le téléphone voit ta carte, ta position et tes points sans le mot de passe.** Le téléphone reste verrouillé pour tout le reste : la touche Accueil ou une autre application demande le mot de passe. Si tu éteins le mode expert, OSTIE repasse tout de suite derrière l'écran de verrouillage ; le choix revient quand tu rallumes le mode expert. Importer un fichier carte ouvre le sélecteur de fichiers du téléphone, qui demande d'abord le mot de passe.
+Quand c'est allumé, l'écran s'éteint comme d'habitude, et en rallumant le téléphone tu retrouves OSTIE tout de suite, sans taper le mot de passe. **Quiconque rallume le téléphone voit ta carte, ta position et tes points sans le mot de passe.** Le téléphone reste verrouillé pour tout le reste : la touche Accueil ou une autre application demande le mot de passe. Importer un fichier carte ouvre le sélecteur de fichiers du téléphone, qui demande d'abord le mot de passe.
 
 ## 2. L'écran
 
@@ -216,7 +216,7 @@ Quand c'est allumé, l'écran s'éteint comme d'habitude, et en rallumant le té
 | Au centre | Le **réticule** (une petite croix). Tout se fait « là où est le réticule » : tu déplaces la carte dessous, pas l'inverse. |
 | En haut à gauche | La **position du réticule**, en grand, en MGRS. La ligne dessous donne la version courte (« 92 99-6 », facile à dire à la voix) et l'**altitude** du sol à cet endroit (« 524 m alt. ») ; la ligne suivante, dès que le GPS a une position, à quelle distance le réticule est de toi et dans quelle direction (« De moi : 1.9 km · 104° mag », un cap magnétique). |
 | En bas à gauche | Trois **boutons** ronds : **zoom avant** (+), **zoom arrière** (−) et **Ma position** (la cible). En paysage ils sont en ligne le long du bas, en portrait l'un au-dessus de l'autre. Puis le crédit de la carte (OpenStreetMap). |
-| En bas à droite | **Menu** (trois traits), **Chercher** (la loupe), **Carte** (les feuilles empilées : il ouvre **Cartes** pour l'instant), et le grand bouton orange **Actions**, qui ouvre la roue (plus bas). Quand une manette est branchée, la lettre du bouton de la manette qui fait la même chose est écrite dans une petite étiquette sur le bouton ; sans manette, il n'y a aucune lettre nulle part. |
+| En bas à droite | **Menu** (trois traits), **Chercher** (la loupe), **Carte** (les feuilles empilées : il ouvre le panneau Carte, plus bas), et le grand bouton orange **Actions**, qui ouvre la roue (plus bas). Quand une manette est branchée, la lettre du bouton de la manette qui fait la même chose est écrite dans une petite étiquette sur le bouton ; sans manette, il n'y a aucune lettre nulle part. |
 | Sur la carte | La **grille** : des traits sombres fins avec des numéros (voir plus bas). |
 
 Tu déplaces la carte avec un doigt et tu zoomes avec deux, comme partout, ou avec les boutons + et −.
@@ -237,7 +237,7 @@ Touche une action pour la faire ; touche la carte autour, ou **Retour**, pour fe
 | **Y aller** | Lance le guidage vers le réticule ; devient **Arrêter le guidage** pendant le guidage. |
 | **Mesurer** | Lance une mesure depuis le réticule ; devient **Fin de mesure** pendant une mesure. |
 | **Ligne**, **Zone** | Pas encore là : un court message dit qu'elles arrivent dans une prochaine version. |
-| **Garder la carte** | Ouvre **Cartes** sur les sources de carte, la première choisie : **Découper cette vue** garde la zone à l'écran. Pour l'instant cela marche aussi mode expert éteint ; une source doit avoir été ajoutée avant (voir *Une carte venue d'un autre serveur*). |
+| **Garder la carte** | *Garder cette zone hors ligne* : avec une seule source de carte, directement à ce que pèse la zone à l'écran, entourée d'un cadre orange sur la carte, puis **Télécharger** ; avec plusieurs, **Mes cartes** sur les sources pour en choisir une. Une source doit avoir été ajoutée avant (voir *Une carte venue d'un autre serveur*). |
 | **Trace** | Lance l'enregistrement de ta trace ; devient **Arrêter la trace** pendant l'enregistrement. |
 | **Copier position** | Copie la position du réticule, dans le format montré en haut à gauche, prête à coller dans un message. |
 
@@ -269,7 +269,7 @@ Touche une ligne (ou **OK**) pour ouvrir sa fiche :
 | Poser un point | Mets le réticule à l'endroit voulu, puis appuie brièvement sur **Volume +** (tenu plus longtemps, il ouvre la roue). |
 | Trouver un endroit | Le bouton **Chercher** (**X** sur une manette), puis tape un nom, une adresse ou des coordonnées. Touche un résultat : la carte s'y rend. |
 | Aller quelque part | Mets le réticule sur la destination, puis **Y aller** sur la roue, ou **Menu** → **Y aller** (**B** sur une manette). Une flèche, un cap et une distance s'affichent. La même ligne, devenue **Arrêter la navigation**, y met fin. |
-| Voir l'autre carte | **Volume −**, ou **Menu** → **Autre carte dessus**. La carte du dessus passe sous les autres, donc chaque carte que tu as monte à son tour (avec deux cartes, elles s'échangent). Un court message dit quelle carte est maintenant dessus ; avec une seule carte, il dit qu'il n'y a rien à changer. Appuyé plusieurs fois vite, la carte dessinée suit le dernier appui, et le message nomme la carte qui est dessus maintenant. L'ordre est gardé après un redémarrage, comme **Passer au-dessus** dans **Cartes**. |
+| Voir l'autre carte | **Menu** → **Autre carte dessus** (Volume − change maintenant la vue, voir *Le panneau Carte*). La carte du dessus passe sous les autres, donc chaque carte que tu as monte à son tour (avec deux cartes, elles s'échangent). Un court message dit quelle carte est maintenant dessus ; avec une seule carte, il dit qu'il n'y a rien à changer. Appuyé plusieurs fois vite, la carte dessinée suit le dernier appui, et le message nomme la carte qui est dessus maintenant. L'ordre est gardé après un redémarrage, comme **Passer au-dessus** dans **Cartes**. |
 | Tout, y compris ce qui précède | **Menu** : chaque action y a sa ligne, en trois groupes (**Carte**, **Points et mesures**, **Réglages**), une ligne chacune. Un réglage montre son état à droite, en gras quand il est allumé (**Grille** *oui*). Les flèches pour choisir (gauche et droite sautent au groupe voisin), valider (**A**) pour faire, fermer (**B**) ou **Menu** pour fermer. |
 
 ## La grille
@@ -360,11 +360,11 @@ Tout se fait sans toucher l'écran, sauf taper du texte.
 | Bouton | Action |
 | --- | --- |
 | Volume + | Court : poser un point. Long : ouvrir la roue d'actions. Dans la roue : l'action d'avant |
-| Volume − | Autre carte dessus. Dans la roue : l'action suivante |
+| Volume − | Court : la vue suivante. Long : le panneau Carte. Dans la roue : l'action suivante |
 | A | Ma position ; dans un panneau : valider |
 | B | Y aller / Arrêter la navigation ; dans un panneau : fermer |
 | X | Chercher |
-| Y | Cartes |
+| Y | Le panneau Carte |
 | START | Menu (toutes les actions y sont) |
 | SELECT | Formats de position |
 | Flèches | Se déplacer dans un panneau ; dans le menu, gauche et droite changent de groupe ; dans la roue, l'action de ce côté |
