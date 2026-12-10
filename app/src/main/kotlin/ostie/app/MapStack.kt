@@ -51,15 +51,20 @@ class MapStack(
         old.forEach { it.relief?.close() }
     }
 
+    /** Whether a photo (a map of images) is on the phone: the views other than the map need one. */
+    val hasPhoto get() = loaded.any { it.info?.vector == false }
+
     /**
-     * The maps for the style, lowest first. Each map's look (D-55) counts only in expert mode; `own`
-     * is the user's own see-through value.
+     * The maps for the style, lowest first, in the order and look of the chosen view (D-64 point 6);
+     * `alpha` is the photo's percent in the see-through view.
      */
     fun styleMaps(
-        expert: Boolean,
-        own: Int,
-    ): List<StyleMap> =
-        loaded.asReversed().map {
+        mode: MapViewMode,
+        alpha: Int,
+    ): List<StyleMap> {
+        val now = loaded
+        return arrange(now.map { it.info?.vector ?: true }, mode, alpha).map { (i, look) ->
+            val it = now[i]
             StyleMap(
                 file = it.installed.file,
                 vector = it.info?.vector ?: true,
@@ -68,9 +73,10 @@ class MapStack(
                 southWest = it.info?.southWest,
                 northEast = it.info?.northEast,
                 minZoom = it.info?.minZoom ?: 0,
-                look = it.installed.map.look(expert, it.info?.vector ?: true, own),
+                look = look,
             )
         }
+    }
 
     /** Altitude from the uppermost map that covers `place` and has relief, or `null`. */
     fun elevation(place: LatLon): Double? {

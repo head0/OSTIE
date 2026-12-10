@@ -227,6 +227,7 @@
     <string name="all_my_maps">All my maps</string>
     <string name="no_photo">No photo on the phone: cut one out of a source in My maps</string>
     <string name="view_now">View: %1$s</string>
+    <string name="menu_next_view">Next view</string>
     <string name="menu_map_panel">Map view and layers</string>
     <string name="keep_frame_hint">The frame on the map is the area kept</string>
 </resources>

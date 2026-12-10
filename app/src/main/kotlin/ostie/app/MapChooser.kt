@@ -58,7 +58,10 @@ sealed interface MapRow {
         val entry: CatalogueEntry?,
         val update: Boolean,
         val fetch: Map<String, CatalogueFile>,
-        /** The look setting of the map (D-55); `null` when expert mode is off: the setting is then not shown. */
+        /**
+         * The look setting of the map (D-55). Always `null` since block I3: one view for all the maps, chosen
+         * in the Map panel, replaces it (D-64 point 6); the saved looks stay in the index, unread.
+         */
         val look: LookSetting? = null,
     ) : MapRow {
         /** What Y downloads, in bytes: the region again, or the missing files. */
@@ -130,12 +133,10 @@ sealed interface ChooserState {
         val offline: Boolean = false,
         /** Why the last try did not work, if it did not. */
         val message: String? = null,
-        /** Expert mode (D-51): without it the list is the maps on the phone and the regions, nothing else. */
-        val expert: Boolean = false,
         /** The user's own see-through value, in percent (D-55). */
         val own: Int = SeeThrough.OWN_DEFAULT,
     ) : ChooserState {
-        /** The selected line; `null` when the list is empty (no map yet, catalogue not answered, expert off). */
+        /** The selected line; `null` when the list is empty. */
         val current: MapRow? get() = rows.getOrNull(selected)
 
         val rows: List<MapRow>
@@ -151,12 +152,11 @@ sealed interface ChooserState {
                         entry = entry,
                         update = p.map.updateAvailable(entry),
                         fetch = p.map.toFetch(p.present, entry),
-                        look = if (expert) LookSetting(p.vector, p.map.seeThrough, p.map.linesOnly, own) else null,
                     )
                 } +
                     regions.orEmpty().map(MapRow::Region) +
-                    // The sources stay stored while expert mode is off; they come back when it is on again.
-                    if (expert) sources.map(MapRow::Source) + MapRow.Import + MapRow.AddSource else emptyList()
+                    // One's own maps are for everyone since D-72: no expert mode.
+                    sources.map(MapRow::Source) + MapRow.Import + MapRow.AddSource
     }
 
     /** Asked before a map is deleted: it cannot be got back without downloading it again. */

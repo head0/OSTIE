@@ -226,6 +226,7 @@
     <string name="all_my_maps">Toutes mes cartes</string>
     <string name="no_photo">Pas de photo sur le téléphone : découpe-en une dans une source, dans Mes cartes</string>
     <string name="view_now">Vue : %1$s</string>
+    <string name="menu_next_view">Vue suivante</string>
     <string name="menu_map_panel">Vue et couches de carte</string>
     <string name="keep_frame_hint">Le cadre sur la carte est la zone gardée</string>
 </resources>

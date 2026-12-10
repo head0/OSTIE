@@ -40,6 +40,9 @@ object MapStyle {
         world: File?,
         maps: List<StyleMap>,
         contoursLayers: String? = null,
+        /** The Map panel's *Relief* and *Contour lines* (block I3). */
+        relief: Boolean = true,
+        contours: Boolean = true,
     ): String {
         val style = JSONObject(template)
         val templateLayers = style.getJSONArray("layers")
@@ -92,7 +95,7 @@ object MapStyle {
             addLayers(name, suffix, map.file, templateLayers, templateSource, sources, layers, linesOnly) { layer ->
                 if (layer.getString("id") != SHADE_BELOW) return@addLayers
                 // A photo has its own shadows: lines only drops the hillshade too.
-                if (map.relief != null && !linesOnly) {
+                if (relief && map.relief != null && !linesOnly) {
                     sources.put(
                         "relief$suffix",
                         JSONObject()
@@ -116,7 +119,7 @@ object MapStyle {
                             ),
                     )
                 }
-                if (map.contours != null && contoursLayers != null) {
+                if (contours && map.contours != null && contoursLayers != null) {
                     sources.put(
                         "contours$suffix",
                         JSONObject().put("type", "vector").put("url", url(map.contours)),

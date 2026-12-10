@@ -41,8 +41,6 @@ class MapsController(
     private val onInstalled: suspend (notice: String?) -> Unit,
     /** The order of the maps changed or one was deleted: draw again, without moving the view. */
     private val onChanged: suspend () -> Unit,
-    /** Expert mode (D-51): read each time the list opens. */
-    private val expert: () -> Boolean,
     /** A download that ends while OSTIE is stopped is shown when it comes back (audit, finding 4). */
     private val onScreen: OnScreen,
 ) {
@@ -66,7 +64,7 @@ class MapsController(
      */
     fun open(
         notice: String? = null,
-        /** *Keep the map* on the wheel (block I1): the sources show even with expert mode off, until I3 removes it. */
+        /** *Keep the map* on the wheel: the selection starts on the sources. */
         showSources: Boolean = false,
     ) {
         job?.cancel()
@@ -79,7 +77,6 @@ class MapsController(
                 selected = 0,
                 message = notice,
                 freeBytes = maps.freeBytes(),
-                expert = expert() || showSources,
                 own = own.percent,
             )
         job =
@@ -106,6 +103,16 @@ class MapsController(
                 val firstSource = loaded.rows.indexOfFirst { it is MapRow.Source || it is MapRow.AddSource }
                 state = if (showSources && firstSource >= 0) loaded.copy(selected = firstSource) else loaded
             }
+    }
+
+    /**
+     * *Keep this area offline* (block I3): with one source, straight to how much the area on screen is,
+     * its frame drawn on the map; otherwise the list, on its sources.
+     */
+    fun keepArea(notice: String) {
+        open(notice, showSources = true)
+        val browsing = state as? ChooserState.Browsing ?: return
+        browsing.sources.singleOrNull()?.let { startCut(browsing, it) }
     }
 
     /** B, or the close button. Closing during a download cancels it. */
