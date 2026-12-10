@@ -237,12 +237,7 @@
     <string name="this_phone">Ce téléphone</string>
     <string name="volume_keys">Touches de volume</string>
     <string name="about">À propos, licences</string>
-    <string name="volume_keys_text">Volume + court : pose un point au réticule. Long : ouvre la roue d\'actions.
-Volume − court : la vue suivante des cartes. Long : ouvre le panneau Carte.
-Dans une liste ou la roue, Volume + et Volume − passent d\'une ligne ou d\'une action à la suivante.</string>
-    <string name="about_text">OSTIE %1$s
-Logiciel libre sous licence GNU GPL, version 3.
-Données des cartes : © les contributeurs d\'OpenStreetMap, et les fournisseurs de chaque carte, nommés sous le (i) de la carte.
-Cartes dessinées avec MapLibre.</string>
+    <string name="volume_keys_text">Volume + court : pose un point au réticule. Long : ouvre la roue d\'actions.\nVolume − court : la vue suivante des cartes. Long : ouvre le panneau Carte.\nDans une liste ou la roue, Volume + et Volume − passent d\'une ligne ou d\'une action à la suivante.</string>
+    <string name="about_text">OSTIE %1$s\nLogiciel libre sous licence GNU GPL, version 3.\nDonnées des cartes : © les contributeurs d\'OpenStreetMap, et les fournisseurs de chaque carte, nommés sous le (i) de la carte.\nCartes dessinées avec MapLibre.</string>
     <string name="search_title">Chercher</string>
 </resources>

@@ -238,12 +238,7 @@
     <string name="this_phone">This phone</string>
     <string name="volume_keys">Volume keys</string>
     <string name="about">About, licences</string>
-    <string name="volume_keys_text">Volume + short: drops a point at the crosshair. Long: opens the action wheel.
-Volume − short: the next view of the maps. Long: opens the Map panel.
-In a list or the wheel, Volume + and Volume − go from one line or action to the next.</string>
-    <string name="about_text">OSTIE %1$s
-Free software under the GNU GPL, version 3.
-Map data: © OpenStreetMap contributors, and the providers of each map, named under the (i) of the map.
-Maps drawn with MapLibre.</string>
+    <string name="volume_keys_text">Volume + short: drops a point at the crosshair. Long: opens the action wheel.\nVolume − short: the next view of the maps. Long: opens the Map panel.\nIn a list or the wheel, Volume + and Volume − go from one line or action to the next.</string>
+    <string name="about_text">OSTIE %1$s\nFree software under the GNU GPL, version 3.\nMap data: © OpenStreetMap contributors, and the providers of each map, named under the (i) of the map.\nMaps drawn with MapLibre.</string>
     <string name="search_title">Search</string>
 </resources>

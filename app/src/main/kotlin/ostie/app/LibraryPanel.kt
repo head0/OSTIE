@@ -346,7 +346,8 @@ private fun ColumnScope.SettingsScreen(
                     line == SettingLine.Grid -> Section(R.string.on_the_map)
                     line == SettingLine.OverLock -> Section(R.string.this_phone)
                 }
-                val label = stringResource(settingLabel(line))
+                // The theme names are written for *Theme: day*; on a line of their own they take a capital.
+                val label = stringResource(settingLabel(line)).replaceFirstChar { it.uppercase() }
                 val on = i == lib.selected
                 val choose = { lib.choose(i) }
                 when (line) {

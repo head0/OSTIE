@@ -7,10 +7,11 @@ import kotlin.test.assertEquals
 class SearchPadTest {
     @Test
     fun theKeysOfThePadTypeDigitsASpaceAndRubOut() {
-        assertEquals(listOf("1", "2", "3", PAD_ERASE, "4", "5", "6", PAD_SPACE, "7", "8", "9", "0"), PAD_KEYS)
+        assertEquals("1234567890.$PAD_SPACE$PAD_ERASE", PAD_ROWS.flatten().joinToString(""))
         assertEquals("7", padTyped("", "7"))
         assertEquals("47 ", padTyped("47", PAD_SPACE))
         assertEquals("47 1", padTyped("47 12", PAD_ERASE))
         assertEquals("", padTyped("", PAD_ERASE))
+        assertEquals("49.1", padTyped("49", ".") + "1")
     }
 }

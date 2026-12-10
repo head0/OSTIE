@@ -98,7 +98,7 @@ fun SearchPanel(
                     .background(Look.RAISED, Look.CORNERS)
                     .padding(horizontal = 10.dp, vertical = 12.dp),
             ) {
-                if (state.query.isEmpty()) BasicText(stringResource(R.string.search_hint), style = muted)
+                if (state.query.isEmpty()) BasicText(stringResource(R.string.search_hint), style = muted, maxLines = 1)
                 BasicTextField(
                     state.query,
                     onQuery,
@@ -118,6 +118,8 @@ fun SearchPanel(
                 )
             }
             PanelButton(if (digits) "ABC" else "123", primary = false) { digits = !digits }
+            // In landscape the phone's keyboard leaves little height: no header, the close is on this line.
+            if (landscape) PanelButton("✕", primary = false, onClose)
         }
     }
     val results: @Composable ColumnScope.() -> Unit = {
@@ -138,7 +140,7 @@ fun SearchPanel(
             .background(Look.SHEET, Look.CORNERS)
             .onPreviewKeyEvent { handleKey(it, state, onSelect, onGo, onClose) },
     ) {
-        Header(stringResource(R.string.search_title), back = null, onClose = onClose)
+        if (!landscape) Header(stringResource(R.string.search_title), back = null, onClose = onClose)
         if (digits && landscape) {
             // Side by side, so that the results keep the height of the screen.
             Row {
@@ -156,10 +158,18 @@ fun SearchPanel(
     }
 }
 
-/** The keys of the search's digit pad, row after row; the rest of a coordinate is digits and spaces. */
+/**
+ * The rows of the search's digit pad: a grid reference (`95684 44017`, `47 12 7`) is digits and spaces,
+ * a latitude and longitude needs the dot.
+ */
 const val PAD_ERASE = "⌫"
 const val PAD_SPACE = "␣"
-val PAD_KEYS = listOf("1", "2", "3", PAD_ERASE, "4", "5", "6", PAD_SPACE, "7", "8", "9", "0")
+val PAD_ROWS =
+    listOf(
+        listOf("1", "2", "3", "4", "5"),
+        listOf("6", "7", "8", "9", "0"),
+        listOf(".", PAD_SPACE, PAD_ERASE),
+    )
 
 /** The text after one key of the pad. */
 fun padTyped(
@@ -181,7 +191,7 @@ private fun DigitPad(
     onKey: (String) -> Unit,
 ) {
     Column(modifier.padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        PAD_KEYS.chunked(PAD_COLUMNS).forEach { row ->
+        PAD_ROWS.forEach { row ->
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 for (key in row) {
                     Box(
@@ -207,8 +217,6 @@ private fun DigitPad(
         }
     }
 }
-
-private const val PAD_COLUMNS = 4
 
 /** Consumes the keys that drive the search; every other key goes to the text field. */
 private fun handleKey(
