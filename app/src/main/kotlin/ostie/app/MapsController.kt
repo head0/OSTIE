@@ -260,8 +260,18 @@ class MapsController(
     /** More or less detail in the area to cut: up and down. */
     fun detail(by: Int) {
         val cutting = state as? ChooserState.Cutting ?: return
-        val max = (cutting.area.maxZoom + by).coerceIn(cutting.area.minZoom, FINEST_ZOOM)
+        val max = (cutting.area.maxZoom + by).coerceIn(cutting.area.minZoom, finest(cutting.source))
         state = cutting.copy(area = cutting.area.copy(maxZoom = max))
+    }
+
+    private fun finest(source: TileSource) = source.maxZoom.coerceAtMost(FINEST_ZOOM)
+
+    /** A source file opened with OSTIE (C7a): its line joins the list, which opens to show it. */
+    fun addFromFile(source: TileSource) {
+        val replaced = sources.all().any { it.name == source.name }
+        sources.add(source)
+        val said = if (replaced) R.string.source_file_replaced else R.string.source_file_added
+        open(text(said, source.name, source.minZoom, source.maxZoom))
     }
 
     private fun addSource(adding: ChooserState.AddingSource) {
@@ -341,8 +351,10 @@ class MapsController(
             state = browsing.copy(message = text(R.string.map_download_failed))
             return
         }
-        val from = seen.zoom.toInt().coerceIn(0, FINEST_ZOOM)
-        val area = TileArea(seen.southWest, seen.northEast, from, (from + DEFAULT_LEVELS).coerceAtMost(FINEST_ZOOM))
+        // Inside the zooms the source serves (C7a).
+        val finest = finest(source)
+        val from = seen.zoom.toInt().coerceIn(source.minZoom.coerceAtMost(finest), finest)
+        val area = TileArea(seen.southWest, seen.northEast, from, (from + DEFAULT_LEVELS).coerceAtMost(finest))
         state = ChooserState.Cutting(source, area)
         job =
             activity.lifecycleScope.launch {

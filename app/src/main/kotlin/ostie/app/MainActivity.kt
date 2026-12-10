@@ -60,6 +60,7 @@ import ostie.core.grid.RangeRings
 import ostie.core.grid.ShortRef
 import ostie.core.grid.UtmProjection
 import ostie.core.map.MapInfo
+import ostie.core.map.SourceFile
 import ostie.core.map.Terrain
 import ostie.core.module.BuiltinModules
 import ostie.core.search.Hit
@@ -212,6 +213,12 @@ class MainActivity : ComponentActivity() {
 
     private fun installMap(uri: Uri) {
         lifecycleScope.launch {
+            // A map source file (C7a) is a small text file; a map is not text.
+            val start = withContext(Dispatchers.IO) { maps.readStart(uri, SourceFile.MAX_BYTES + 1) }
+            if (start != null && SourceFile.looksLikeXml(start)) {
+                addSourceFile(start)
+                return@launch
+            }
             toast(getString(R.string.map_copying))
             val result = withContext(Dispatchers.IO) { maps.install(uri) }
             when (result) {
@@ -225,6 +232,34 @@ class MainActivity : ComponentActivity() {
             }
         }
     }
+
+    /**
+     * C7a, expert mode only (D-51, D-54): nothing is added when it is off. The answer shows in the
+     * Maps screen, where a long message is read whole (a toast cuts it at two lines).
+     */
+    private fun addSourceFile(bytes: ByteArray) {
+        closePanels()
+        keyCatcher.requestFocus()
+        if (!expertSetting.on) {
+            mapsPanel.open(getString(R.string.source_file_expert))
+            return
+        }
+        when (val read = SourceFile.read(bytes)) {
+            is SourceFile.Result.Bad -> mapsPanel.open(getString(sourceProblem(read.problem)))
+            is SourceFile.Result.Good -> mapsPanel.addFromFile(read.source)
+        }
+    }
+
+    private fun sourceProblem(problem: SourceFile.Problem) =
+        when (problem) {
+            SourceFile.Problem.TOO_LARGE -> R.string.source_file_too_large
+            SourceFile.Problem.FORBIDDEN -> R.string.source_file_forbidden
+            SourceFile.Problem.NOT_A_SOURCE -> R.string.source_file_not_a_source
+            SourceFile.Problem.NO_NAME -> R.string.source_file_no_name
+            SourceFile.Problem.NO_ADDRESS -> R.string.source_file_no_address
+            SourceFile.Problem.BAD_ADDRESS -> R.string.source_file_bad_address
+            SourceFile.Problem.BAD_ZOOMS -> R.string.source_file_bad_zooms
+        }
 
     /**
      * Draws the world map, the installed maps on top of it (D-53), then the points. With `moveToMap`,

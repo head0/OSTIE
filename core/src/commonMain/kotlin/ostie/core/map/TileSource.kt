@@ -5,11 +5,14 @@ import ostie.core.grid.LatLon
 /**
  * A map source added by its address (F-24): a server of map images cut in tiles, given as an
  * address with `{z}`, `{x}` and `{y}` where the zoom, column and row of a tile go, as most map
- * servers publish it. OSTIE ships none: a source is the user's choice (D-24, D-29).
+ * servers publish it. OSTIE ships none: a source is the user's choice (D-24, D-29). The zooms
+ * are those the source serves, when it says (a source file, C7a); a cut stays inside them.
  */
 data class TileSource(
     val name: String,
     val template: String,
+    val minZoom: Int = 0,
+    val maxZoom: Int = MAX_ZOOM,
 ) {
     /** A name, a secure address, and the three places a tile's numbers go. */
     val isValid: Boolean
@@ -27,8 +30,10 @@ data class TileSource(
             .replace("{y}", y.toString())
             .replace("{s}", "a")
 
-    private companion object {
-        val PLACES = listOf("{z}", "{x}", "{y}")
+    companion object {
+        /** The most detailed zoom a source may claim: about 4 cm per point at the equator. */
+        const val MAX_ZOOM = 22
+        private val PLACES = listOf("{z}", "{x}", "{y}")
     }
 }
 

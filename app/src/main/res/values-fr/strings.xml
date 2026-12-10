@@ -10,7 +10,7 @@
     <string name="map_copying">Copie de la carte…</string>
     <string name="map_installed">Carte installée</string>
     <string name="map_cut_missing">Carte installée avec des trous : %1$d tuiles sur %2$d manquent.</string>
-    <string name="not_a_map">Ce fichier n\'est pas une carte</string>
+    <string name="not_a_map">Ce fichier n\'est ni une carte ni une source de carte</string>
     <string name="map_copy_failed">La carte n\'a pas pu être copiée</string>
     <string name="map_damaged">Ce fichier de carte est abîmé ou incomplet : il n\'est pas installé</string>
     <string name="map_left_out">Carte « %1$s » écartée : OSTIE s\'est arrêté en la dessinant. Voir Cartes</string>
@@ -91,6 +91,17 @@
     <string name="back">Retour</string>
     <string name="source_invalid">Il faut un nom, et une adresse qui commence par https:// et contient {z}, {x} et {y}.</string>
     <string name="source_no_answer">Cette source n\'a donné aucune image de carte pour cette zone. Vérifie son adresse.</string>
+    <string name="source_zooms">zooms %1$d à %2$d</string>
+    <string name="source_file_expert">Les fichiers de source de carte s\'ouvrent en mode expert seulement : active Mode expert dans le menu, puis rouvre le fichier. Rien n\'a été ajouté.</string>
+    <string name="source_file_added">Source %1$s ajoutée, zooms %2$d à %3$d. Vérifie les conditions d\'utilisation du fournisseur.</string>
+    <string name="source_file_replaced">Source %1$s remplacée par celle du fichier, zooms %2$d à %3$d.</string>
+    <string name="source_file_too_large">Ce fichier est trop gros pour être un fichier de source de carte. Rien n\'a été ajouté.</string>
+    <string name="source_file_forbidden">Ce fichier déclare un DOCTYPE ou des entités : OSTIE ne le lit pas. Rien n\'a été ajouté.</string>
+    <string name="source_file_not_a_source">Ce fichier n\'est pas une source de carte de Mobile Atlas Creator ou d\'ATAK (customMapSource). Rien n\'a été ajouté.</string>
+    <string name="source_file_no_name">Ce fichier de source n\'a pas de nom. Rien n\'a été ajouté.</string>
+    <string name="source_file_no_address">Ce fichier de source n\'a pas d\'adresse de tuiles. Rien n\'a été ajouté.</string>
+    <string name="source_file_bad_address">OSTIE ne peut pas utiliser l\'adresse de cette source : elle doit commencer par http:// ou https:// et numéroter les tuiles avec {$z}, {$x} et {$y}. Rien n\'a été ajouté.</string>
+    <string name="source_file_bad_zooms">Les zooms de ce fichier de source manquent, sont inversés ou hors de 0 à 22. Rien n\'a été ajouté.</string>
     <string name="cut_title">Découper dans %1$s</string>
     <string name="cut_area">La zone est ce que la carte affiche maintenant.</string>
     <string name="cut_detail_from">De : %1$s (%2$s m par point)</string>

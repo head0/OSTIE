@@ -62,6 +62,23 @@ This is for experts: the lines below are hidden until you turn expert mode on. *
 
    It also says how many tiles and about how many MB. **A · Download**.
 
+**A source from a file.** Mobile Atlas Creator and ATAK keep each map source in a small `.xml` file (a *customMapSource*: a name, zooms and an address). Send such a file to the phone (by mail, a messaging app or a USB cable), then tap it and choose **Open with OSTIE**, or use **Maps** → **Import a map file…**. In expert mode its line joins the sources of the Maps screen, with its zooms (*zooms 10 to 16*), and a cut then stays inside them. With expert mode off, OSTIE says so and adds nothing.
+
+The smallest such file, to write by hand with the address of a server you may use:
+
+```xml
+<customMapSource>
+  <name>My server</name>
+  <minZoom>10</minZoom>
+  <maxZoom>17</maxZoom>
+  <url>https://tiles.example.org/{$z}/{$x}/{$y}.png</url>
+</customMapSource>
+```
+
+- A source with the same name is replaced by the one in the file: sending a corrected file again is how a source is fixed.
+- An address that starts with `http://` is asked over `https://`, as for every source; a server that only answers `http` gives no tiles.
+- OSTIE refuses, says why and adds nothing when the file is not a map source of these tools, has no name or no address, has zooms missing, reversed or outside 0 to 22, numbers its tiles in another way (Bing-like `{$q}`, rows counted from the south, a projection other than EPSG:3857), declares a DOCTYPE, or is larger than 64 KB. Only the *customMapSource* kind is read: the WMS and multi-layer sources of Mobile Atlas Creator are not.
+
 Good to know:
 
 - The server sees which area you ask for. Whether its maps may be kept offline is between you and its provider: **check its terms of use**.

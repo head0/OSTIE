@@ -295,7 +295,16 @@ private fun ColumnScope.Browsing(
                                         }
                                     ) + stringResource(R.string.size_mb, row.entry.downloadBytes / 1_000_000)
                                 )
-                        is MapRow.Source -> row.source.name to stringResource(R.string.source_cut_here)
+                        is MapRow.Source ->
+                            row.source.name to
+                                stringResource(R.string.source_cut_here) +
+                                // The zooms a source file gave (C7a); a typed source serves them all.
+                                if (row.source.minZoom > 0 || row.source.maxZoom < TileSource.MAX_ZOOM) {
+                                    " · " +
+                                        stringResource(R.string.source_zooms, row.source.minZoom, row.source.maxZoom)
+                                } else {
+                                    ""
+                                }
                         MapRow.Import -> stringResource(R.string.import_file) to ""
                         MapRow.AddSource -> stringResource(R.string.source_add) to ""
                     }
@@ -307,8 +316,9 @@ private fun ColumnScope.Browsing(
                 BasicText(detail, style = MUTED, softWrap = false)
             }
         }
-        state.message?.let { BasicText(it, style = ERROR) }
     }
+    // Out of the scrolled list, so that it is seen however long the list is (C7a).
+    state.message?.let { BasicText(it, style = ERROR) }
     val current = state.current
     val action =
         when (current) {

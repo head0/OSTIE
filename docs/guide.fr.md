@@ -62,6 +62,23 @@ C'est pour les experts : les lignes ci-dessous sont cachées tant que le mode ex
 
    Il annonce aussi le nombre de tuiles et le poids approximatif en Mo. **A · Télécharger**.
 
+**Une source depuis un fichier.** Mobile Atlas Creator et ATAK gardent chaque source de carte dans un petit fichier `.xml` (un *customMapSource* : un nom, des zooms et une adresse). Envoie ce fichier sur le téléphone (par mail, une messagerie ou un câble USB), puis touche-le et choisis **Ouvrir avec OSTIE**, ou passe par **Cartes** → **Importer un fichier carte…**. En mode expert, sa ligne rejoint les sources de l'écran Cartes, avec ses zooms (*zooms 10 à 16*), et une découpe reste ensuite dedans. Mode expert éteint, OSTIE le dit et n'ajoute rien.
+
+Le plus petit fichier de ce genre, à écrire à la main avec l'adresse d'un serveur que tu as le droit d'utiliser :
+
+```xml
+<customMapSource>
+  <name>My server</name>
+  <minZoom>10</minZoom>
+  <maxZoom>17</maxZoom>
+  <url>https://tiles.example.org/{$z}/{$x}/{$y}.png</url>
+</customMapSource>
+```
+
+- Une source du même nom est remplacée par celle du fichier : renvoyer un fichier corrigé, c'est comme ça qu'on corrige une source.
+- Une adresse qui commence par `http://` est demandée en `https://`, comme pour toute source ; un serveur qui ne répond qu'en `http` ne donne aucune tuile.
+- OSTIE refuse, dit pourquoi et n'ajoute rien quand le fichier n'est pas une source de carte de ces outils, n'a pas de nom ou pas d'adresse, a des zooms manquants, inversés ou hors de 0 à 22, numérote ses tuiles autrement (`{$q}` façon Bing, lignes comptées depuis le sud, projection autre qu'EPSG:3857), déclare un DOCTYPE, ou dépasse 64 Ko. Seul le type *customMapSource* est lu : les sources WMS et multicouches de Mobile Atlas Creator ne le sont pas.
+
 Bon à savoir :
 
 - Le serveur voit quelle zone tu demandes. Le droit de garder ses cartes hors ligne se règle entre toi et son fournisseur : **vérifie ses conditions d'utilisation**.
