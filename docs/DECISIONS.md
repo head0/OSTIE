@@ -487,3 +487,9 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 ### D-73 — The interface takes the *Instrument* style · accepted · 10/12/2026
 **Choice (Hugo, on the mock-up of D-71):** of the two styles drawn, *Instrument* is kept; *Plain* is dropped.
 **Still open on the mock-up:** which eight actions sit on the wheel; the red night theme. Nothing is coded from the mock-up before Hugo validates the whole.
+
+### D-74 — The interface mock-up is validated; it is coded next, and lines and areas come back · accepted · 10/12/2026
+**Choice (Hugo, 10/12/2026 in the evening):** the *Instrument* style (D-73), the night themes and the eight actions of the wheel are good: the mock-up of D-71 is validated as a whole. "On peut y aller."
+**What it starts:** the interface is coded from the mock-up, as the next blocks of the plan, before block 2. The changes D-71 and D-72 announced "once the mock-up is validated and coded" (to D-44, D-51 and D-64) apply block by block as the code lands.
+**Lines and areas come back (the orchestrator's reading, for Hugo to reverse with a word):** the wheel he validated carries *Line* and *Area*, which D-68 had parked (F-20). A wheel with two dead buttons makes no sense, so F-20 returns to the plan as a block right after the interface blocks. The other tools the mock-up draws without code (import and export, screen lock, compass ring and pills, route along paths, places by kind) stay where D-68, D-69 and D-72 put them.
+**That night only:** Hugo asked the orchestrator to chain the blocks without waiting for his word for each ("avance au max"). One block at a time, each in its pull request, emulator only, merged by the orchestrator when CI is green. Anything expensive to reverse still waits for him.

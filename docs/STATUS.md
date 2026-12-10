@@ -97,7 +97,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 ## Open questions for Hugo
 
-- **The interface mock-up awaits Hugo's validation** (D-62, D-70 to D-72): [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). The style is settled: *Instrument* (D-73). To settle on it: the eight actions of the wheel, the three themes. Nothing is coded from it before he validates it. Checked on 10/12/2026 in a desktop browser at phone sizes only, not on a phone.
+- **The interface mock-up is validated by Hugo on 10/12/2026 (D-73, D-74) and is coded next, before block 2; lines and areas (F-20) come back right after.** What follows in this line was written before (D-62, D-70 to D-72): [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). The style is settled: *Instrument* (D-73). To settle on it: the eight actions of the wheel, the three themes. Nothing is coded from it before he validates it. Checked on 10/12/2026 in a desktop browser at phone sizes only, not on a phone.
 - Is 0.6 the right hillshade? (D-49: tuned on the phone.)
 - Block 1b (D-58), to judge on the phone: does the dark red measure line on the map, close to the grid's magenta, bother?
 - Block C2c, to confirm on the phone: **SELECT** to change a map's look, left and right for the own see-through value, what stays drawn in lines only.
