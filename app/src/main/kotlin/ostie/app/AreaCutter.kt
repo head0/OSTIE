@@ -8,6 +8,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
+import ostie.core.grid.LatLon
 import ostie.core.map.PmtilesWriter
 import ostie.core.map.Relief
 import ostie.core.map.Tile
@@ -144,7 +145,16 @@ class AreaCutter(
                 val tileType = type ?: return@withContext Cut(if (missing > 0) Result.FAILED else Result.NOTHING)
                 // Tiles tried again come last: the directory lists them in order.
                 entries.sortBy { it.tileId }
-                write(target, data, entries, area, tileType)
+                writePmtiles(
+                    target,
+                    data,
+                    entries,
+                    tileType,
+                    area.minZoom,
+                    area.maxZoom,
+                    area.southWest,
+                    area.northEast,
+                )
                 val installed = maps.install(target) == MapFiles.InstallResult.INSTALLED
                 Cut(if (installed) Result.INSTALLED else Result.FAILED, missing, tiles.size)
             } catch (e: IOException) {
@@ -154,51 +164,6 @@ class AreaCutter(
                 target.delete()
             }
         }
-
-    /** Header, directories, then the tiles as they were downloaded. */
-    private fun write(
-        target: File,
-        data: File,
-        entries: List<Relief.Entry>,
-        area: TileArea,
-        tileType: Int,
-    ) {
-        var root = gzip(PmtilesWriter.directory(entries))
-        val leaves = ByteArrayOutputStream()
-        // Too many tiles for one directory at the head of the file: the root then lists smaller ones.
-        if (root.size > PmtilesWriter.MAX_ROOT_BYTES) {
-            val pointers =
-                entries.chunked(LEAF_ENTRIES).map { chunk ->
-                    val leaf = gzip(PmtilesWriter.directory(chunk))
-                    Relief.Entry(chunk.first().tileId, leaves.size().toLong(), leaf.size, 0).also { leaves.write(leaf) }
-                }
-            root = gzip(PmtilesWriter.directory(pointers))
-        }
-        val metadata = gzip("{}".toByteArray())
-        val layout =
-            PmtilesWriter.Layout(
-                rootLength = root.size,
-                metadataLength = metadata.size,
-                leavesLength = leaves.size().toLong(),
-                tilesLength = data.length(),
-                tileCount = entries.size.toLong(),
-                tileType = tileType,
-                minZoom = area.minZoom,
-                maxZoom = area.maxZoom,
-                southWest = area.southWest,
-                northEast = area.northEast,
-            )
-        target.outputStream().buffered().use { out ->
-            out.write(PmtilesWriter.header(layout))
-            out.write(root)
-            out.write(metadata)
-            leaves.writeTo(out)
-            data.inputStream().use { it.copyTo(out) }
-        }
-    }
-
-    private fun gzip(bytes: ByteArray): ByteArray =
-        ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(bytes) } }.toByteArray()
 
     /**
      * One tile image, or `null` when the server says it has none there (404, 204: the sea, outside
@@ -235,7 +200,6 @@ class AreaCutter(
 
     private companion object {
         const val SAMPLES = 5
-        const val LEAF_ENTRIES = 4096
         const val TIMEOUT_MS = 15_000
     }
 }
@@ -285,3 +249,58 @@ internal suspend fun fetchTiles(
 }
 
 private val NO_TILE = ByteArray(0)
+
+/**
+ * Writes a PMTiles file at [target]: header, directories, then the tiles of [data] as they lie
+ * there, which [entries] (in file order) point into. Used by a cut (F-25) and an import (C7b).
+ */
+internal fun writePmtiles(
+    target: File,
+    data: File,
+    entries: List<Relief.Entry>,
+    tileType: Int,
+    minZoom: Int,
+    maxZoom: Int,
+    southWest: LatLon,
+    northEast: LatLon,
+    clustered: Boolean = true,
+) {
+    var root = gzip(PmtilesWriter.directory(entries))
+    val leaves = ByteArrayOutputStream()
+    // Too many tiles for one directory at the head of the file: the root then lists smaller ones.
+    if (root.size > PmtilesWriter.MAX_ROOT_BYTES) {
+        val pointers =
+            entries.chunked(LEAF_ENTRIES).map { chunk ->
+                val leaf = gzip(PmtilesWriter.directory(chunk))
+                Relief.Entry(chunk.first().tileId, leaves.size().toLong(), leaf.size, 0).also { leaves.write(leaf) }
+            }
+        root = gzip(PmtilesWriter.directory(pointers))
+    }
+    val metadata = gzip("{}".toByteArray())
+    val layout =
+        PmtilesWriter.Layout(
+            rootLength = root.size,
+            metadataLength = metadata.size,
+            leavesLength = leaves.size().toLong(),
+            tilesLength = data.length(),
+            tileCount = entries.size.toLong(),
+            tileType = tileType,
+            minZoom = minZoom,
+            maxZoom = maxZoom,
+            southWest = southWest,
+            northEast = northEast,
+            clustered = clustered,
+        )
+    target.outputStream().buffered().use { out ->
+        out.write(PmtilesWriter.header(layout))
+        out.write(root)
+        out.write(metadata)
+        leaves.writeTo(out)
+        data.inputStream().use { it.copyTo(out) }
+    }
+}
+
+private const val LEAF_ENTRIES = 4096
+
+private fun gzip(bytes: ByteArray): ByteArray =
+    ByteArrayOutputStream().also { out -> GZIPOutputStream(out).use { it.write(bytes) } }.toByteArray()

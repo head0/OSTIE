@@ -87,6 +87,17 @@ Good to know:
 - More than 20,000 tiles at once is refused: ask for less detail, or a smaller area.
 - **X · Forget** removes a source from the list. Maps already cut from it stay.
 
+### A map made on a computer (MBTiles)
+
+Also for experts. Mobile Atlas Creator, QGIS and GDAL can save a map as one **MBTiles** file (`.mbtiles`). Send it to the phone (mail, messaging app or USB cable into `Download/`), then tap it and choose **Open with OSTIE**, or use **Maps** → **Import a map file…**. With expert mode on, OSTIE converts it on the phone into its own map file (*Converting … into a map… N %*; **BACK** cancels and leaves nothing) and installs it on top of the others, under the name written in the file. With expert mode off, OSTIE says so and adds nothing.
+
+- In Mobile Atlas Creator: *Atlas format* → **MBTiles SQLite**. In QGIS: *Processing* → **Generate XYZ tiles (MBTiles)**, in PNG or JPEG.
+- Only image maps are read (PNG, JPEG or WebP, one kind per file). A vector MBTiles (`pbf`) is refused: OSTIE's style cannot draw another schema.
+- The phone needs free space for about twice the file during the conversion; if it lacks it, OSTIE says so and adds nothing.
+- On the test emulator a 43 MB file took about 2 seconds.
+- OSTIE refuses, says why and adds nothing when the file is not an MBTiles, has no tiles, mixes image kinds, has zooms outside 0 to 22 or bounds outside the world, holds more than 500,000 tiles, or is damaged or cut short.
+- Like a cut map, it is made of images: no place names to search, no relief.
+
 ### Keep OSTIE usable over the lock screen
 
 Also for experts: it only works while expert mode is on. **Menu** → **Over lock screen** (the line says *off*) turns it on; the same line turns it off again. It is off at first and the choice is kept after a restart.
