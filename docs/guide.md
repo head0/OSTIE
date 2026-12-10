@@ -183,7 +183,7 @@ ATAK uses the same source files: one received from an ATAK user opens the same w
 
 #### 4. Aerial photos from an open source
 
-Two public services give aerial photos without a key. Copy an address exactly as it is written. **Check the provider's terms of use** before keeping its photos: that choice is yours, OSTIE ships none of these addresses.
+Two public services give aerial photos and a map without a key. These are all the open addresses we know. Copy an address exactly as it is written. **You paste it at your own risk**: OSTIE ships none of these addresses, never fills one in for you, and promises neither that they still answer nor what their provider allows. **Check the provider's terms of use** before keeping its images: that choice is yours.
 
 - France, IGN aerial photos (20 cm, Licence Ouverte):
   ```

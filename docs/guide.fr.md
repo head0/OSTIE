@@ -183,7 +183,7 @@ ATAK utilise les mêmes fichiers sources : un fichier reçu d'un utilisateur d'A
 
 #### 4. Des photos aériennes d'une source ouverte
 
-Deux services publics donnent des photos aériennes sans clé. Copie une adresse exactement comme elle est écrite. **Vérifie les conditions d'utilisation du fournisseur** avant de garder ses photos : ce choix est le tien, OSTIE ne fournit aucune de ces adresses.
+Deux services publics donnent des photos aériennes et une carte sans clé. Voici toutes les adresses ouvertes que nous connaissons. Copie une adresse exactement comme elle est écrite. **Tu la colles à tes risques et périls** : OSTIE ne fournit aucune de ces adresses, ne les remplit jamais à ta place, et ne garantit ni qu'elles répondent encore ni ce que leur fournisseur autorise. **Vérifie les conditions d'utilisation du fournisseur** avant de garder ses images : ce choix est le tien.
 
 - France, photos aériennes de l'IGN (20 cm, Licence Ouverte) :
   ```
