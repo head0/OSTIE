@@ -4,7 +4,6 @@ import ostie.core.module.BuiltinModules
 import java.io.File
 import java.nio.file.Files
 import kotlin.test.Test
-import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
@@ -32,30 +31,14 @@ class LockScreenTest {
         }
 
     @Test
-    fun D56_expertOff_noMenuLineAndBehindTheLockScreenEvenIfTheSettingIsOn() {
-        assertFalse(BuiltinModules.LOCK_SCREEN in menuActions(expert = false))
-        assertFalse(overLockScreen(expert = false, setting = true))
-        // The expert line itself stays, or expert mode could not be turned back on.
-        assertTrue(BuiltinModules.EXPERT_MODE in menuActions(expert = false))
-    }
-
-    @Test
-    fun D56_expertOnAndSettingOn_overTheLockScreen() {
-        assertTrue(BuiltinModules.LOCK_SCREEN in menuActions(expert = true))
-        assertTrue(overLockScreen(expert = true, setting = true))
-        assertFalse(overLockScreen(expert = true, setting = false))
-    }
-
-    @Test
-    fun D56_turningExpertModeOffAndOnLeavesTheSettingAlone() =
+    fun D72_theLineIsForEveryoneAndTheSavedValueIsKept() =
         withDir { dir ->
+            assertTrue(BuiltinModules.LOCK_SCREEN in menuActions())
+            // Chosen while expert mode existed: still on, and the old expert file is left alone.
             LockScreenSetting(dir).on = true
-            ExpertSetting(dir).on = true
-            ExpertSetting(dir).on = false
+            File(dir, "expert-mode").createNewFile()
             assertTrue(LockScreenSetting(dir).on)
-            ExpertSetting(dir).on = true
-            assertTrue(LockScreenSetting(dir).on)
-            assertEquals(true, overLockScreen(ExpertSetting(dir).on, LockScreenSetting(dir).on))
+            assertTrue(File(dir, "expert-mode").exists())
         }
 
     @Test

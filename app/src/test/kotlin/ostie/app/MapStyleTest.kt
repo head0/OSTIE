@@ -63,6 +63,17 @@ class MapStyleTest {
         assertFalse(JSONObject(style).getJSONObject("sources").has("contours"))
     }
 
+    @Test
+    fun I3_reliefAndContoursCanBeTurnedOffInTheMapPanel() {
+        val both = StyleMap(region, relief = File("/r"), contours = File("/c"))
+        val noRelief = layerIds(MapStyle.compose(template, null, listOf(both), contoursLayers, relief = false))
+        assertFalse("relief-hillshade" in noRelief)
+        assertTrue(noRelief.any { it.startsWith("contours") })
+        val noContours = layerIds(MapStyle.compose(template, null, listOf(both), contoursLayers, contours = false))
+        assertTrue("relief-hillshade" in noContours)
+        assertFalse(noContours.any { it.startsWith("contours") })
+    }
+
     private val lower =
         StyleMap(File("/maps/a.pmtiles"), relief = File("/maps/a.relief"), contours = File("/maps/a.contours"))
     private val upper =

@@ -16,7 +16,7 @@
     <string name="map_left_out">Carte « %1$s » écartée : OSTIE s\'est arrêté en la dessinant. Voir Cartes</string>
     <string name="map_left_out_mark">%1$s (écartée)</string>
     <string name="maps_button">Cartes</string>
-    <string name="choose_map_title">Cartes</string>
+    <string name="choose_map_title">Mes cartes</string>
     <string name="choose_map_loading">Recherche des cartes…</string>
     <string name="choose_map_wifi">Téléchargée une fois, elle marche ensuite hors ligne. Wi-Fi conseillé.</string>
     <string name="size_mb">%1$d Mo</string>
@@ -138,7 +138,7 @@
     <string name="look_percent">%1$d %%</string>
     <string name="map_on_top">Au-dessus</string>
     <string name="map_installed_mark">Installée</string>
-    <string name="put_on_top">Passer au-dessus</string>
+    <string name="put_on_top">Montrer en premier</string>
     <string name="map_delete_ask">Supprimer la carte %1$s ?</string>
     <string name="map_delete_note">Ses noms, son relief et ses courbes de niveau partent avec elle. Une région toute faite peut être téléchargée de nouveau.</string>
     <string name="free_space">Place libre sur le téléphone : %1$s</string>
@@ -210,4 +210,23 @@
     <string name="delete_for_good">Supprimer pour de bon ?</string>
     <string name="track_deleted">Trace supprimée</string>
     <string name="ok">OK</string>
+
+    <!-- Block I3: the Map panel, one view for all the maps, My maps for everyone. -->
+    <string name="view_map">Carte</string>
+    <string name="view_photo">Photo</string>
+    <string name="view_lines_over_photo">Lignes sur photo</string>
+    <string name="view_see_through">Photo transparente</string>
+    <string name="map_panel_title">Carte</string>
+    <string name="what_i_see">Ce que je vois</string>
+    <string name="photo_visible_at">Photo visible à</string>
+    <string name="on_top">Par-dessus</string>
+    <string name="layer_relief">Relief</string>
+    <string name="layer_contours">Courbes de niveau</string>
+    <string name="keep_this_area">Garder cette zone hors ligne</string>
+    <string name="all_my_maps">Toutes mes cartes</string>
+    <string name="no_photo">Pas de photo sur le téléphone : découpe-en une dans une source, dans Mes cartes</string>
+    <string name="view_now">Vue : %1$s</string>
+    <string name="menu_next_view">Vue suivante</string>
+    <string name="menu_map_panel">Vue et couches de carte</string>
+    <string name="keep_frame_hint">Le cadre sur la carte est la zone gardée</string>
 </resources>

@@ -32,6 +32,9 @@ sealed interface LibraryScreen {
     data class Confirm(
         val sheet: Sheet,
     ) : LibraryScreen
+
+    /** The Map panel (block I3): the view, the photo's percent, grid, relief, contours. */
+    data object Layers : LibraryScreen
 }
 
 /**
@@ -74,6 +77,14 @@ class LibraryController(
 
         /** The eye of an object changed: draw the map again. */
         fun hiddenChanged()
+
+        /** What the Map panel shows, and a change made in it. */
+        fun layers(): MapLayers
+
+        fun setLayers(l: MapLayers)
+
+        /** *Keep this area offline*: cut what the screen shows out of a source. */
+        fun keepArea()
     }
 
     var screen by mutableStateOf<LibraryScreen?>(null)
@@ -89,6 +100,23 @@ class LibraryController(
         private set
 
     fun openMenu(line: Int = 0) = show(LibraryScreen.Menu, line)
+
+    /** The Map panel, on the view in use. */
+    fun openLayers() =
+        show(
+            LibraryScreen.Layers,
+            layerLines(host.layers()).indexOf(LayerLine.View(host.layers().view)).coerceAtLeast(0),
+        )
+
+    // The settings behind the Map panel are files, not Compose state: this redraws it after a change.
+    private var changes by mutableStateOf(0)
+
+    fun layers(): MapLayers = changes.let { host.layers() }
+
+    private fun setLayers(l: MapLayers) {
+        host.setLayers(l)
+        changes++
+    }
 
     /** The sheet of a point, from the wheel: Back closes it. */
     fun openSheet(point: MapObject) = show(LibraryScreen.Sheet(point.id, LibraryTab.POINTS, back = null))
@@ -151,6 +179,7 @@ class LibraryController(
             is LibraryScreen.Sheet -> backFrom(s)
             is LibraryScreen.Rename -> showSheet(s.sheet, SheetAction.RENAME)
             is LibraryScreen.Confirm -> showSheet(s.sheet, SheetAction.DELETE)
+            LibraryScreen.Layers -> close()
         }
     }
 
@@ -179,6 +208,32 @@ class LibraryController(
                 if (name.isEmpty()) return
                 host.rename(o, name)
                 showSheet(s.sheet, SheetAction.RENAME)
+            }
+            LibraryScreen.Layers -> {
+                val l = host.layers()
+                when (val line = layerLines(l).getOrNull(selected)) {
+                    is LayerLine.View -> setLayers(l.copy(view = line.mode))
+                    // A press goes up by 10 %, and from the top back to the bottom.
+                    LayerLine.Alpha ->
+                        setLayers(
+                            l.copy(
+                                alpha =
+                                    if (l.alpha >=
+                                        ALPHA_MAX
+                                    ) {
+                                        ALPHA_STEP
+                                    } else {
+                                        l.alpha + ALPHA_STEP
+                                    },
+                            ),
+                        )
+                    LayerLine.Grid -> setLayers(l.copy(grid = !l.grid))
+                    LayerLine.Relief -> setLayers(l.copy(relief = !l.relief))
+                    LayerLine.Contours -> setLayers(l.copy(contours = !l.contours))
+                    LayerLine.KeepArea -> host.keepArea()
+                    LayerLine.AllMyMaps -> host.openMaps()
+                    null -> Unit
+                }
             }
             is LibraryScreen.Confirm -> {
                 if (selected == 0) return back()
@@ -209,6 +264,7 @@ class LibraryController(
                             LibraryTab.entries[(s.tab.ordinal + key.by).mod(LibraryTab.entries.size)],
                         )
                     is LibraryScreen.Confirm -> selected = (selected + key.by).coerceIn(0, 1)
+                    LibraryScreen.Layers -> alpha(key.by)
                     else -> Unit
                 }
             ListKey.Confirm -> confirm()
@@ -277,7 +333,24 @@ class LibraryController(
             is LibraryScreen.Sheet -> objectOf(s.id)?.let { actions(it).size } ?: 0
             is LibraryScreen.Rename -> 0
             is LibraryScreen.Confirm -> 2
+            LibraryScreen.Layers -> layerLines(host.layers()).size
         }
+
+    /** Left and right on the photo's percent, or its − and + buttons: by 10 %, from 10 % to 90 %. */
+    fun alpha(
+        by: Int,
+        line: Int = selected,
+    ) {
+        selected = line
+        val l = host.layers()
+        if (layerLines(l).getOrNull(selected) != LayerLine.Alpha) return
+        setLayers(l.copy(alpha = (l.alpha + by * ALPHA_STEP).coerceIn(ALPHA_STEP, ALPHA_MAX)))
+    }
+
+    private companion object {
+        const val ALPHA_STEP = 10
+        const val ALPHA_MAX = 90
+    }
 
     private fun toggled(
         set: Set<ObjectId>,

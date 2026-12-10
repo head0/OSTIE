@@ -17,7 +17,7 @@
     <string name="map_left_out">Map “%1$s” left out: OSTIE stopped while drawing it. See Maps</string>
     <string name="map_left_out_mark">%1$s (left out)</string>
     <string name="maps_button">Maps</string>
-    <string name="choose_map_title">Maps</string>
+    <string name="choose_map_title">My maps</string>
     <string name="choose_map_loading">Looking for the maps…</string>
     <string name="choose_map_wifi">Downloaded once, then it works offline. Wi-Fi recommended.</string>
     <string name="size_mb">%1$d MB</string>
@@ -139,7 +139,7 @@
     <string name="look_percent">%1$d %%</string>
     <string name="map_on_top">On top</string>
     <string name="map_installed_mark">Installed</string>
-    <string name="put_on_top">Put on top</string>
+    <string name="put_on_top">Show first</string>
     <string name="map_delete_ask">Delete the map %1$s?</string>
     <string name="map_delete_note">Its names, relief and contour lines go with it. A ready-made region can be downloaded again.</string>
     <string name="free_space">Free space on the phone: %1$s</string>
@@ -211,4 +211,23 @@
     <string name="delete_for_good">Delete for good?</string>
     <string name="track_deleted">Track deleted</string>
     <string name="ok">OK</string>
+
+    <!-- Block I3: the Map panel, one view for all the maps, My maps for everyone. -->
+    <string name="view_map">Map</string>
+    <string name="view_photo">Photo</string>
+    <string name="view_lines_over_photo">Lines over photo</string>
+    <string name="view_see_through">See-through photo</string>
+    <string name="map_panel_title">Map</string>
+    <string name="what_i_see">What I see</string>
+    <string name="photo_visible_at">Photo visible at</string>
+    <string name="on_top">On top</string>
+    <string name="layer_relief">Relief</string>
+    <string name="layer_contours">Contour lines</string>
+    <string name="keep_this_area">Keep this area offline</string>
+    <string name="all_my_maps">All my maps</string>
+    <string name="no_photo">No photo on the phone: cut one out of a source in My maps</string>
+    <string name="view_now">View: %1$s</string>
+    <string name="menu_next_view">Next view</string>
+    <string name="menu_map_panel">Map view and layers</string>
+    <string name="keep_frame_hint">The frame on the map is the area kept</string>
 </resources>

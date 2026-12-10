@@ -13,8 +13,10 @@ import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
@@ -116,11 +118,26 @@ fun MapScreen(
 ) {
     val chooser = maps.state
     val gap = with(LocalDensity.current) { PANELS_GAP.toPx() }
+    // In landscape a side panel takes the right of the screen and the map narrows beside it, so that the
+    // crosshair stays in the middle of what is seen, on the same place (mock-up, block I3).
+    val side = library.screen != null && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     Box(Modifier.fillMaxSize()) {
-        AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
-        // The night themes dim the map, red night turns it red (D-74).
-        Box(Modifier.fillMaxSize().background(Look.palette.mapFilter))
-        Crosshair(Modifier.align(Alignment.Center))
+        Box(
+            if (side) {
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.End),
+                    ).padding(end = LIBRARY_WIDTH)
+            } else {
+                Modifier.fillMaxSize()
+            },
+        ) {
+            AndroidView(factory = { mapView }, modifier = Modifier.fillMaxSize())
+            // The night themes dim the map, red night turns it red (D-74).
+            Box(Modifier.fillMaxSize().background(Look.palette.mapFilter))
+            Crosshair(Modifier.align(Alignment.Center))
+        }
         // Everything on top of the map keeps clear of the system bars and the camera cut-out, in
         // any orientation. Layout: position then navigation top-left, MapLibre's compass top-right,
         // OpenStreetMap credit bottom-left (must stay visible, ODbL), buttons bottom-right.

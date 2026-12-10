@@ -27,6 +27,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.DefaultLifecycleObserver
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -44,6 +45,7 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
+import org.maplibre.geojson.FeatureCollection
 import ostie.core.AuthorId
 import ostie.core.Fields
 import ostie.core.HybridClock
@@ -149,6 +151,14 @@ class MainActivity : ComponentActivity() {
 
         gamepad = gamepadConnected()
         (getSystemService(INPUT_SERVICE) as InputManager).registerInputDeviceListener(deviceListener, null)
+        // The frame of *Keep this area* follows the cut shown in My maps.
+        lifecycleScope.launch {
+            snapshotFlow { (mapsPanel.state as? ChooserState.Cutting)?.area }.collect {
+                map?.style?.getSourceAs<GeoJsonSource>(FRAME_SOURCE)?.setGeoJson(keepFrame())
+            }
+        }
+        // The map narrows beside a side panel (block I3): the grid numbers follow its new edges.
+        mapView.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateGrid() }
 
         setContent {
             CompositionLocalProvider(LocalGamepad provides gamepad) {
@@ -173,8 +183,8 @@ class MainActivity : ComponentActivity() {
                     onCloseFormats = { formats = null },
                     measure = measure,
                     terrain = terrain,
-                    menuGroups = menuGroups(expertSetting.on),
-                    menuLines = menu?.let { menuActions(expertSetting.on).map { menuLine(it, menuState()) } },
+                    menuGroups = menuGroups(),
+                    menuLines = menu?.let { menuActions().map { menuLine(it, menuState()) } },
                     menuSelected = menu ?: 0,
                     onOpenMenu = ::openMenu,
                     onChooseMenu = ::chooseMenu,
@@ -191,7 +201,7 @@ class MainActivity : ComponentActivity() {
                     onChooseWheel = ::chooseWheel,
                     onCloseWheel = { wheel = null },
                     onZoom = { by -> map?.animateCamera(CameraUpdateFactory.zoomBy(by)) },
-                    onOpenMaps = ::openChooser,
+                    onOpenMaps = ::openLayers,
                     onPanelsMeasured = ::panelsMeasured,
                     library = library,
                     formatPlace = { coordinateFormat.format(it) },
@@ -252,27 +262,23 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * C7a, expert mode only (D-51, D-54): nothing is added when it is off. The answer shows in the
-     * Maps screen, where a long message is read whole (a toast cuts it at two lines).
+     * C7a, for everyone since D-72. The answer shows in the Maps screen, where a long message is read
+     * whole (a toast cuts it at two lines).
      */
     private fun addSourceFile(bytes: ByteArray) {
         closePanels()
         keyCatcher.requestFocus()
-        if (!expertSetting.on) {
-            mapsPanel.open(getString(R.string.source_file_expert))
-            return
-        }
         when (val read = SourceFile.read(bytes)) {
             is SourceFile.Result.Bad -> mapsPanel.open(getString(sourceProblem(read.problem)))
             is SourceFile.Result.Good -> mapsPanel.addFromFile(read.source)
         }
     }
 
-    /** C7b, expert mode only (D-51, D-54), like a source file: nothing is converted when it is off. */
+    /** C7b, for everyone since D-72, like a source file. */
     private fun importMbtiles(uri: Uri) {
         closePanels()
         keyCatcher.requestFocus()
-        if (expertSetting.on) mapsPanel.importMbtiles(uri) else mapsPanel.open(getString(R.string.mbtiles_expert))
+        mapsPanel.importMbtiles(uri)
     }
 
     private fun sourceProblem(problem: SourceFile.Problem) =
@@ -316,11 +322,18 @@ class MainActivity : ComponentActivity() {
                 val world = maps.world()
                 // The altitudes are read from the same files the hillshade is drawn from.
                 stack.load()
-                val installed = stack.styleMaps(expertSetting.on, seeThroughOwn.percent)
+                val installed = stack.styleMaps(viewSetting.mode, seeThroughOwn.percent)
                 if (world == null && installed.isEmpty()) {
                     null
                 } else {
-                    MapStyle.compose(template, world, installed, contoursLayers)
+                    MapStyle.compose(
+                        template,
+                        world,
+                        installed,
+                        contoursLayers,
+                        viewSetting.relief,
+                        viewSetting.contours,
+                    )
                 }
             }
         // The screen may have gone off while the files were read.
@@ -330,7 +343,8 @@ class MainActivity : ComponentActivity() {
             it.addGrid()
             updateGrid()
             it.addPoints(POINTS_SOURCE, pois(), resources.displayMetrics.density)
-            it.addLine(TRACKS_SOURCE, "#1E6FD9", 3f, lineFeatures(track.lines()))
+            it.addLine(TRACKS_SOURCE, "#1E6FD9", 3f, lineFeatures(track.lines(library.hidden)))
+            it.addLine(FRAME_SOURCE, "#FF7A1A", 3f, keepFrame())
             it.addLine(MEASURE_SOURCE, "#A3154F", 2.5f)
             updateMeasure()
             it.addDot(TARGET_SOURCE, "#F5A623", navTarget)
@@ -451,7 +465,6 @@ class MainActivity : ComponentActivity() {
                 loadStyle(moveToMap = true)
             },
             onChanged = { loadStyle(moveToMap = false) },
-            expert = { expertSetting.on },
             onScreen = onScreen,
         )
     }
@@ -776,7 +789,6 @@ class MainActivity : ComponentActivity() {
             measuring = measureFrom != null,
             tracking = track.recording,
             grid = gridSetting.shown,
-            expert = expertSetting.on,
             lockScreen = lockScreenSetting.on,
             theme = themeSetting.theme,
         )
@@ -784,13 +796,13 @@ class MainActivity : ComponentActivity() {
     // --- Grid (F-15, D-48) ---
 
     private val gridSetting by lazy { GridSetting(filesDir) }
-    private val expertSetting by lazy { ExpertSetting(filesDir) }
+    private val viewSetting by lazy { MapViewSetting(filesDir) }
     private val lockScreenSetting by lazy { LockScreenSetting(filesDir) }
     private val seeThroughOwn by lazy { SeeThroughOwnSetting(filesDir) }
     private val themeSetting by lazy { ThemeSetting(filesDir) }
 
     /** Applies D-56 to the window now. No keep-screen-on flag: the screen still switches off. */
-    private fun applyLockScreen() = setShowWhenLocked(overLockScreen(expertSetting.on, lockScreenSetting.on))
+    private fun applyLockScreen() = setShowWhenLocked(lockScreenSetting.on)
 
     // The corner of the screen the panels cover; the grid numbers keep out of it (D-58).
     private var panelsRight = 0
@@ -884,8 +896,66 @@ class MainActivity : ComponentActivity() {
                     refreshPoints()
                     refreshTracks()
                 }
+
+                override fun layers() =
+                    MapLayers(
+                        viewSetting.mode,
+                        seeThroughOwn.percent,
+                        gridSetting.shown,
+                        viewSetting.relief,
+                        viewSetting.contours,
+                        stack.hasPhoto,
+                    )
+
+                override fun setLayers(l: MapLayers) = this@MainActivity.setLayers(l)
+
+                override fun keepArea() = this@MainActivity.keepArea()
             },
         )
+    }
+
+    // --- The Map panel and the views of the maps (block I3) ---
+
+    private fun openLayers() {
+        closePanels()
+        keyCatcher.requestFocus()
+        library.openLayers()
+    }
+
+    /** Volume − short: the next view, said in a short message; without a photo, why not. */
+    private fun nextViewOfMaps() {
+        val next = nextView(viewSetting.mode, stack.hasPhoto)
+        if (next == null) {
+            toast(getString(R.string.no_photo))
+            return
+        }
+        setLayers(library.layers().copy(view = next))
+        toast(getString(R.string.view_now, getString(next.label)))
+    }
+
+    private fun setLayers(l: MapLayers) {
+        val before = library.layers()
+        viewSetting.mode = l.view
+        seeThroughOwn.percent = l.alpha
+        viewSetting.relief = l.relief
+        viewSetting.contours = l.contours
+        if (l.grid != gridSetting.shown) toggleGrid()
+        if (l.copy(grid = before.grid) != before) lifecycleScope.launch { loadStyle(moveToMap = false) }
+    }
+
+    /** *Keep this area offline*, from the wheel or the Map panel: My maps, straight to the cut with one source. */
+    private fun keepArea() {
+        closePanels()
+        keyCatcher.requestFocus()
+        mapsPanel.keepArea(getString(R.string.keep_map_notice))
+    }
+
+    /** The frame of the area about to be kept, while My maps shows how much it is. */
+    private fun keepFrame(): FeatureCollection {
+        val area = (mapsPanel.state as? ChooserState.Cutting)?.area ?: return lineFeatures(emptyList())
+        val sw = area.southWest
+        val ne = area.northEast
+        return lineFeatures(listOf(listOf(sw, LatLon(sw.lat, ne.lon), ne, LatLon(ne.lat, sw.lon), sw)))
     }
 
     /** Distance and magnetic bearing from me to `place`, `null` without a fix. */
@@ -1041,12 +1111,7 @@ class MainActivity : ComponentActivity() {
             WheelAction.GO_THERE -> toggleNavigation()
             WheelAction.MEASURE -> toggleMeasure()
             WheelAction.LINE, WheelAction.AREA -> toast(getString(R.string.wheel_coming))
-            // shortcut: the Maps screen with its sources until block I3 brings *Keep this area*.
-            WheelAction.KEEP_MAP -> {
-                closePanels()
-                keyCatcher.requestFocus()
-                mapsPanel.open(getString(R.string.keep_map_notice), showSources = true)
-            }
+            WheelAction.KEEP_MAP -> keepArea()
             WheelAction.TRACK -> toggleTrack()
             WheelAction.COPY_POSITION -> crosshair()?.let(::copyPlace)
         }
@@ -1089,16 +1154,16 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun chooseMenu(index: Int) {
-        val action = menuActions(expertSetting.on).getOrNull(index) ?: return
+        val action = menuActions().getOrNull(index) ?: return
         menu = null
         perform(action)
     }
 
     private fun handleMenuKey(keyCode: Int): Boolean {
         val selected = menu ?: return false
-        val actions = menuActions(expertSetting.on)
+        val actions = menuActions()
         val last = actions.lastIndex
-        val groups = menuGroups(expertSetting.on)
+        val groups = menuGroups()
         when (keyCode) {
             KeyEvent.KEYCODE_DPAD_LEFT -> menu = menuAcross(groups, selected, -1)
             KeyEvent.KEYCODE_DPAD_RIGHT -> menu = menuAcross(groups, selected, +1)
@@ -1153,6 +1218,11 @@ class MainActivity : ComponentActivity() {
                 if (event.repeatCount == 0) event.startTracking()
                 return true
             }
+            // Volume −: short, the next view; long, the Map panel (D-64, point 7). Known when it comes back up.
+            KeyEvent.KEYCODE_VOLUME_DOWN -> {
+                if (event.repeatCount == 0) event.startTracking()
+                return true
+            }
             // The centre of the direction pad opens the wheel: the arrows then drive it (D-64, point 9).
             KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> {
                 if (event.repeatCount == 0) openWheel(keys = true)
@@ -1169,8 +1239,12 @@ class MainActivity : ComponentActivity() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (keyCode != KeyEvent.KEYCODE_VOLUME_UP || search != null) return super.onKeyLongPress(keyCode, event)
-        if (volumeUp(longPress = true) == VolumeUp.OPEN_WHEEL) openWheel(keys = true)
+        if (search != null) return super.onKeyLongPress(keyCode, event)
+        when (keyCode) {
+            KeyEvent.KEYCODE_VOLUME_UP -> if (volumeUp(longPress = true) == VolumeUp.OPEN_WHEEL) openWheel(keys = true)
+            KeyEvent.KEYCODE_VOLUME_DOWN -> openLayers()
+            else -> return super.onKeyLongPress(keyCode, event)
+        }
         return true
     }
 
@@ -1178,9 +1252,13 @@ class MainActivity : ComponentActivity() {
         keyCode: Int,
         event: KeyEvent,
     ): Boolean {
-        if (keyCode != KeyEvent.KEYCODE_VOLUME_UP || search != null) return super.onKeyUp(keyCode, event)
-        // A long press already opened the wheel: Android marks its release as cancelled.
-        if (event.isTracking && !event.isCanceled && volumeUp(longPress = false) == VolumeUp.DROP_POINT) {
+        val volume = keyCode == KeyEvent.KEYCODE_VOLUME_UP || keyCode == KeyEvent.KEYCODE_VOLUME_DOWN
+        if (!volume || search != null) return super.onKeyUp(keyCode, event)
+        // A long press already acted: Android marks its release as cancelled.
+        if (!event.isTracking || event.isCanceled) return true
+        if (keyCode == KeyEvent.KEYCODE_VOLUME_DOWN) {
+            nextViewOfMaps()
+        } else if (volumeUp(longPress = false) == VolumeUp.DROP_POINT) {
             dropPointAtCenter()
         }
         return true
@@ -1204,12 +1282,8 @@ class MainActivity : ComponentActivity() {
                 themeSetting.theme = themeSetting.theme.next()
                 Look.palette = palette(themeSetting.theme)
             }
-            BuiltinModules.EXPERT_MODE -> {
-                expertSetting.on = !expertSetting.on
-                applyLockScreen()
-                // The maps' looks (D-55) count only in expert mode.
-                lifecycleScope.launch { loadStyle(moveToMap = false) }
-            }
+            BuiltinModules.NEXT_VIEW -> nextViewOfMaps()
+            BuiltinModules.MAP_PANEL -> openLayers()
             BuiltinModules.LOCK_SCREEN -> {
                 lockScreenSetting.on = !lockScreenSetting.on
                 applyLockScreen()
@@ -1442,6 +1516,7 @@ class MainActivity : ComponentActivity() {
         const val MEASURE_SOURCE = "ostie-measure"
         const val PROFILE_SAMPLES = 120
         const val TRACKS_SOURCE = "ostie-tracks"
+        const val FRAME_SOURCE = "ostie-keep-frame"
         const val RINGS = 4
         const val METERS_PER_DEGREE = 111_320.0
         const val TARGET_SOURCE = "ostie-target"

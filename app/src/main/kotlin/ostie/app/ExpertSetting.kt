@@ -3,27 +3,14 @@ package ostie.app
 import ostie.core.map.SeeThrough
 import java.io.File
 
-/**
- * Whether expert mode is on (D-51): off by default, and the choice survives a restart (D-48). Off,
- * getting a map is the list of regions and nothing else; on, the other ways show up. The settings
- * of later blocks that only experts see (D-55, D-56) hang on this one.
+/*
+ * Expert mode (D-51) is gone since block I3 (D-72): its file `expert-mode`, if any, is left on the
+ * phone and no longer read. What it hid is there for everyone.
  */
-class ExpertSetting(
-    dir: File,
-) {
-    private val flag = File(dir, "expert-mode")
-
-    // Read once: the screen asks at every redraw (audit, finding 9).
-    var on: Boolean = flag.exists()
-        set(value) {
-            if (value) flag.createNewFile() else flag.delete()
-            field = value
-        }
-}
 
 /**
- * Whether OSTIE shows over the lock screen (D-56): off by default, kept after a restart. It acts only
- * while expert mode is on ([overLockScreen]); turning expert mode off does not change this choice.
+ * Whether OSTIE shows over the lock screen (D-56): off by default, kept after a restart. A setting for
+ * everyone since D-72; its saved value is the one chosen while expert mode existed.
  */
 class LockScreenSetting(
     dir: File,
@@ -58,9 +45,3 @@ class SeeThroughOwnSetting(
             field = value
         }
 }
-
-/** The phone stays locked for everything else: this only lets OSTIE's own window show over the lock screen. */
-fun overLockScreen(
-    expert: Boolean,
-    setting: Boolean,
-): Boolean = expert && setting

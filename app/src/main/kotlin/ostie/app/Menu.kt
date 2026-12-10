@@ -12,7 +12,7 @@ class MenuGroup(
 /**
  * The menu, from top to bottom, in three groups in the order of use: every action of the app
  * (D-44), so that arrows, confirm, close and menu reach everything. A button that does one of
- * these is only a shortcut. The expert settings (D-56) come last, and only while expert mode is on.
+ * these is only a shortcut. Since block I3 there is no expert mode (D-72): every line is for everyone.
  */
 private val MENU_GROUPS =
     listOf(
@@ -21,9 +21,10 @@ private val MENU_GROUPS =
             listOf(
                 BuiltinModules.RECENTER,
                 BuiltinModules.SEARCH,
+                BuiltinModules.MAP_PANEL,
+                BuiltinModules.NEXT_VIEW,
                 BuiltinModules.CHOOSE_MAP,
                 BuiltinModules.NEXT_MAP,
-                BuiltinModules.GRID,
             ),
         ),
         MenuGroup(
@@ -39,23 +40,18 @@ private val MENU_GROUPS =
         MenuGroup(
             R.string.menu_group_settings,
             listOf(
+                BuiltinModules.GRID,
                 BuiltinModules.POSITION_FORMATS,
                 BuiltinModules.THEME,
-                BuiltinModules.EXPERT_MODE,
                 BuiltinModules.LOCK_SCREEN,
             ),
         ),
     )
 
-fun menuGroups(expert: Boolean): List<MenuGroup> =
-    if (expert) {
-        MENU_GROUPS
-    } else {
-        MENU_GROUPS.map { MenuGroup(it.title, it.actions - BuiltinModules.LOCK_SCREEN) }
-    }
+fun menuGroups(): List<MenuGroup> = MENU_GROUPS
 
 /** The lines shown, top to bottom: the index of a line is its place in this list. */
-fun menuActions(expert: Boolean): List<String> = menuGroups(expert).flatMap { it.actions }
+fun menuActions(): List<String> = menuGroups().flatMap { it.actions }
 
 /**
  * Longest text of a line, label and state together, that fits on one line at the size of the
@@ -69,7 +65,6 @@ data class MenuState(
     val measuring: Boolean = false,
     val tracking: Boolean = false,
     val grid: Boolean = true,
-    val expert: Boolean = false,
     val lockScreen: Boolean = false,
     val theme: Theme = Theme.DAY,
 )
@@ -91,7 +86,9 @@ fun menuLine(
     return when (action) {
         BuiltinModules.RECENTER -> MenuLine(R.string.my_position)
         BuiltinModules.SEARCH -> MenuLine(R.string.search_button)
-        BuiltinModules.CHOOSE_MAP -> MenuLine(R.string.maps_button)
+        BuiltinModules.MAP_PANEL -> MenuLine(R.string.menu_map_panel)
+        BuiltinModules.NEXT_VIEW -> MenuLine(R.string.menu_next_view)
+        BuiltinModules.CHOOSE_MAP -> MenuLine(R.string.my_maps)
         BuiltinModules.NEXT_MAP -> MenuLine(R.string.menu_next_map)
         BuiltinModules.GRID -> setting(R.string.menu_grid, s.grid)
         BuiltinModules.DROP_POINT -> MenuLine(R.string.drop_point)
@@ -101,7 +98,6 @@ fun menuLine(
         BuiltinModules.TRACK -> MenuLine(if (s.tracking) R.string.stop_track else R.string.record_track)
         BuiltinModules.POSITION_FORMATS -> MenuLine(R.string.position_formats)
         BuiltinModules.THEME -> MenuLine(R.string.menu_theme, s.theme.label)
-        BuiltinModules.EXPERT_MODE -> setting(R.string.menu_expert, s.expert)
         BuiltinModules.LOCK_SCREEN -> setting(R.string.menu_lock_screen, s.lockScreen)
         else -> error("No menu label for $action")
     }

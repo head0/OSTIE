@@ -13,7 +13,8 @@ class ModuleRegistryTest {
         val registry = BuiltinModules.registry()
         val solo = registry.bindings(isGroup = false)
         assertEquals(BuiltinModules.DROP_POINT, solo[Button.VOLUME_UP]?.id)
-        assertEquals(BuiltinModules.NEXT_MAP, solo[Button.VOLUME_DOWN]?.id)
+        assertEquals(BuiltinModules.NEXT_VIEW, solo[Button.VOLUME_DOWN]?.id)
+        assertEquals(BuiltinModules.MAP_PANEL, solo[Button.Y]?.id)
         assertNull(solo[Button.PTT])
         assertNull(solo[Button.SOS])
 

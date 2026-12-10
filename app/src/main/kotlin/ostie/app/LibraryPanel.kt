@@ -72,9 +72,21 @@ fun LibraryPanel(
             is LibraryScreen.Sheet -> o?.name.orEmpty()
             is LibraryScreen.Rename -> stringResource(R.string.rename)
             is LibraryScreen.Confirm -> stringResource(R.string.delete)
+            LibraryScreen.Layers -> stringResource(R.string.map_panel_title)
         }
     Column(modifier.background(Look.SHEET, Look.CORNERS)) {
-        Header(title, back = if (s == LibraryScreen.Menu) null else lib::back, onClose = lib::close)
+        Header(
+            title,
+            back =
+                if (s == LibraryScreen.Menu ||
+                    s == LibraryScreen.Layers
+                ) {
+                    null
+                } else {
+                    lib::back
+                },
+            onClose = lib::close,
+        )
         when (s) {
             LibraryScreen.Menu ->
                 Lines(lib.selected) {
@@ -85,6 +97,7 @@ fun LibraryPanel(
             is LibraryScreen.Lists -> ListScreen(lib, s.tab)
             is LibraryScreen.Sheet -> if (o != null) SheetScreen(lib, o, position, fromMe)
             is LibraryScreen.Rename -> RenameScreen(lib, s.text)
+            LibraryScreen.Layers -> LayersScreen(lib)
             is LibraryScreen.Confirm -> {
                 val name = lib.objectOf(s.sheet.id)?.name.orEmpty()
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -220,6 +233,74 @@ private fun ColumnScope.SheetScreen(
                         },
                     colour = if (action == SheetAction.DELETE) Look.ERROR else Look.TEXT,
                 )
+            }
+        }
+    }
+}
+
+/** The Map panel (block I3): what I see, then what is drawn on top, then the ways to more maps. */
+@Composable
+private fun ColumnScope.LayersScreen(lib: LibraryController) {
+    val l = lib.layers()
+    val yes = stringResource(R.string.state_yes)
+    val no = stringResource(R.string.state_no)
+    BasicText(
+        stringResource(R.string.what_i_see).uppercase(),
+        style = smallStyle().copy(fontWeight = FontWeight.Bold),
+        modifier = Modifier.padding(start = 14.dp, top = 8.dp, bottom = 2.dp),
+    )
+    Lines(lib.selected) {
+        layerLines(l).forEachIndexed { i, line ->
+            item {
+                val on = i == lib.selected
+                val choose = { lib.choose(i) }
+                when (line) {
+                    is LayerLine.View ->
+                        Line(
+                            on,
+                            choose,
+                            stringResource(line.mode.label),
+                            value =
+                                if (line.mode ==
+                                    l.view
+                                ) {
+                                    "✓"
+                                } else {
+                                    null
+                                },
+                        )
+                    LayerLine.Alpha ->
+                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                            Line(
+                                on,
+                                choose,
+                                stringResource(R.string.photo_visible_at),
+                                value = "${l.alpha} %",
+                                modifier = Modifier.weight(1f),
+                            )
+                            // Two buttons for a finger; left and right for the keys. No slider (D-64, point 9).
+                            Square("−") { lib.alpha(-1, i) }
+                            Square("+") { lib.alpha(1, i) }
+                        }
+                    LayerLine.Grid ->
+                        Line(
+                            on,
+                            choose,
+                            stringResource(R.string.menu_grid),
+                            value = if (l.grid) yes else no,
+                        )
+                    LayerLine.Relief ->
+                        Line(
+                            on,
+                            choose,
+                            stringResource(R.string.layer_relief),
+                            value = if (l.relief) yes else no,
+                        )
+                    LayerLine.Contours ->
+                        Line(on, choose, stringResource(R.string.layer_contours), value = if (l.contours) yes else no)
+                    LayerLine.KeepArea -> Line(on, choose, stringResource(R.string.keep_this_area), value = "›")
+                    LayerLine.AllMyMaps -> Line(on, choose, stringResource(R.string.all_my_maps), value = "›")
+                }
             }
         }
     }
