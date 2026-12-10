@@ -4,7 +4,7 @@
 
 ## Course since 10/12/2026 (D-67, D-68, D-69)
 
-OSTIE is the best offline map app: most detail, map tools, one's own maps. [`BRIEF.md`](BRIEF.md), [`specification.md`](specification.md) and [`PLAN-phase2.md`](PLAN-phase2.md) are rewritten for it (requirement numbers unchanged; F-26 to F-29 added). **Kept:** the tools already done and the track with the screen off (D-68). **Parked** (backlog): lines and areas, several sessions, giving a session, GPX/KML/GeoJSON. **Shelved with team mode** (specs kept, no code): group, positions, chat, radio, voice, the private/shared switch and the session log screen. **Order (D-69):** block 2, then C5, C3, C9, then routing (R0, R1) and places by kind (P0, P1). The interface rethink still waits for Hugo's mock-up.
+OSTIE is the best offline map app: most detail, map tools, one's own maps. [`BRIEF.md`](BRIEF.md), [`specification.md`](specification.md) and [`PLAN-phase2.md`](PLAN-phase2.md) are rewritten for it (requirement numbers unchanged; F-26 to F-29 added). **Kept:** the tools already done and the track with the screen off (D-68). **Parked** (backlog): lines and areas, several sessions, giving a session, GPX/KML/GeoJSON. **Shelved with team mode** (specs kept, no code): group, positions, chat, radio, voice, the private/shared switch and the session log screen. **Order (D-69):** block 2, then C5, C3, C9, then routing (R0, R1) and places by kind (P0, P1). The interface mock-up is drawn (D-70 to D-72) and waits for Hugo's validation.
 
 ## Phase 1: where each stream stands
 
@@ -97,6 +97,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 ## Open questions for Hugo
 
+- **The interface mock-up awaits Hugo's validation** (D-62, D-70 to D-72): [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). To settle on it: the style (*Instrument* or *Plain*), the eight actions of the wheel, the three themes. Nothing is coded from it before he validates it. Checked on 10/12/2026 in a desktop browser at phone sizes only, not on a phone.
 - Is 0.6 the right hillshade? (D-49: tuned on the phone.)
 - Block 1b (D-58), to judge on the phone: does the dark red measure line on the map, close to the grid's magenta, bother?
 - Block C2c, to confirm on the phone: **SELECT** to change a map's look, left and right for the own see-through value, what stays drawn in lines only.
@@ -110,7 +111,7 @@ Settled on 09/12/2026: the maps come first, by whole regions with relief, and no
 
 ## Next
 
-**Since D-69 (10/12/2026), which replaces the order written below:** the plan is [`PLAN-phase2.md`](PLAN-phase2.md), one block per session, each waiting for Hugo's word to start. **Next: block 2**, the track recorded with the screen off and shown again (F-02); then C5, C3, C9 (more map, F-27); then the routing study R0 and the places study P0, each ending in an ADR Hugo picks from. Hugo's checks on the Galaxy S7 listed under *Not verified* still stand. The interface block waits for his mock-up (D-62, D-64).
+**Since D-69 (10/12/2026), which replaces the order written below:** the plan is [`PLAN-phase2.md`](PLAN-phase2.md), one block per session, each waiting for Hugo's word to start. **Next: block 2**, the track recorded with the screen off and shown again (F-02); then C5, C3, C9 (more map, F-27); then the routing study R0 and the places study P0, each ending in an ADR Hugo picks from. Hugo's checks on the Galaxy S7 listed under *Not verified* still stand. The interface block waits for his validation of the mock-up (D-62, D-70 to D-72).
 
 History, kept as it was written:
 

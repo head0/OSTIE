@@ -27,7 +27,7 @@ OSTIE (*Open Source Tactical and Informational Exchange*; the name stays, D-67) 
 | --- | --- | --- |
 | 1. Foundations | Map pipeline, MGRS, data model, formats | Done on 08/12/2026 (`PLAN-phase1.md`) |
 | 2. The map app | Several maps, style, relief and contours, one's own maps (done); the track with the screen off; France by regions, other countries; then routing and search by kind of place | In progress: [`PLAN-phase2.md`](PLAN-phase2.md) |
-| Interface rethink | From Hugo's own design (D-62, D-64) | Waits for Hugo's mock-up; no block before it |
+| Interface rethink | From Hugo's own design (D-62, D-64) | Mock-up drawn (`mockup/index.html`, D-70 to D-72); waits for Hugo's validation, no block before it |
 
 ## Shelved and parked
 
