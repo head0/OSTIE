@@ -30,6 +30,8 @@ object PmtilesWriter {
         val maxZoom: Int,
         val southWest: LatLon,
         val northEast: LatLon,
+        /** Whether the tiles lie in the order of the table; an imported file keeps the order it came in (C7b). */
+        val clustered: Boolean = true,
     )
 
     /** The image format of a tile, from its first bytes; `null` when it is not an image OSTIE knows. */
@@ -105,7 +107,7 @@ object PmtilesWriter {
         uint64(72, layout.tileCount)
         uint64(80, layout.tileCount)
         uint64(88, layout.tileCount)
-        bytes[96] = 1 // tiles are stored in directory order
+        bytes[96] = if (layout.clustered) 1 else 0 // tiles stored in directory order, or not
         bytes[97] = 2 // directories and metadata: gzip
         bytes[98] = 1 // tiles: not compressed again
         bytes[99] = layout.tileType.toByte()

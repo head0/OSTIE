@@ -1,5 +1,6 @@
 package ostie.app
 
+import android.net.Uri
 import android.view.KeyEvent
 import androidx.activity.ComponentActivity
 import androidx.compose.runtime.getValue
@@ -13,6 +14,7 @@ import kotlinx.coroutines.withContext
 import ostie.core.grid.LatLon
 import ostie.core.map.CatalogueEntry
 import ostie.core.map.InstalledMap
+import ostie.core.map.MbTiles
 import ostie.core.map.SeeThrough
 import ostie.core.map.TileArea
 import ostie.core.map.TileSource
@@ -49,6 +51,7 @@ class MapsController(
 
     private val downloader = MapDownloader(activity, maps, onScreen)
     private val cutter = AreaCutter(activity, maps)
+    private val mbtiles = MbTilesImport(activity, maps)
     private val sources = SourceStore(activity)
     private var job: Job? = null
 
@@ -263,6 +266,37 @@ class MapsController(
         val max = (cutting.area.maxZoom + by).coerceIn(cutting.area.minZoom, finest(cutting.source))
         state = cutting.copy(area = cutting.area.copy(maxZoom = max))
     }
+
+    /**
+     * An MBTiles file opened with OSTIE (C7b): converted into one more map on top, with its
+     * progress on screen. Closing the screen cancels it and leaves nothing behind.
+     */
+    fun importMbtiles(uri: Uri) {
+        job?.cancel()
+        state = ChooserState.Downloading("", 0f, converting = true)
+        job =
+            activity.lifecycleScope.launch {
+                val name = withContext(Dispatchers.IO) { mbtiles.displayName(uri) }.orEmpty()
+                state = ChooserState.Downloading(name, 0f, converting = true)
+                val problem = mbtiles.import(uri) { state = ChooserState.Downloading(name, it, converting = true) }
+                onScreen.await("Map import $name")
+                if (problem == null) installed() else open(text(mbtilesProblem(problem)))
+            }
+    }
+
+    private fun mbtilesProblem(problem: MbTiles.Problem) =
+        when (problem) {
+            MbTiles.Problem.NOT_MBTILES -> R.string.mbtiles_not_mbtiles
+            MbTiles.Problem.NO_TILES -> R.string.mbtiles_no_tiles
+            MbTiles.Problem.VECTOR -> R.string.mbtiles_vector
+            MbTiles.Problem.UNKNOWN_TYPE -> R.string.mbtiles_unknown_type
+            MbTiles.Problem.MIXED_TYPES -> R.string.mbtiles_mixed_types
+            MbTiles.Problem.BAD_ZOOMS -> R.string.mbtiles_bad_zooms
+            MbTiles.Problem.BAD_BOUNDS -> R.string.mbtiles_bad_bounds
+            MbTiles.Problem.TOO_MANY -> R.string.mbtiles_too_many
+            MbTiles.Problem.DAMAGED -> R.string.mbtiles_damaged
+            MbTiles.Problem.NO_SPACE -> R.string.mbtiles_no_space
+        }
 
     private fun finest(source: TileSource) = source.maxZoom.coerceAtMost(FINEST_ZOOM)
 

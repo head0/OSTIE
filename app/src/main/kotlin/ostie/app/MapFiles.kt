@@ -217,10 +217,13 @@ class MapFiles(
             null
         }
 
-    /** Installs a map cut by the app, as one more map on top. */
-    fun install(file: File): InstallResult =
+    /** Installs a map cut or converted by the app, as one more map on top; [name] or else the date names it. */
+    fun install(
+        file: File,
+        name: String? = null,
+    ): InstallResult =
         try {
-            checked(file, null)
+            checked(file, null, name)
         } catch (e: IOException) {
             InstallResult.FAILED
         }
@@ -244,10 +247,11 @@ class MapFiles(
     private fun checked(
         file: File,
         entry: CatalogueEntry?,
+        name: String? = null,
     ): InstallResult =
         when (fault(file)) {
             null -> {
-                add(file, entry)
+                add(file, entry, name)
                 InstallResult.INSTALLED
             }
             MapFault.NOT_PMTILES -> InstallResult.NOT_A_MAP
@@ -275,11 +279,13 @@ class MapFiles(
     private fun add(
         newMap: File,
         entry: CatalogueEntry?,
+        given: String? = null,
     ): String {
         val index = settled()
         val stem = "${MapIndex.STEM_PREFIX}${System.currentTimeMillis()}"
         move(newMap, File(mapsDir, "$stem.$MAP"))
-        val name = entry?.name ?: DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date())
+        val name =
+            entry?.name ?: given ?: DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT).format(Date())
         write(index.install(InstalledMap(stem, name, entry?.id, entry?.shas())))
         return stem
     }

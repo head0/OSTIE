@@ -186,6 +186,8 @@ sealed interface ChooserState {
         val name: String,
         /** 0..1, or `null` while unknown or while the file is checked. */
         val progress: Float?,
+        /** An MBTiles file turned into a map (C7b), not a download. */
+        val converting: Boolean = false,
     ) : ChooserState
 }
 
@@ -486,6 +488,8 @@ private fun Downloading(
     BasicText(
         if (progress == null) {
             stringResource(R.string.map_checking, state.name)
+        } else if (state.converting) {
+            stringResource(R.string.map_converting, state.name, (progress * 100).toInt())
         } else {
             stringResource(R.string.map_downloading, state.name, (progress * 100).toInt())
         },

@@ -60,6 +60,7 @@ import ostie.core.grid.RangeRings
 import ostie.core.grid.ShortRef
 import ostie.core.grid.UtmProjection
 import ostie.core.map.MapInfo
+import ostie.core.map.MbTiles
 import ostie.core.map.SourceFile
 import ostie.core.map.Terrain
 import ostie.core.module.BuiltinModules
@@ -219,6 +220,11 @@ class MainActivity : ComponentActivity() {
                 addSourceFile(start)
                 return@launch
             }
+            // An MBTiles file (C7b) is an SQLite database.
+            if (start != null && MbTiles.isSqlite(start)) {
+                importMbtiles(uri)
+                return@launch
+            }
             toast(getString(R.string.map_copying))
             val result = withContext(Dispatchers.IO) { maps.install(uri) }
             when (result) {
@@ -248,6 +254,13 @@ class MainActivity : ComponentActivity() {
             is SourceFile.Result.Bad -> mapsPanel.open(getString(sourceProblem(read.problem)))
             is SourceFile.Result.Good -> mapsPanel.addFromFile(read.source)
         }
+    }
+
+    /** C7b, expert mode only (D-51, D-54), like a source file: nothing is converted when it is off. */
+    private fun importMbtiles(uri: Uri) {
+        closePanels()
+        keyCatcher.requestFocus()
+        if (expertSetting.on) mapsPanel.importMbtiles(uri) else mapsPanel.open(getString(R.string.mbtiles_expert))
     }
 
     private fun sourceProblem(problem: SourceFile.Problem) =

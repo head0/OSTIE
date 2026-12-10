@@ -87,6 +87,17 @@ Bon à savoir :
 - Plus de 20 000 tuiles d'un coup, c'est refusé : demande moins de détail, ou une zone plus petite.
 - **X · Oublier** retire une source de la liste. Les cartes déjà découpées restent.
 
+### Une carte faite sur un ordinateur (MBTiles)
+
+Aussi pour les experts. Mobile Atlas Creator, QGIS et GDAL savent enregistrer une carte en un seul fichier **MBTiles** (`.mbtiles`). Envoie-le sur le téléphone (mail, messagerie ou câble USB dans `Download/`), puis touche-le et choisis **Ouvrir avec OSTIE**, ou passe par **Cartes** → **Importer un fichier carte…**. Mode expert activé, OSTIE le convertit sur le téléphone en sa propre carte (*Conversion de … en carte… N %* ; **RETOUR** annule et ne laisse rien) et l'installe au-dessus des autres, sous le nom écrit dans le fichier. Mode expert désactivé, OSTIE le dit et n'ajoute rien.
+
+- Dans Mobile Atlas Creator : *Atlas format* → **MBTiles SQLite**. Dans QGIS : *Traitement* → **Générer des tuiles XYZ (MBTiles)**, en PNG ou JPEG.
+- Seules les cartes en images sont lues (PNG, JPEG ou WebP, un seul type par fichier). Un MBTiles vectoriel (`pbf`) est refusé : le style d'OSTIE ne sait pas dessiner un autre schéma.
+- Le téléphone doit avoir de la place libre pour environ deux fois le fichier pendant la conversion ; sinon OSTIE le dit et n'ajoute rien.
+- Sur l'émulateur de test, un fichier de 43 Mo a pris environ 2 secondes.
+- OSTIE refuse, dit pourquoi et n'ajoute rien quand le fichier n'est pas un MBTiles, n'a pas de tuiles, mélange des types d'images, a des niveaux de zoom hors de 0 à 22 ou des limites hors du monde, contient plus de 500 000 tuiles, ou est abîmé ou coupé.
+- Comme une carte découpée, elle est faite d'images : pas de noms de lieux à chercher, pas de relief.
+
 ### Garder OSTIE utilisable par-dessus l'écran de verrouillage
 
 Aussi pour les experts : ça ne marche que si le mode expert est allumé. **Menu** → **Sur écran verrouillé** (la ligne dit *non*) l'allume ; la même ligne l'éteint. C'est éteint au départ et le choix est gardé après un redémarrage.
