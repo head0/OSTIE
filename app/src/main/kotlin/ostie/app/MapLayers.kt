@@ -3,6 +3,7 @@ package ostie.app
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
+import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyFactory
 import org.maplibre.android.style.layers.SymbolLayer
@@ -11,7 +12,11 @@ import org.maplibre.geojson.Feature
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.LineString
 import org.maplibre.geojson.Point
+import org.maplibre.geojson.Polygon
+import ostie.core.Colours
 import ostie.core.Fields
+import ostie.core.Kinds
+import ostie.core.LinePath
 import ostie.core.MapObject
 import ostie.core.PointSymbols
 import ostie.core.grid.LatLon
@@ -100,3 +105,91 @@ fun Style.pointFeatures(
             Feature.fromGeometry(Point.fromLngLat(lon, lat)).also { it.addStringProperty(ICON, icon) }
         },
     )
+
+private const val COLOUR = "colour"
+private const val HALO = "halo"
+
+private fun shapeFeature(
+    points: List<LatLon>,
+    area: Boolean,
+    colour: String,
+): Feature? {
+    val lngLats = points.map { Point.fromLngLat(it.lon, it.lat) }
+    val geometry =
+        when {
+            area && points.size >= 3 -> Polygon.fromLngLats(listOf(lngLats + lngLats.first()))
+            points.size >= 2 -> LineString.fromLngLats(lngLats)
+            else -> return null
+        }
+    return Feature.fromGeometry(geometry).apply {
+        addStringProperty(COLOUR, colourHex(colour))
+        // A pale edge under a dark line, a dark one under a pale line: readable over the map and over a photo.
+        addStringProperty(
+            HALO,
+            if (colour in
+                setOf(Colours.BLACK, Colours.BLUE, Colours.PURPLE)
+            ) {
+                "#FFFFFF"
+            } else {
+                "#000000"
+            },
+        )
+    }
+}
+
+/** The lines and areas drawn by hand (F-20). */
+fun shapeFeatures(shapes: List<MapObject>): FeatureCollection =
+    FeatureCollection.fromFeatures(
+        shapes.mapNotNull {
+            shapeFeature(LinePath.decode(it.fields), it.kind == Kinds.AREA, it.colour)
+        },
+    )
+
+/** The shape being drawn, with a dot on each of its points so that the first one shows too. */
+fun draftFeatures(d: Drawing?): FeatureCollection {
+    if (d == null) return FeatureCollection.fromFeatures(emptyList())
+    val dots =
+        d.points.map { p ->
+            Feature.fromGeometry(Point.fromLngLat(p.lon, p.lat)).apply {
+                addStringProperty(COLOUR, colourHex(d.colour))
+                addStringProperty(HALO, "#FFFFFF")
+            }
+        }
+    return FeatureCollection.fromFeatures(listOfNotNull(shapeFeature(d.points, d.area, d.colour)) + dots)
+}
+
+/** A see-through fill for the areas, then a halo and the line itself, then the dots of a drawing. */
+fun Style.addShapes(
+    id: String,
+    shapes: FeatureCollection,
+) {
+    addSource(GeoJsonSource(id, shapes))
+    val polygon = Expression.eq(Expression.geometryType(), Expression.literal("Polygon"))
+    addLayer(
+        FillLayer("$id-fill", id)
+            .withProperties(PropertyFactory.fillColor(Expression.get(COLOUR)), PropertyFactory.fillOpacity(0.18f))
+            .withFilter(polygon),
+    )
+    addLayer(
+        LineLayer("$id-halo", id).withProperties(
+            PropertyFactory.lineColor(Expression.get(HALO)),
+            PropertyFactory.lineWidth(6f),
+            PropertyFactory.lineOpacity(0.5f),
+        ),
+    )
+    addLayer(
+        LineLayer("$id-layer", id).withProperties(
+            PropertyFactory.lineColor(Expression.get(COLOUR)),
+            PropertyFactory.lineWidth(3f),
+        ),
+    )
+    addLayer(
+        CircleLayer("$id-dots", id)
+            .withProperties(
+                PropertyFactory.circleRadius(5f),
+                PropertyFactory.circleColor(Expression.get(COLOUR)),
+                PropertyFactory.circleStrokeWidth(2f),
+                PropertyFactory.circleStrokeColor(Expression.get(HALO)),
+            ).withFilter(Expression.eq(Expression.geometryType(), Expression.literal("Point"))),
+    )
+}

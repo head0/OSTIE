@@ -240,4 +240,21 @@
     <string name="volume_keys_text">Volume + court : pose un point au réticule. Long : ouvre la roue d\'actions.\nVolume − court : la vue suivante des cartes. Long : ouvre le panneau Carte.\nDans une liste ou la roue, Volume + et Volume − passent d\'une ligne ou d\'une action à la suivante.</string>
     <string name="about_text">OSTIE %1$s\nLogiciel libre sous licence GNU GPL, version 3.\nDonnées des cartes : © les contributeurs d\'OpenStreetMap, et les fournisseurs de chaque carte, nommés sous le (i) de la carte.\nCartes dessinées avec MapLibre.</string>
     <string name="search_title">Chercher</string>
+    <string name="draw_add">Ajouter un point ici</string>
+    <string name="draw_undo">Annuler</string>
+    <string name="draw_colour">Couleur</string>
+    <string name="draw_done">Terminé</string>
+    <string name="draw_points">%1$d points</string>
+    <string name="draw_area_needs">Une zone demande 3 points</string>
+    <string name="draw_line_needs">Une ligne demande 2 points</string>
+    <string name="new_line_name">Ligne %1$d</string>
+    <string name="new_area_name">Zone %1$d</string>
+    <string name="colour_red">rouge</string>
+    <string name="colour_orange">orange</string>
+    <string name="colour_yellow">jaune</string>
+    <string name="colour_green">vert</string>
+    <string name="colour_blue">bleu</string>
+    <string name="colour_purple">violet</string>
+    <string name="colour_black">noir</string>
+    <string name="colour_white">blanc</string>
 </resources>

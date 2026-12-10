@@ -40,7 +40,7 @@ import kotlin.math.sin
 
 /**
  * The eight actions of the wheel (D-71, D-74), clockwise from the top. Every one acts at the crosshair.
- * Until lines and areas are coded (block L1), *Line* and *Area* are shown and say they are coming.
+ * `coming` marks an action shown before it is coded; since block L1 none is.
  */
 enum class WheelAction(
     @StringRes val label: Int,
@@ -50,9 +50,9 @@ enum class WheelAction(
     POINT(R.string.wheel_point, R.drawable.ic_pin),
     GO_THERE(R.string.wheel_go_there, R.drawable.ic_goto),
     MEASURE(R.string.wheel_measure, R.drawable.ic_ruler),
-    LINE(R.string.wheel_line, R.drawable.ic_line, coming = true),
+    LINE(R.string.wheel_line, R.drawable.ic_line),
     KEEP_MAP(R.string.wheel_keep, R.drawable.ic_keep),
-    AREA(R.string.wheel_area, R.drawable.ic_area, coming = true),
+    AREA(R.string.wheel_area, R.drawable.ic_area),
     TRACK(R.string.wheel_track, R.drawable.ic_track),
     COPY_POSITION(R.string.wheel_copy, R.drawable.ic_copy),
 }

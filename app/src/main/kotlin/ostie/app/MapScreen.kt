@@ -26,6 +26,10 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -38,6 +42,7 @@ import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -106,6 +111,7 @@ fun MapScreen(
     /** Right and bottom edge of the panels at the top left, in pixels from the screen's corner (D-58). */
     onPanelsMeasured: (right: Int, bottom: Int) -> Unit,
     library: LibraryController,
+    draw: DrawController,
     formatPlace: (LatLon) -> String,
     fromMeTo: (LatLon) -> Pair<Double, Int>?,
 ) {
@@ -113,8 +119,13 @@ fun MapScreen(
     val gap = with(LocalDensity.current) { PANELS_GAP.toPx() }
     // In landscape a side panel takes the right of the screen and the map narrows beside it, so that the
     // crosshair stays in the middle of what is seen, on the same place (mock-up, block I3).
-    val side = library.screen != null && LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
-    Box(Modifier.fillMaxSize()) {
+    val side =
+        (library.screen != null || draw.state != null) &&
+            LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+    // The drawing panel's height in portrait, measured: the map ends right above it.
+    var drawHeight by remember { mutableStateOf(0.dp) }
+    val density = LocalDensity.current
+    Box(Modifier.fillMaxSize().background(Look.SHEET)) {
         Box(
             if (side) {
                 Modifier
@@ -122,6 +133,12 @@ fun MapScreen(
                     .windowInsetsPadding(
                         WindowInsets.safeDrawing.only(WindowInsetsSides.End),
                     ).padding(end = LIBRARY_WIDTH)
+            } else if (draw.state != null) {
+                // In portrait the drawing panel takes the bottom: the map ends above it, crosshair in sight.
+                Modifier
+                    .fillMaxSize()
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                    .padding(bottom = drawHeight)
             } else {
                 Modifier.fillMaxSize()
             },
@@ -160,7 +177,8 @@ fun MapScreen(
                         symbols != null ||
                         menuLines != null ||
                         chooser != null ||
-                        library.screen != null
+                        library.screen != null ||
+                        draw.state != null
                 if (!panelOpen && (nav != null || measure != null)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         if (nav != null) NavPanel(nav)
@@ -189,6 +207,20 @@ fun MapScreen(
                         .align(Alignment.BottomCenter)
                         .widthIn(max = CHOOSER_MAX_WIDTH)
                         .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
+                )
+            } else if (draw.state != null) {
+                // Beside the map in landscape; low in portrait, under the crosshair.
+                val landscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
+                DrawPanel(
+                    draw,
+                    if (landscape) {
+                        Modifier.align(Alignment.CenterEnd).width(LIBRARY_WIDTH).padding(8.dp)
+                    } else {
+                        Modifier
+                            .align(Alignment.BottomCenter)
+                            .onSizeChanged { drawHeight = with(density) { it.height.toDp() } }
+                            .padding(8.dp)
+                    },
                 )
             } else if (library.screen != null) {
                 // A side panel in landscape, a sheet from the bottom in portrait (mock-up, D-73).
