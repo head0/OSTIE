@@ -441,3 +441,10 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Choice (Hugo):** the guide lists all the open addresses we know, maps as well as photos, and says that the user pastes one at their own risk.
 **Limits, unchanged from D-65:** only sources that answer without a key (IGN SCAN 25 asks for one and is not listed); never a Google address; the app never fills an address in; code, tests and fixtures carry no real tile server address.
 **Widens D-65.**
+
+### D-67 — New course: the best offline map app, team mode shelved · accepted · 10/12/2026
+**Context:** on 10/12/2026 Hugo found TacSync, an existing app whose feature list covers almost all of OSTIE's team mode (shared positions, markers, chat, LoRa radios, sessions joined by a code) on Android, iPhone and the web. Read on its site only, not tried. What it does not show: the IGN map, French LiDAR, one's own base maps, use with no account and no server.
+**Choice (Hugo):** OSTIE becomes the best offline map app: the most detail possible, the tools that go with a map, and one's own maps. In his words: "en gros OSM en plus performant et avec ses propres cartes" (read here as: what the OpenStreetMap-based map apps do, but faster and with its own maps).
+**Same repository:** OSTIE changes course; no new repository, no new name.
+**Team mode is shelved:** shared positions, push-to-talk and the mesh radio leave the plan. Their specifications, formats and test vectors stay in the repository as they are, so that coming back costs nothing. No code is written for them.
+**What it changes:** `docs/BRIEF.md`, `docs/specification.md` and `docs/PLAN-phase2.md` still describe the former course; they are rewritten in a block of their own, which Hugo validates. The blocks about the map, one's own maps and the track stay valid.
