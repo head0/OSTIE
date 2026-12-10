@@ -39,11 +39,11 @@ body.real .app{border-radius:0;width:100%;height:100%}
 /* ---------- the app ---------- */
 .app{--st:0px;--sr:0px;--sb:0px;--sl:0px;--bad:#ff5a4a;--ok:#57d27a;
   position:relative;width:var(--w);height:var(--h);overflow:hidden;border-radius:28px;background:#000;color:var(--ink);
-  font:500 15px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none}
+  font:500 15px/1.25 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;user-select:none;-webkit-user-select:none;font-variant-numeric:tabular-nums}
 .android .app{border-radius:18px}
-.app[data-style=inst]{--panel:#14181b;--panel2:#232a2f;--ink:#f4f1e8;--line:#374047;--acc:#ff7a1a;--accink:#14181b;--btn:#14181b;--btnink:#f4f1e8;--rad:50%;--num:ui-monospace,"Cascadia Mono","SF Mono",Menlo,Consolas,monospace}
+.app[data-style=inst]{--panel:#14181b;--panel2:#232a2f;--ink:#f4f1e8;--line:#374047;--acc:#ff7a1a;--accink:#14181b;--btn:#14181b;--btnink:#f4f1e8;--rad:50%;--num:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .app[data-style=inst][data-theme=nuit]{--panel:#0a0c0d;--panel2:#15191c;--ink:#c9c4b6;--line:#272d32;--acc:#b9590c;--btn:#0a0c0d;--btnink:#c9c4b6}
-.app[data-style=sobre]{--panel:#fff;--panel2:#eceef1;--ink:#15171a;--line:#d6dade;--acc:#15171a;--accink:#fff;--btn:#fff;--btnink:#15171a;--rad:16px;--num:inherit}
+.app[data-style=sobre]{--panel:#fff;--panel2:#eceef1;--ink:#15171a;--line:#d6dade;--acc:#15171a;--accink:#fff;--btn:#fff;--btnink:#15171a;--rad:16px;--num:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 .app[data-style=sobre][data-theme=nuit]{--panel:#1b1c1f;--panel2:#2b2d31;--ink:#ecedf0;--line:#3c3f44;--acc:#ecedf0;--accink:#1b1c1f;--btn:#1b1c1f;--btnink:#ecedf0}
 .app[data-theme=rouge]{--panel:#000!important;--panel2:#1c0403!important;--ink:#e3251b!important;--line:#4d0d09!important;--acc:#e3251b!important;--accink:#000!important;--btn:#000!important;--btnink:#e3251b!important;--bad:#e3251b;--ok:#e3251b}
 .sbar{flex:none;height:24px;background:#000;color:#ddd;font-size:12px;display:none;align-items:center;justify-content:space-between;padding:0 12px}
@@ -88,9 +88,10 @@ body.real .app{border-radius:0;width:100%;height:100%}
 .port .tr{top:calc(72px + var(--mt));max-width:36%}
 .read{background:var(--panel);color:var(--ink);padding:6px 12px 7px;border-radius:12px;text-align:left;min-height:48px;box-shadow:0 1px 4px #0006}
 [data-style=inst] .read{border-left:4px solid var(--acc);border-radius:4px 12px 12px 4px}
-.read .big{font:700 19px/1.2 var(--num);letter-spacing:.5px;white-space:nowrap}
+.read .big{font:700 20px/1.2 var(--num);letter-spacing:.3px;white-space:nowrap}
 .read .sm{font:500 13px/1.3 var(--num);white-space:nowrap}
 .ban{background:var(--panel);color:var(--ink);padding:0 12px;border-radius:12px;min-height:40px;display:flex;align-items:center;gap:8px;font:600 14px var(--num);box-shadow:0 1px 4px #0006}
+.bans{display:flex;flex-wrap:wrap;gap:6px}.pan .bans{display:none}
 .ban .ic{width:20px;height:20px}.ban .dot{width:10px;height:10px;border-radius:50%;background:var(--bad)}
 .pill{background:var(--panel);color:var(--ink);font:600 12px var(--num);padding:5px 9px;border-radius:20px;display:flex;align-items:center;gap:5px;box-shadow:0 1px 3px #0006;white-space:nowrap}
 .pill i{width:8px;height:8px;border-radius:50%;background:var(--ok)}
@@ -102,9 +103,9 @@ body.real .app{border-radius:0;width:100%;height:100%}
 .mb.act .ic{width:34px;height:34px}
 .toast{position:absolute;left:50%;bottom:calc(14px + var(--mb));transform:translateX(-50%);background:var(--panel);color:var(--ink);padding:9px 16px;border-radius:22px;font-weight:600;font-size:14px;max-width:70%;text-align:center;z-index:8;box-shadow:0 2px 8px #0008;display:none}
 /* wheel */
-.wheel{position:absolute;inset:0;z-index:7;display:none;background:#0004}
+.wheel{position:absolute;inset:0;z-index:7;display:none;background:#000b}
 .wh .wheel{display:block}
-.wi{position:absolute;width:76px;height:62px;margin:-31px -38px;border-radius:16px;background:var(--btn);color:var(--btnink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:700;line-height:1.05;text-align:center;box-shadow:0 2px 8px #0009}
+.wi{position:absolute;width:76px;height:62px;margin:-31px -38px;border-radius:16px;background:var(--btn);color:var(--btnink);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px;font-weight:700;line-height:1.05;text-align:center;box-shadow:0 0 0 2px #fff5,0 2px 10px #000}
 [data-style=inst] .wi{border-bottom:3px solid var(--acc)}
 /* panel */
 .panel{flex:none;width:clamp(290px,47%,380px);background:var(--panel);display:none;flex-direction:column;padding:0 var(--sr) 0 0;z-index:9;box-shadow:0 0 10px #0008;min-height:0}
@@ -203,6 +204,10 @@ yes:['Oui','Yes'],no:['Non','No'],back:['Retour','Back'],close:['Fermer','Close'
 m_data:['Mes points, traces et tracés','My points, tracks and drawings'],m_maps:['Mes cartes','My maps'],m_io:['Importer, exporter','Import, export'],m_lock:['Verrouiller l\'écran','Lock the screen'],m_set:['Réglages','Settings'],m_help:['Guide','Guide'],
 m_demo:['Maquette seulement','Mock-up only'],m_style:['Style','Style'],m_first:['Rejouer le premier démarrage','Replay the first start'],
 st_inst:['Instrument','Instrument'],st_sobre:['Sobre','Plain'],
+// missions (called outings in the code of this page)
+m_out:['Missions','Missions'],ou_new:['Nouvelle mission','New mission'],ou_name:['Mission','Mission'],ou_route:['Itinéraire','Route'],ou_none:['À choisir','To choose'],ou_draw:['Tracer une nouvelle ligne','Draw a new line'],ou_map:['Carte de la zone sur le téléphone','Map of the area on the phone'],ou_mapok:['La carte de la zone est déjà sur le téléphone','The map of the area is already on the phone'],
+ou_ready:['Prête : tout est sur le téléphone, aucun réseau nécessaire.','Ready: everything is on the phone, no network needed.'],ou_miss:['Il manque','Missing'],ou_walk:['de marche','walking'],ou_go:['Départ','Start'],ou_noroute:['Choisis d\'abord un itinéraire','Choose a route first'],
+ou_step:['Étape','Leg'],ou_left:['Reste','Left'],ou_eta:['arrivée vers','arrival about'],ou_next:['Étape suivante','Next leg'],ou_prev:['Étape précédente','Previous leg'],ou_end:['Terminer la mission','End the mission'],ou_run:['Mission en cours','Mission under way'],ou_ended:['Mission terminée, trace enregistrée','Mission ended, track saved'],
 // data
 d_points:['Points','Points'],d_tracks:['Traces','Tracks'],d_shapes:['Tracés','Drawings'],d_empty:['Rien ici pour l\'instant','Nothing here yet'],d_hideall:['Tout masquer','Hide all'],d_showall:['Tout montrer','Show all'],
 o_move:['Déplacer','Move'],o_sym:['Changer le symbole','Change the symbol'],o_confirm:['Supprimer pour de bon ?','Delete for good?'],
@@ -236,7 +241,7 @@ c_d0:['Vue d\'ensemble','Overview'],c_d1:['Routes','Roads'],c_d2:['Chemins','Tra
 io_in:['Importer un fichier…','Import a file…'],io_in_s:['GPX, KML, GeoJSON','GPX, KML, GeoJSON'],io_out:['Tout exporter','Export everything'],io_pick:['Ce qui entre','What comes in'],io_do:['Importer','Import'],
 // settings
 se_theme:['Thème','Theme'],th_auto:['Auto','Auto'],th_jour:['Jour','Day'],th_nuit:['Nuit','Night'],th_rouge:['Nuit rouge','Red night'],se_fmt:['Format de position','Position format'],se_disp:['Affichage sur la carte','Shown on the map'],se_keys:['Touches volume','Volume keys'],se_over:['Par-dessus l\'écran verrouillé','Over the lock screen'],se_android:['Android seulement','Android only'],se_lang:['Langue','Language'],se_about:['À propos, licences','About, licences'],
-di_pills:['Pastilles d\'état','Status pills'],di_read:['Sous la position','Under the position'],di_alt:['Altitude du sol','Ground altitude'],di_me:['Distance et cap depuis moi','Distance and bearing from me'],pl_batt:['Batterie','Battery'],pl_time:['Heure','Clock'],
+di_pills:['Pastilles d\'état','Status pills'],di_read:['Sous la position','Under the position'],di_alt:['Altitude du sol','Ground altitude'],di_me:['Distance et cap depuis moi','Distance and bearing from me'],di_slope:['Pente au réticule','Slope at the crosshair'],di_back:['Cap retour','Back bearing'],r_slope:['pente','slope'],r_back:['retour','back'],p_sunrise:['Lever','Sunrise'],p_moon:['Lune','Moon'],se_ang:['Angles','Angles'],an_deg:['Degrés','Degrees'],an_mil:['Millièmes','Mils'],se_acc:['Couleur d\'accent','Accent colour'],pl_batt:['Batterie','Battery'],pl_time:['Heure','Clock'],
 k_txt:['Sur la carte : Volume + court pose un point, long ouvre les actions. Volume − court change de vue, long ouvre Carte. Dans un panneau, les deux touches déplacent la sélection. Sur iPhone ces touches n\'existent pas pour l\'app : tout est à l\'écran.','On the map: Volume + short drops a point, long opens the actions. Volume − short changes the view, long opens Map. Inside a panel, both keys move the selection. On iPhone the app cannot use these keys: everything is on screen.'],
 h_txt:['Le guide s\'ouvre ici, hors ligne.','The guide opens here, offline.'],ab_txt:['OSTIE, carte hors ligne. Sans compte, sans serveur. GPL-3.0.','OSTIE, offline map. No account, no server. GPL-3.0.'],
 // lock
@@ -263,12 +268,15 @@ const hp=new URLSearchParams(location.hash.slice(1));
 const REAL=hp.get('real')==='1'||(matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)<700);
 const st={lang:hp.get('l')||'fr',style:hp.get('s')||'inst',theme:hp.get('t')||'jour',dev:hp.get('d')||(/iPhone|iPad/.test(navigator.userAgent)?'iphone':'android'),or:hp.get('o')||'land',
   view:'carte',alpha:60,layers:{grid:true,relief:true,contours:true,compass:false},follow:0,wheel:false,stack:[],tool:null,nav:null,rec:null,dl:null,
-  fmt:'mgrs',pills:['gps','batt','time'],reads:{alt:true,me:true},over:false,locked:false,kp:false,q:'',nomap:false,kb:false};
+  fmt:'mgrs',pills:['gps','batt','time'],reads:{alt:true,me:true,slope:false,back:false},mils:false,acc:0,run:null,over:false,locked:false,kp:false,q:'',nomap:false,kb:false};
 const cam={x:1010,y:690,z:1}, ME={x:900,y:770};
 let uid=10,SC=1;
 const pts=[{id:1,name:'Bivouac',sym:{k:'e',e:1},x:620,y:560,show:true},{id:2,name:'Source',sym:{k:'e',e:2},x:1180,y:820,show:true},{id:3,name:'Point 3',sym:{k:'e',e:0},x:1320,y:520,show:true},{id:4,name:'Poste',sym:{k:'n',a:0,f:0},x:760,y:930,show:true}];
 const tracks=[{id:5,name:'Trace 08/12 09:14',pts:[[420,980],[520,900],[600,830],[700,800],[790,790],[900,770]],show:true},{id:6,name:'Trace 02/12 15:40',pts:[[1500,300],[1420,380],[1380,480],[1320,520]],show:false}];
 const shapes=[{id:7,name:'Itinéraire retour',type:'line',c:1,pts:[[900,770],[1010,700],[1120,690],[1240,600],[1320,520]],show:true},{id:8,name:'Zone humide',type:'area',c:2,pts:[[1120,860],[1260,840],[1300,930],[1190,980],[1100,930]],show:true}];
+let outings=[{id:20,name:'Reco du col',route:7,pts:[1,2,3],map:true}];
+const ACC=['#ff7a1a','#ffd21f','#5fe08a','#5ab8ff','#f4f1e8'];
+const KIND=()=>({point:pts,track:tracks,shape:shapes,map:maps,outing:outings});
 const COL=['#ff7a1a','#1e6bff','#e5252a','#111111','#8e24aa'];
 let maps=[{id:1,name:'Luxembourg',size:'412 Mo',kind:'r'},{id:2,name:'Vosges du Nord',size:'1,2 Go',kind:'r',badge:'upd'},{id:3,name:'Photo · ma zone 12/2026',size:'86 Mo',kind:'p'}];
 const regions=[{name:'Alsace',size:'1,6 Go'},{name:'Ardennes',size:'940 Mo'},{name:'Lorraine',size:'2,1 Go'}];
@@ -285,13 +293,15 @@ const alt=(x,y)=>Math.round(310+PEAKS.reduce((a,[px,py,h,s])=>a+h*Math.exp(-((x-
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y)*5;
 const bear=(a,b)=>Math.round((Math.atan2(b.x-a.x,a.y-b.y)*180/Math.PI+360)%360);
 const fD=m=>m<1000?Math.round(m)+' m':(m/1000).toFixed(1).replace('.',st.lang==='fr'?',':'.')+' km';
-const fB=d=>String(d).padStart(3,'0')+'°';
+const fB=d=>st.mils?Math.round(d*6400/360)+' mil':String(d).padStart(3,'0')+'°';
+const fH=m=>`${m/60|0} h ${String(Math.round(m%60)).padStart(2,'0')}`;
 const p5=n=>String(Math.round(n)%100000).padStart(5,'0');
 const mgrs=p=>`31U GR ${p5(90000+p.x*5)} ${p5(61000+(1400-p.y)*5)}`;
 const ll=p=>[49.9+(1400-p.y)*5/111320,6+p.x*5/71700];
 const dms=v=>{const d=Math.floor(v),m=Math.floor((v-d)*60),s=((v-d)*60-m)*60;return `${d}° ${String(m).padStart(2,'0')}′ ${s.toFixed(1).padStart(4,'0')}″`};
 const fmtPos=(p,f)=>{const [a,o]=ll(p);return f==='ll'?`${a.toFixed(5)}, ${o.toFixed(5)}`:f==='dms'?`${dms(a)} N  ${dms(o)} E`:mgrs(p)};
 console.assert(mgrs({x:0,y:1400})==='31U GR 90000 61000','mgrs');
+const oRoute=o=>o.route&&byIdS(o.route);
 const P2=a=>({x:a[0],y:a[1]});
 const pathLen=a=>a.reduce((s,p,i)=>i?s+dist(P2(a[i-1]),P2(p)):0,0);
 
@@ -345,6 +355,7 @@ function objs(){
   for(const s of shapes)if(s.show){const dd=d(s.pts)+(s.type==='area'?'Z':'');if(s.type==='area')o+=`<path d="${dd}" fill="${COL[s.c]}" opacity=".22"/>`;o+=halo(dd,COL[s.c]);}
   for(const k of tracks)if(k.show)o+=halo(d(k.pts),'#1e6bff',3,'stroke-dasharray="2 7"');
   if(st.rec)o+=halo(d(st.rec.pts),'#1e6bff',4);
+  if(st.run){const r=oRoute(byId(outings,st.run.id));o+=halo(d(r.pts),'#111',7)+halo(d(r.pts),ACC[st.acc],4);r.pts.forEach((p,i)=>{if(i)o+=`<circle cx="${p[0]}" cy="${p[1]}" r="${i===st.run.leg?13:10}" fill="${i===st.run.leg?ACC[st.acc]:'#fff'}" stroke="#111" stroke-width="2.5"/><text x="${p[0]}" y="${p[1]+5}" text-anchor="middle" font-size="13" font-weight="800" font-family="sans-serif" fill="#111">${i}</text>`})}
   if(st.nav)o+=halo(d(navPath()),'#ff7a1a',st.nav.mode==='route'?5:3,st.nav.mode==='route'?'':'stroke-dasharray="10 8"');
   if(tl&&(tl.k==='measure'||tl.k==='line'||tl.k==='area')){const a=[...tl.pts,c],col=tl.k==='measure'?'#111':COL[tl.c];
     if(tl.k==='area'&&a.length>2)o+=`<path d="${d(a)}Z" fill="${col}" opacity=".22"/>`;
@@ -368,6 +379,7 @@ function place(){
 function readout(){
   const r=$('#rd');if(!r)return;
   let s=[];if(st.reads.alt)s.push(`${alt(cam.x,cam.y)} m ${t('r_alt')}`);if(st.reads.me)s.push(`${fD(dist(ME,cam))} · ${fB(bear(ME,cam))} ${t('r_me')}`);
+  if(st.reads.back)s.push(`${t('r_back')} ${fB((bear(ME,cam)+180)%360)}`);if(st.reads.slope)s.push(`${t('r_slope')} ${Math.round(Math.hypot(alt(cam.x+2,cam.y)-alt(cam.x-2,cam.y),alt(cam.x,cam.y+2)-alt(cam.x,cam.y-2))/20*100)} %`);
   r.innerHTML=`<div class="big">${fmtPos(cam,st.fmt)}</div>${s.length?`<div class="sm">${s.join(' · ')}</div>`:''}`;
 }
 
@@ -380,12 +392,14 @@ function hud(){
   app.className=app.className.replace(/\bt-\w+/g,'');if(st.tool)app.classList.add('t-'+st.tool.k);
   app.classList.toggle('pan',st.stack.length>0);app.classList.toggle('wh',st.wheel);app.classList.toggle('locked',st.locked);app.classList.toggle('nomap',st.nomap);
   $('#ph2').setAttribute('opacity',st.alpha/100);
+  if(st.acc){app.style.setProperty('--acc',ACC[st.acc]);app.style.setProperty('--accink','#14181b')}else{app.style.removeProperty('--acc');app.style.removeProperty('--accink')}
   let b='';
-  if(st.nav)b+=`<button class="ban" data-act="open|nav"><svg class="ic" viewBox="0 0 24 24" style="transform:rotate(${bear(ME,st.nav)}deg)"><path d="M12 3l6 17-6-4-6 4z" fill="currentColor"/></svg>${fB(bear(ME,st.nav))} · ${fD(pathLen(navPath()))}</button>`;
+  if(st.run){const r=oRoute(byId(outings,st.run.id));b+=`<button class="ban" data-act="open|run" style="background:var(--acc);color:var(--accink)">${ic('goto')}${st.run.leg}/${r.pts.length-1} · ${stepName(r,st.run.leg)} · ${fB(bear(ME,st.nav))} · ${fD(dist(ME,st.nav))}</button>`}
+  else if(st.nav)b+=`<button class="ban" data-act="open|${st.run?'run':'nav'}"><svg class="ic" viewBox="0 0 24 24" style="transform:rotate(${bear(ME,st.nav)}deg)"><path d="M12 3l6 17-6-4-6 4z" fill="currentColor"/></svg>${fB(bear(ME,st.nav))} · ${fD(pathLen(navPath()))}</button>`;
   if(st.rec)b+=`<button class="ban" data-act="open|rec"><span class="dot"></span>${fT(st.rec.s)} · ${fD(pathLen(st.rec.pts))}</button>`;
   if(st.dl)b+=`<div class="ban">${ic('dl')}${st.dl.p} %</div>`;
-  $('#tl').innerHTML=`<button class="read" id="rd" data-act="open|formats" aria-label="${t('fo_t')}"></button>`+b;
-  const pv={gps:`<i></i>${t('p_gps')} ±4 m`,batt:'▮ 82 %',time:hm(),sunset:`${t('p_sunset')} 16:38`,head:`${t('p_head')} 045°`};
+  $('#tl').innerHTML=`<button class="read" id="rd" data-act="open|formats" aria-label="${t('fo_t')}"></button><div class="bans">${b}</div>`;
+  const pv={gps:`<i></i>${t('p_gps')} ±4 m`,batt:'▮ 82 %',time:hm(),sunset:`${t('p_sunset')} 16:38`,sunrise:`${t('p_sunrise')} 08:21`,moon:`${t('p_moon')} 62 %`,head:`${t('p_head')} 045°`};
   $('#tr').innerHTML=st.pills.map(p=>`<span class="pill">${pv[p]}</span>`).join('');
   const key=k=>st.dev==='android'&&!REAL?`<span class="key">${k}</span>`:'';
   $('#colL').innerHTML=`<button class="mb" data-act="zoom|1.3" aria-label="${t('b_zin')}">${ic('plus')}</button><button class="mb" data-act="zoom|0.77" aria-label="${t('b_zout')}">${ic('minus')}</button><button class="mb ${st.follow?'on':''}" data-act="locate" aria-label="${t('b_pos')}">${ic('locate'+(st.follow||''))}</button>`;
@@ -411,6 +425,10 @@ const btn=(label,act,cls='',icn)=>`<button class="btn ${cls}" data-act="${act}">
 const seg=(items,cur,act)=>`<div class="seg">${items.map(([v,l])=>`<button class="${v==cur?'on':''}" data-act="${act}|${v}">${l}</button>`).join('')}</div>`;
 const step=(val,sub,act)=>`<div class="step"><button data-act="${act}|-1">−</button><div class="val">${val}${sub?`<small>${sub}</small>`:''}</div><button data-act="${act}|1">+</button></div>`;
 const byId=(a,id)=>a.find(o=>o.id==id);
+const byIdS=id=>shapes.find(o=>o.id==id);
+const walk=a=>pathLen(a)/4000*60+profile(a).up/600*60; // minutes: 4 km/h plus 1 h per 600 m of climb
+const stepName=(r,i)=>{const h=pts.find(q=>Math.hypot(q.x-r.pts[i][0],q.y-r.pts[i][1])<30);return h?h.name:`${t('ou_step')} ${i}`};
+function setLeg(){const r=oRoute(byId(outings,st.run.id)),v=r.pts[st.run.leg];st.nav={x:v[0],y:v[1],name:stepName(r,st.run.leg),mode:'line'}}
 const DET=[[40,1],[10,4],[5,16],[2,64],[0.5,256]];
 function profile(a){ // samples of the drawn ground along the path
   const n=40,L=pathLen(a),sm=[];if(L<1)return {sm:[alt(a[0][0],a[0][1])],up:0,dn:0,los:true};
@@ -432,8 +450,18 @@ function liveHtml(){
 }
 function live(){const e=$('#live');if(e)e.innerHTML=liveHtml()}
 const PAN={
- menu:()=>({title:'OSTIE',body:row('list',t('m_data'),'open|data',{rt:'›'})+row('layers',t('m_maps'),'open|maps',{rt:'›'})+row('io',t('m_io'),'open|io',{rt:'›'})+row('lock',t('m_lock'),'lock')+row('gear',t('m_set'),'open|settings',{rt:'›'})+row('help',t('m_help'),'open|help',{rt:'›'})
+ menu:()=>({title:'OSTIE',body:row('goto',t('m_out'),'open|outings',{rt:'›'})+row('list',t('m_data'),'open|data',{rt:'›'})+row('layers',t('m_maps'),'open|maps',{rt:'›'})+row('io',t('m_io'),'open|io',{rt:'›'})+row('lock',t('m_lock'),'lock')+row('gear',t('m_set'),'open|settings',{rt:'›'})+row('help',t('m_help'),'open|help',{rt:'›'})
    +sec(t('m_demo'))+row('',t('m_style'),'style',{rt:t('st_'+st.style)})+row('',t('m_first'),'first')}),
+ outings:()=>({title:t('m_out'),body:outings.map(o=>{const r=oRoute(o);return row('goto',o.name,'open|outing|'+o.id,{sub:r?`${fD(pathLen(r.pts))} · ${fH(walk(r.pts))} ${t('ou_walk')}`:t('ou_route')+' : '+t('ou_none').toLowerCase(),badge:st.run&&st.run.id===o.id?t('ou_run'):'',rt:'›'})}).join('')+row('plus',t('ou_new'),'newouting')}),
+ outing:id=>{const o=byId(outings,id),r=oRoute(o),miss=[];if(!r)miss.push(t('ou_route').toLowerCase());if(!o.map)miss.push(t('ou_map').toLowerCase());const on=st.run&&st.run.id===o.id;
+   return {title:o.name,body:`<div class="bigv">${r?`${fD(pathLen(r.pts))} · ${fH(walk(r.pts))} ${t('ou_walk')}`:'—'}</div><div class="txt">${r?`↗ ${profile(r.pts).up} m · ↘ ${profile(r.pts).dn} m<br>`:''}<b>${miss.length?t('ou_miss')+' : '+miss.join(', '):t('ou_ready')}</b></div>`
+   +row('line',t('ou_route'),'open|pickroute|'+id,{sub:r?r.name:t('ou_none'),rt:'›'})+row('pin',t('d_points'),'open|pickpts|'+id,{sub:o.pts.map(i=>(byId(pts,i)||{}).name).filter(Boolean).join(', ')||t('ou_none'),rt:'›'})
+   +row('keep',t('ou_map'),o.map?'toastk|ou_mapok':'tool|cut',{rt:yn(o.map)})+row('pencil',t('rename'),`open|rename|outing|${id}`,{rt:'›'})+row('trash',t('del'),`open|confirm|outing|${id}`,{cls:'bad'}),
+   foot:on?btn(t('ou_run'),'open|run','pri','goto'):btn(t('ou_go'),'start|'+id,'pri','goto')}},
+ pickroute:id=>({title:t('ou_route'),body:shapes.filter(x=>x.type==='line').map(x=>row('line',x.name,`setroute|${id}|${x.id}`,{sub:`${fD(pathLen(x.pts))} · ↗ ${profile(x.pts).up} m`,rt:byId(outings,id).route===x.id?'●':'○'})).join('')+row('plus',t('ou_draw'),'tool|line')}),
+ pickpts:id=>({title:t('d_points'),body:pts.map(x=>row(symSvg(x.sym,34),x.name,`opt|${id}|${x.id}`,{rt:yn(byId(outings,id).pts.includes(x.id))})).join('')}),
+ run:()=>{const o=byId(outings,st.run.id),r=oRoute(o),l=st.run.leg,v=P2(r.pts[l]),rest=[[ME.x,ME.y],...r.pts.slice(l)],m=walk(rest),a=new Date(Date.now()+m*6e4);
+   return {title:o.name,body:sec(`${t('ou_step')} ${l} / ${r.pts.length-1}`)+`<div class="bigv">${stepName(r,l)}</div><div class="bigv">${fB(bear(ME,v))} · ${fD(dist(ME,v))}</div><div class="txt">${t('ou_left')} : ${fD(pathLen(rest))} · ↗ ${profile(rest).up} m · ${fH(m)}<br>${t('ou_eta')} ${String(a.getHours()).padStart(2,'0')}:${String(a.getMinutes()).padStart(2,'0')}</div><div class="grid g2">${btn(t('ou_prev'),'leg|-1','','back')}${btn(t('ou_next'),'leg|1','pri','check')}</div>`,foot:btn(t('ou_end'),'endrun','bad','close')}},
  data:(tab='p')=>{const L={p:pts,t:tracks,s:shapes}[tab],k={p:'point',t:'track',s:'shape'}[tab];
    return {title:t('m_data'),body:seg([['p',`${t('d_points')} ${pts.length}`],['t',`${t('d_tracks')} ${tracks.length}`],['s',`${t('d_shapes')} ${shapes.length}`]],tab,'tab')
    +(L.length?L.map(o=>{const c=o.pts?P2(o.pts[0]):o;return `<div class="rw">${row(tab==='p'?symSvg(o.sym,34):tab==='t'?'track':o.type,o.name,`open|${k}|${o.id}`,{sub:(o.pts?fD(pathLen(o.pts))+' · ':'')+fD(dist(cam,c))+' · '+fB(bear(cam,c))})}<button class="eye ${o.show?'':'off'}" data-act="show|${k}|${o.id}" aria-label="${t('onmap')}">${ic('eye')}</button></div>`}).join('')+row('eye',t(L.some(o=>o.show)?'d_hideall':'d_showall'),'showall|'+tab):`<div class="txt">${t('d_empty')}</div>`)}},
@@ -441,8 +469,8 @@ const PAN={
    +row('goto',t('w_goto'),'navto|'+id)+row('eye',t('seemap'),'see|point|'+id)+row('move',t('o_move'),'tool|move|'+id)+row('pin',t('o_sym'),'open|symbols|'+id,{rt:'›'})+row('pencil',t('rename'),`open|rename|point|${id}`,{rt:'›'})+row('copy',t('copypos'),'copyp|'+id)+row('eye',t('onmap'),'show|point|'+id,{rt:yn(p.show)})+row('io',t('export'),'export')+row('trash',t('del'),`open|confirm|point|${id}`,{cls:'bad'})}},
  track:id=>{const o=byId(tracks,id),pr=profile(o.pts);return {title:o.name,body:`<div class="bigv">${fD(pathLen(o.pts))}</div><div class="txt">↗ ${pr.up} m · ↘ ${pr.dn} m</div>`+row('eye',t('onmap'),'show|track|'+id,{rt:yn(o.show)})+row('eye',t('seemap'),'see|track|'+id)+row('pencil',t('rename'),`open|rename|track|${id}`,{rt:'›'})+row('io',t('export'),'export',{sub:'GPX'})+row('trash',t('del'),`open|confirm|track|${id}`,{cls:'bad'})}},
  shape:id=>{const o=byId(shapes,id),pr=profile(o.pts);return {title:o.name,body:`<div class="bigv">${fD(pathLen(o.pts))}</div><div class="txt">↗ ${pr.up} m · ↘ ${pr.dn} m</div>`+row('eye',t('onmap'),'show|shape|'+id,{rt:yn(o.show)})+row('eye',t('seemap'),'see|shape|'+id)+row('pencil',t('rename'),`open|rename|shape|${id}`,{rt:'›'})+row('io',t('export'),'export',{sub:'GPX, KML'})+row('trash',t('del'),`open|confirm|shape|${id}`,{cls:'bad'})}},
- rename:(k,id)=>{const o=byId({point:pts,track:tracks,shape:shapes}[k],id);return {title:t('rename'),body:`<input class="inp" id="nm" value="${o.name}">`,foot:btn(t('ok'),`rename|${k}|${id}`,'pri','check')}},
- confirm:(k,id)=>({title:t('del'),body:`<div class="txt"><b>${byId({point:pts,track:tracks,shape:shapes,map:maps}[k],id).name}</b><br>${t('o_confirm')}</div>`,foot:btn(t('cancel'),'back')+btn(t('del'),`del|${k}|${id}`,'bad','trash')}),
+ rename:(k,id)=>{const o=byId(KIND()[k],id);return {title:t('rename'),body:`<input class="inp" id="nm" value="${o.name}">`,foot:btn(t('ok'),`rename|${k}|${id}`,'pri','check')}},
+ confirm:(k,id)=>({title:t('del'),body:`<div class="txt"><b>${byId(KIND()[k],id).name}</b><br>${t('o_confirm')}</div>`,foot:btn(t('cancel'),'back')+btn(t('del'),`del|${k}|${id}`,'bad','trash')}),
  symbols:id=>{const p=id&&byId(pts,id),s=st.sym||(st.sym={k:'e',e:0}),tab=s.k;
    let g;if(tab==='e')g=`<div class="grid g4">${EV.map((e,i)=>`<button class="tile ${s.e===i?'on':''}" data-act="sym|e|${i}">${symSvg({k:'e',e:i},32)}${t('e_'+e[0])}</button>`).join('')}</div>`;
    else if(tab==='n')g=seg(AFF.map((a,i)=>[i,t('n_'+a)]),s.a,'sym|na')+`<div class="grid g4">${FUN.map((f,i)=>`<button class="tile ${s.f===i?'on':''}" data-act="sym|nf|${i}">${symSvg({k:'n',a:s.a,f:i},34)}</button>`).join('')}</div>`;
@@ -470,8 +498,9 @@ const PAN={
  imp:()=>({title:'sortie-samedi.gpx',body:sec(t('io_pick'))+[[t('d_points'),6],[t('d_tracks'),1],[t('d_shapes'),2]].map(([l,n],i)=>row('',`${l} · ${n}`,'impt|'+i,{rt:yn(!(st.impx||[])[i])})).join(''),foot:btn(t('io_do'),'import','pri','check')}),
  settings:()=>({title:t('m_set'),body:sec(t('se_theme'))+seg([['jour',t('th_jour')],['nuit',t('th_nuit')],['rouge',t('th_rouge')]],st.theme,'set|theme')
    +sec(t('se_fmt'))+seg([['mgrs','MGRS'],['ll','Lat, lon'],['dms','D° M′ S″']],st.fmt,'set|fmt')+sec(t('se_lang'))+seg([['fr','Français'],['en','English']],st.lang,'set|lang')
-   +row('eye',t('se_disp'),'open|display',{rt:'›'})+(st.dev==='android'?row('',t('se_keys'),'open|keys',{sub:t('se_android'),rt:'›'})+row('lock',t('se_over'),'over',{sub:t('se_android'),rt:yn(st.over)}):'')+row('help',t('se_about'),'open|about',{rt:'›'})}),
- display:()=>({title:t('se_disp'),body:sec(t('di_read'))+row('',t('di_alt'),'rd|alt',{rt:yn(st.reads.alt)})+row('',t('di_me'),'rd|me',{rt:yn(st.reads.me)})+sec(t('di_pills'))+[['gps',t('p_gps')],['batt',t('pl_batt')],['time',t('pl_time')],['sunset',t('p_sunset')],['head',t('p_head')]].map(([k,l])=>row('',l,'pill|'+k,{rt:yn(st.pills.includes(k))})).join('')}),
+   +row('eye',t('se_disp'),'open|display',{rt:'›'})+(st.dev==='android'?row('',t('se_keys'),'open|keys',{sub:t('se_android'),rt:'›'})+row('lock',t('se_over'),'over',{sub:t('se_android'),rt:yn(st.over)}):'')+sec(t('se_ang'))+seg([['',t('an_deg')],['1',t('an_mil')]],st.mils?'1':'','mils')+row('help',t('se_about'),'open|about',{rt:'›'})
+   +sec(t('se_acc'))+`<div class="seg">${ACC.map((c,i)=>`<button class="${st.acc===i?'on':''}" data-act="acc|${i}" aria-label="${t('se_acc')} ${i+1}"><span style="display:inline-block;background:${c};width:30px;height:30px;border-radius:50%;vertical-align:middle"></span></button>`).join('')}</div>`}),
+ display:()=>({title:t('se_disp'),body:sec(t('di_read'))+row('',t('di_alt'),'rd|alt',{rt:yn(st.reads.alt)})+row('',t('di_me'),'rd|me',{rt:yn(st.reads.me)})+row('',t('di_back'),'rd|back',{rt:yn(st.reads.back)})+row('',t('di_slope'),'rd|slope',{rt:yn(st.reads.slope)})+sec(t('di_pills'))+[['gps',t('p_gps')],['batt',t('pl_batt')],['time',t('pl_time')],['sunrise',t('p_sunrise')],['sunset',t('p_sunset')],['moon',t('p_moon')],['head',t('p_head')]].map(([k,l])=>row('',l,'pill|'+k,{rt:yn(st.pills.includes(k))})).join('')}),
  keys:()=>({title:t('se_keys'),body:`<div class="txt">${t('k_txt')}</div>`}),
  help:()=>({title:t('m_help'),body:`<div class="txt">${t('h_txt')}</div>`}),
  about:()=>({title:t('se_about'),body:`<div class="txt">${t('ab_txt')}</div>`}),
@@ -508,19 +537,25 @@ const A={
  style(){st.style=st.style==='inst'?'sobre':'inst'},
  first(){maps=[];st.nomap=true;st.stack=[['maps']]},
  tab(v){st.stack[st.stack.length-1]=['data',v]},
- show(k,id){const o=byId({point:pts,track:tracks,shape:shapes}[k],id);o.show=!o.show},
+ show(k,id){const o=byId(KIND()[k],id);o.show=!o.show},
  showall(tab){const L={p:pts,t:tracks,s:shapes}[tab],v=!L.some(o=>o.show);L.forEach(o=>o.show=v)},
- see(k,id){const o=byId({point:pts,track:tracks,shape:shapes}[k],id),c=o.pts?P2(o.pts[0]):o;o.show=true;cam.x=c.x;cam.y=c.y;st.follow=0},
+ see(k,id){const o=byId(KIND()[k],id),c=o.pts?P2(o.pts[0]):o;o.show=true;cam.x=c.x;cam.y=c.y;st.follow=0},
  go(x,y){cam.x=+x;cam.y=+y;st.follow=0;st.stack=[]},
- rename(k,id){byId({point:pts,track:tracks,shape:shapes}[k],id).name=nm()||'—';st.stack.pop();toast(t('t_saved'))},
- del(k,id){const L={point:pts,track:tracks,shape:shapes,map:maps}[k];L.splice(L.findIndex(o=>o.id==id),1);st.stack.splice(-2);toast(t('t_deleted'))},
+ rename(k,id){byId(KIND()[k],id).name=nm()||'—';st.stack.pop();toast(t('t_saved'))},
+ del(k,id){if(st.run&&(k==='outing'&&st.run.id==id||k==='shape'&&byId(outings,st.run.id).route==id)){st.run=null;st.nav=null}const L=KIND()[k];L.splice(L.findIndex(o=>o.id==id),1);st.stack.splice(-2);toast(t('t_deleted'))},
  sym(k,v){const s=st.sym;if(k==='tab')st.sym=v==='n'?{k:'n',a:0,f:0}:v==='c'?{k:'c',t:''}:{k:'e',e:0};else if(k==='e')s.e=+v;else if(k==='na')s.a=+v;else s.f=+v},
  symget(){const s={...st.sym};if(s.k==='c')s.t=(($('#lt')||{}).value||'?').toUpperCase();return s},
  drop(){const p={id:++uid,name:nm()||'Point '+(pts.length+1),sym:A.symget(),x:cam.x,y:cam.y,show:true};pts.push(p);st.stack=[];toast(`${p.name} ${t('t_point')} · ${mgrs(p)}`)},
  quick(){const p={id:++uid,name:'Point '+(pts.length+1),sym:{k:'e',e:0},x:cam.x,y:cam.y,show:true};pts.push(p);toast(`${p.name} ${t('t_point')} · ${mgrs(p)}`)},
  symset(id){byId(pts,id).sym=A.symget();st.stack.pop();toast(t('t_saved'))},
  nav(){st.wheel=false;if(st.nav){st.nav=null;st.stack=st.stack.filter(s=>s[0]!=='nav');toast(t('t_nav_off'))}else st.nav={x:cam.x,y:cam.y,name:t('cross'),mode:'line'}},
- navmode(v){st.nav.mode=v},kind(v){st.kind=v},
+ navmode(v){st.nav.mode=v},mils(v){st.mils=!!v},acc(i){st.acc=+i},
+ newouting(){const o={id:++uid,name:`${t('ou_name')} ${outings.length+1}`,route:null,pts:[],map:false};outings.push(o);open('outing',o.id)},
+ setroute(id,r){byId(outings,id).route=+r;st.stack.pop()},
+ opt(id,p){const a=byId(outings,id).pts,i=a.indexOf(+p);i<0?a.push(+p):a.splice(i,1)},
+ start(id){if(!oRoute(byId(outings,id)))return toast(t('ou_noroute'));st.run={id:+id,leg:1};if(!st.rec)A.rec();setLeg();cam.x=ME.x;cam.y=ME.y;st.follow=1;st.stack=[['run']]},
+ leg(dv){const n=oRoute(byId(outings,st.run.id)).pts.length-1;st.run.leg=Math.max(1,Math.min(n,st.run.leg+ +dv));setLeg()},
+ endrun(){st.run=null;st.nav=null;if(st.rec)A.rec();st.stack=[];toast(t('ou_ended'))},kind(v){st.kind=v},
  navto(id){const p=byId(pts,id);st.nav={x:p.x,y:p.y,name:p.name,mode:'line'};st.stack=[]},
  rec(){st.wheel=false;if(st.rec){tracks.push({id:++uid,name:st.rec.name,pts:st.rec.pts,show:true});st.rec=null;st.stack=st.stack.filter(s=>s[0]!=='rec');toast(t('t_track_off'))}
    else{const dd=new Date();st.rec={name:`${t('w_track')} ${String(dd.getDate()).padStart(2,'0')}/${String(dd.getMonth()+1).padStart(2,'0')} ${hm()}`,s:0,pts:[[ME.x-60,ME.y+50],[ME.x-20,ME.y+30],[ME.x,ME.y]]};toast(t('t_track_on'))}},
@@ -555,7 +590,7 @@ const A={
  over(){st.over=!st.over},rd(k){st.reads[k]=!st.reads[k]},
  pill(k){const i=st.pills.indexOf(k);i<0?st.pills.push(k):st.pills.splice(i,1)},
 };
-function download(name,kind){st.nomap=false;st.stack=[];st.dl={p:0};const iv=setInterval(()=>{st.dl.p+=10;if(st.dl.p>=100){clearInterval(iv);st.dl=null;maps.push({id:++uid,name,size:kind==='p'?'64 Mo':'1,1 Go',kind});toast(t('t_dl_done'))}hud();place()},450)}
+function download(name,kind){st.nomap=false;st.stack=[];st.dl={p:0};const iv=setInterval(()=>{st.dl.p+=10;if(st.dl.p>=100){clearInterval(iv);st.dl=null;maps.push({id:++uid,name,size:kind==='p'?'64 Mo':'1,1 Go',kind});outings.forEach(o=>o.map=true);toast(t('t_dl_done'))}hud();place()},450)}
 function run(s){const [f,...a]=s.split('|');A[f](...a);draw()}
 app.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b){st.kb=false;run(b.dataset.act)}else if(e.target.id==='wheel'){st.wheel=false;draw()}});
 app.addEventListener('input',e=>{if(e.target.id==='q'){st.q=e.target.value;$('#res').innerHTML=results()}});

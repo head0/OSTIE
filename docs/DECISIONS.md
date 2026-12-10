@@ -475,8 +475,9 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 - D-44: an action no longer needs a menu line; it is on the wheel, which the direction pad and the volume keys also drive.
 - D-64, point 1: the two groups *Actions* and *My data* give way to the wheel and a short menu. Point 4: *Point* on the wheel opens the symbols with the plain point chosen, or the sheet of the point under the crosshair. Point 7: a long press on Volume + opens the wheel instead of the symbols; the rest stays.
 - D-64, points 3, 5, 6, 8 and 9 stay: My position and Search are map buttons, one chosen view for the maps, the narrow Map panel, tracks shown by choice, everything usable with gloves or the direction pad.
-**Mock-up:** [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). It awaits Hugo's validation; nothing is coded from it before.
-**Open, to settle on the mock-up:** the style, *Instrument* or *Plain* (Hugo asked to see both); which eight actions sit on the wheel; the red night theme.
+**Mock-up:** [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). Nothing was coded from it before his validation.
+**First look by Hugo, 10/12/2026:** the wheel is kept, with the map under it darkened more; the style is *Instrument* for its shapes and colours, with the plain font of the other style, which reads better (done in the mock-up).
+**Validated by Hugo on 10/12/2026**, the word *Mission* included ("le reste c'est bon"). Left to try on a phone: the eight actions of the wheel and the red night theme; see D-76 for the mission and the readouts, D-73 and D-74 for the validation.
 
 ### D-72 — Expert mode goes; the mock-up also draws four tools not coded yet · accepted · 10/12/2026
 **Choice (Hugo):**
@@ -498,3 +499,10 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Choice (Hugo):** plan a way to export and import the elements of a mission, "genre un texte à coller et zou": the app turns chosen elements (points, then lines and areas once they exist) into one block of text; the user copies it or sends it through any messaging app; on the other phone, pasting it in OSTIE recreates the elements.
 **Limits:** no server, no account, nothing sent by the app itself: the user carries the text. It is not team mode (D-67): nothing is live, nothing is synchronised.
 **Requirement:** F-30. **Place in the plan:** a block after lines and areas (L1). Its format (how compact, how it is recognised, what happens to an element already on the phone) is settled in a short study at the start of the block; Hugo picks before any code. The file exports of F-18 (GPX, KML, GeoJSON) stay parked.
+
+### D-76 — The mock-up draws a mission, prepared on the phone then followed; field readouts; a chosen accent colour · accepted · 10/12/2026
+**Choice (Hugo, after his first look at the mock-up):**
+1. A mission is prepared on the phone, then followed. The word is **Mission** in both languages (his pick among four; *Sortie* / *Outing* did not convince him). Preparing: a name, a route (one of the user's lines), its points, and a plain line saying whether the map of the area is on the phone, so that nothing depends on the network once out. Following: **Start** begins the track and guides from leg to leg, with the next point, its bearing and distance, what is left, the climb and the estimated arrival.
+2. The readouts are those useful on a hike, a hunt or a reconnaissance: slope at the crosshair, back bearing, angles in mils, sunrise, sunset, moon, estimated walking time. Each is off until chosen.
+3. The accent colour can be chosen among five. In his words it is a gadget: it sits at the very bottom of Settings.
+**Scope:** drawn in the mock-up and validated with it. A mission is close to the sessions of F-16, which D-68 parks: drawing it does not put it in the plan.

@@ -99,6 +99,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 - **Planned on 10/12/2026 (D-75, F-30):** mission elements exported and imported as a text to paste; its block comes after lines and areas, and starts with a short study of the format that Hugo picks from.
 - **The interface mock-up is validated by Hugo on 10/12/2026 (D-73, D-74) and is coded next, before block 2; lines and areas (F-20) come back right after.** What follows in this line was written before (D-62, D-70 to D-72): [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). The style is settled: *Instrument* (D-73). To settle on it: the eight actions of the wheel, the three themes. Nothing is coded from it before he validates it. Checked on 10/12/2026 in a desktop browser at phone sizes only, not on a phone.
+- **Added to the mock-up after Hugo's first look (D-76):** the plain font in the *Instrument* style, a darker map under the wheel, missions (prepared then followed), field readouts, the accent colour. Drawn, not in the plan.
 - Is 0.6 the right hillshade? (D-49: tuned on the phone.)
 - Block 1b (D-58), to judge on the phone: does the dark red measure line on the map, close to the grid's magenta, bother?
 - Block C2c, to confirm on the phone: **SELECT** to change a map's look, left and right for the own see-through value, what stays drawn in lines only.
