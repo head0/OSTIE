@@ -5,6 +5,7 @@ import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -147,7 +148,7 @@ private val ITEM_HEIGHT = 64.dp
 private val MAX_RADIUS = 122.dp
 private val EDGE = 6.dp
 
-/** The wheel around the crosshair, over a light veil; touching the veil closes it. */
+/** The wheel around the crosshair, over a dark veil; touching the veil closes it. */
 @Composable
 fun ActionWheel(
     state: WheelState,
@@ -175,6 +176,8 @@ fun ActionWheel(
                     .size(ITEM_WIDTH, ITEM_HEIGHT)
                     .shadow(6.dp, ITEM_SHAPE)
                     .clip(ITEM_SHAPE)
+                    // A light ring sets each action off the darkened map (D-76).
+                    .border(2.dp, p.ink.copy(alpha = 0.33f), ITEM_SHAPE)
                     .background(if (chosen) p.accent else p.button)
                     .drawBehind {
                         // The *Instrument* edge under each action.

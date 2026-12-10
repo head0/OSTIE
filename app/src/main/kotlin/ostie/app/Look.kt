@@ -42,11 +42,14 @@ internal object Look {
     /** The readout panel of the map: square on the side of its accent edge. */
     val READOUT_SHAPE = RoundedCornerShape(topStart = 4.dp, bottomStart = 4.dp, topEnd = 12.dp, bottomEnd = 12.dp)
 
-    /** Over the map while the wheel is open; touching it closes the wheel. */
-    val VEIL = Color(0x44000000)
+    /** Over the map while the wheel is open, dark enough for the wheel to stand out (D-76); touching it closes the wheel. */
+    val VEIL = Color(0xBB000000)
 
     /** The big line of the readout panel: the position (block I1). */
-    val BIG = 19.sp
+    val BIG = 20.sp
+
+    /** The digits of every panel keep one width, so that a changing figure does not shift (D-76). */
+    const val DIGITS = "tnum"
 
     /** The two sizes of the menu and the panels: lines, buttons and fields; titles and secondary text. */
     val LINE = 16.sp
