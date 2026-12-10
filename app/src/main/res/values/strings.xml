@@ -7,7 +7,6 @@
     <string name="session_save_failed">The session could not be saved. Is the phone storage full?</string>
     <string name="point_name">Point %1$d</string>
     <string name="point_dropped">Point %1$d · %2$s</string>
-    <string name="coming_action">Action \"%1$s\": coming</string>
     <string name="no_map_found">No map yet: open a map file with OSTIE</string>
     <string name="map_copying">Copying the map…</string>
     <string name="map_installed">Map installed</string>

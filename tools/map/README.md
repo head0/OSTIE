@@ -13,13 +13,11 @@ OSTIE reads its maps as **PMTiles files** (D-09, D-23):
 
 ## Build the maps
 
-Without any local tool: *Actions* tab → *Build map* → *Run workflow*. The `luxembourg-map` file is ready a few minutes later in the run's artifacts. The world map is built by the *Build and test* workflow itself, once a month, and packed into the APK.
+Region maps are built in the [OSTIE-Maps](https://github.com/head0/OSTIE-Maps) repository. The world map is built by the *Build and test* workflow itself, once a month, packed into the APK, and opened by a test before the APK is made (`WorldMapTest`).
 
 With `pmtiles` installed locally:
 
 ```bash
-./build-luxembourg.sh                         # Luxembourg, latest Protomaps build
-./build-luxembourg.sh 20261101 out.pmtiles    # a specific build, an output name
 ./build-world.sh ../../app/src/main/assets/map/world.pmtiles   # world map for a local app build
 ./extract.sh 5.9,49.4,6.5,50.2 15 my-area.pmtiles             # any area: bbox, max zoom, output
 ```

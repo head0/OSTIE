@@ -6,7 +6,6 @@
     <string name="session_save_failed">La session n\'a pas pu être enregistrée. Le stockage du téléphone est-il plein ?</string>
     <string name="point_name">Point %1$d</string>
     <string name="point_dropped">Point %1$d · %2$s</string>
-    <string name="coming_action">Action « %1$s » : à venir</string>
     <string name="no_map_found">Pas encore de carte : ouvre un fichier carte avec OSTIE</string>
     <string name="map_copying">Copie de la carte…</string>
     <string name="map_installed">Carte installée</string>
