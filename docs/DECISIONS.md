@@ -483,3 +483,7 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 1. Expert mode is removed. Since D-67 one's own maps are the heart of the app: keeping an area, opening a map file and the map sources are visible to everyone, in *My maps*. The four views of the maps are for everyone. *Over the lock screen* becomes a setting (Android only).
 2. The mock-up draws four tools that are not coded: lines and areas (F-20), import and export of GPX, KML and GeoJSON (F-18), a screen lock against touches in a pocket, and a compass ring with status pills chosen by the user.
 **What it changes:** D-51 and D-64, point 2 (the expert switch and the *Expert ›* line); D-64, point 6 (two views were expert only). Drawing a tool in the mock-up gives it a place in the interface; it does not put it in the plan, and D-68 still decides what is coded and when.
+
+### D-73 — The interface takes the *Instrument* style · accepted · 10/12/2026
+**Choice (Hugo, on the mock-up of D-71):** of the two styles drawn, *Instrument* is kept; *Plain* is dropped.
+**Still open on the mock-up:** which eight actions sit on the wheel; the red night theme. Nothing is coded from the mock-up before Hugo validates the whole.
