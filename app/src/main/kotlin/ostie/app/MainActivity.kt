@@ -971,11 +971,7 @@ class MainActivity : ComponentActivity() {
         )
     }
 
-    private fun copyPlace(place: LatLon) {
-        val text = coordinateFormat.format(place)
-        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OSTIE", text))
-        toast(getString(R.string.position_copied, text))
-    }
+    private fun copyPlace(place: LatLon) = copyText(coordinateFormat.format(place))
 
     // --- Points with a symbol (F-03, D-14) ---
 
