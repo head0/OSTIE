@@ -460,9 +460,9 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 - D-44: an action no longer needs a menu line; it is on the wheel, which the direction pad and the volume keys also drive.
 - D-64, point 1: the two groups *Actions* and *My data* give way to the wheel and a short menu. Point 4: *Point* on the wheel opens the symbols with the plain point chosen, or the sheet of the point under the crosshair. Point 7: a long press on Volume + opens the wheel instead of the symbols; the rest stays.
 - D-64, points 3, 5, 6, 8 and 9 stay: My position and Search are map buttons, one chosen view for the maps, the narrow Map panel, tracks shown by choice, everything usable with gloves or the direction pad.
-**Mock-up:** [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). It awaits Hugo's validation; nothing is coded from it before.
+**Mock-up:** [`mockup/index.html`](mockup/index.html), described in [`INTERFACE-mockup.md`](INTERFACE-mockup.md). Nothing was coded from it before his validation.
 **First look by Hugo, 10/12/2026:** the wheel is kept, with the map under it darkened more; the style is *Instrument* for its shapes and colours, with the plain font of the other style, which reads better (done in the mock-up).
-**Open, to settle on the mock-up:** which eight actions sit on the wheel; the red night theme; see D-73 for the outing and the readouts.
+**Validated by Hugo on 10/12/2026**, the word *Mission* included ("le reste c'est bon"). Left to try on a phone: the eight actions of the wheel and the red night theme; see D-73 for the mission and the readouts.
 
 ### D-72 — Expert mode goes; the mock-up also draws four tools not coded yet · accepted · 10/12/2026
 **Choice (Hugo):**
@@ -470,9 +470,9 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 2. The mock-up draws four tools that are not coded: lines and areas (F-20), import and export of GPX, KML and GeoJSON (F-18), a screen lock against touches in a pocket, and a compass ring with status pills chosen by the user.
 **What it changes:** D-51 and D-64, point 2 (the expert switch and the *Expert ›* line); D-64, point 6 (two views were expert only). Drawing a tool in the mock-up gives it a place in the interface; it does not put it in the plan, and D-68 still decides what is coded and when.
 
-### D-73 — The mock-up draws an outing, prepared on the phone then followed; field readouts; a chosen accent colour · accepted · 10/12/2026
+### D-73 — The mock-up draws a mission, prepared on the phone then followed; field readouts; a chosen accent colour · accepted · 10/12/2026
 **Choice (Hugo, after his first look at the mock-up):**
-1. An outing is prepared on the phone, then followed. Preparing: a name, a route (one of the user's lines), its points, and a plain line saying whether the map of the area is on the phone, so that nothing depends on the network once out. Following: **Start** begins the track and guides from leg to leg, with the next point, its bearing and distance, what is left, the climb and the estimated arrival.
+1. A mission is prepared on the phone, then followed. The word is **Mission** in both languages (his pick among four; *Sortie* / *Outing* did not convince him). Preparing: a name, a route (one of the user's lines), its points, and a plain line saying whether the map of the area is on the phone, so that nothing depends on the network once out. Following: **Start** begins the track and guides from leg to leg, with the next point, its bearing and distance, what is left, the climb and the estimated arrival.
 2. The readouts are those useful on a hike, a hunt or a reconnaissance: slope at the crosshair, back bearing, angles in mils, sunrise, sunset, moon, estimated walking time. Each is off until chosen.
 3. The accent colour can be chosen among five. In his words it is a gadget: it sits at the very bottom of Settings.
-**Scope:** drawn in the mock-up, awaiting his validation like the rest. An outing is close to the sessions of F-16, which D-68 parks: drawing it does not put it in the plan.
+**Scope:** drawn in the mock-up and validated with it. A mission is close to the sessions of F-16, which D-68 parks: drawing it does not put it in the plan.
