@@ -56,6 +56,7 @@ Bon à savoir :
 
 - Le serveur voit quelle zone tu demandes. Le droit de garder ses cartes hors ligne se règle entre toi et son fournisseur : **vérifie ses conditions d'utilisation**.
 - Une telle carte est faite d'images : elle s'affiche telle quelle, mais la recherche ne trouve pas ses noms de lieux, et elle n'a pas de relief.
+- Si le réseau tombe pendant la découpe, les tuiles qui ne sont pas arrivées sont redemandées une fois à la fin. S'il en manque encore, la carte est installée quand même et OSTIE dit *Carte installée avec des trous : N tuiles sur M manquent* : ces parties restent vides. Supprime-la et redécoupe-la avec du réseau.
 - Plus de 20 000 tuiles d'un coup, c'est refusé : demande moins de détail, ou une zone plus petite.
 - **X · Oublier** retire une source de la liste. Les cartes déjà découpées restent.
 

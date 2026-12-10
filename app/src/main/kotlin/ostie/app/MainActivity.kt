@@ -367,8 +367,9 @@ class MainActivity : ComponentActivity() {
             maps,
             ::seenArea,
             { pickMap.launch(arrayOf("*/*")) },
-            onInstalled = {
-                toast(getString(R.string.map_installed))
+            onInstalled = { notice ->
+                // A cut with holes says so, and long enough to be read (D-63, audit finding 6).
+                if (notice == null) toast(getString(R.string.map_installed)) else toast(notice, Toast.LENGTH_LONG)
                 loadStyle(moveToMap = true)
             },
             onChanged = { loadStyle(moveToMap = false) },

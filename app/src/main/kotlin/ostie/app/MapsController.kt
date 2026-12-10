@@ -34,7 +34,7 @@ class MapsController(
     private val maps: MapFiles,
     private val view: () -> SeenArea?,
     private val pickFile: () -> Unit,
-    private val onInstalled: suspend () -> Unit,
+    private val onInstalled: suspend (notice: String?) -> Unit,
     /** The order of the maps changed or one was deleted: draw again, without moving the view. */
     private val onChanged: suspend () -> Unit,
     /** Expert mode (D-51): read each time the list opens. */
@@ -283,7 +283,7 @@ class MapsController(
                         } else {
                             // The map is there; the list says what did not arrive and one line fetches it.
                             state = null
-                            onInstalled()
+                            onInstalled(null)
                             open(text(R.string.map_partial, partNames(outcome.missing)))
                         }
                     }
@@ -363,17 +363,26 @@ class MapsController(
                             ChooserState.Downloading(name, it.coerceAtMost(1f))
                     }
                 onScreen.await("Map $name")
-                when (result) {
-                    AreaCutter.Result.INSTALLED -> installed()
+                when (result.result) {
+                    AreaCutter.Result.INSTALLED ->
+                        installed(
+                            if (result.missing >
+                                0
+                            ) {
+                                text(R.string.map_cut_missing, result.missing, result.total)
+                            } else {
+                                null
+                            },
+                        )
                     AreaCutter.Result.NOTHING -> state = cutting.copy(message = text(R.string.source_no_answer))
                     AreaCutter.Result.FAILED -> state = cutting.copy(message = text(R.string.map_download_failed))
                 }
             }
     }
 
-    private suspend fun installed() {
+    private suspend fun installed(notice: String? = null) {
         state = null
-        onInstalled()
+        onInstalled(notice)
     }
 
     /** While the screen is open, buttons drive it. `false` for a key it has no use for. */
