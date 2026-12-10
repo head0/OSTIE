@@ -1,6 +1,6 @@
 # The interface mock-up
 
-*10/12/2026. The mock-up D-62 asks for, redone after D-67: [`mockup/index.html`](mockup/index.html). It awaits Hugo's validation; nothing is coded from it before. Decisions: D-70, D-71, D-72. What the app does today: [`INTERFACE-today.md`](INTERFACE-today.md). No earlier mock-up existed in the repository: D-64 was a list of choices, which this page starts from.*
+*10/12/2026. The mock-up D-62 asks for, redone after D-67: [`mockup/index.html`](mockup/index.html). It awaits Hugo's validation; nothing is coded from it before. Decisions: D-70 to D-73. What the app does today: [`INTERFACE-today.md`](INTERFACE-today.md). No earlier mock-up existed in the repository: D-64 was a list of choices, which this page starts from.*
 
 ## Opening it
 
@@ -23,9 +23,10 @@ The map is a drawing made by the page: no real place, no tile server. Readouts (
 | Search | Search button | Text or large digits; places by kind around the crosshair (F-29); my points; coordinates |
 | Map panel | Map button, Volume − long | The view (Map, Photo, Lines over photo, See-through photo, in steps of 10 %), grid, relief, contours, compass ring |
 | My maps | Menu, Map panel | On the phone (update, show first, delete), ready-made regions, my own maps (open a map file, sources, add a source) |
+| Outings | Menu | Prepare: name, route (one of my lines), points, whether the map of the area is on the phone, length, climb and walking time, **Start**. Follow: the track starts, guiding from leg to leg, what is left, estimated arrival, **End the outing** (D-73) |
 | My points, tracks and drawings | Menu | Three lists with distance and bearing from the crosshair and an eye per line; a sheet per object |
 | Import, export | Menu | Pick what comes in from a GPX, KML or GeoJSON file; export everything |
-| Settings | Menu | Theme, position format, language, what is shown on the map (pills, readouts), volume keys and over the lock screen (Android only), about |
+| Settings | Menu | Theme, position format, language, what is shown on the map (pills, readouts), volume keys and over the lock screen (Android only), angles in degrees or mils, about, and at the very bottom the accent colour |
 | Screen lock | Menu | Black screen with time, own position, battery; hold to come back |
 | First start | Menu › Replay the first start | No map: *My maps* opens on the regions |
 
@@ -54,8 +55,9 @@ OsmAnd's pages on map buttons and quick actions were read; Organic Maps and Locu
 - **Changed (D-72):** no expert mode; the four views and one's own maps are for everyone.
 - **New:** zoom buttons; places by kind and the route along paths (F-28, F-29); lines and areas, import and export, screen lock, compass ring and pills (drawn, not planned: D-72); two styles and a red night theme to choose from; iPhone safe areas (D-70).
 - **After Hugo's first look (10/12/2026):** *Instrument* keeps its shapes and colours and takes the plain font; the map under the wheel is darker. *Plain* stays in the mock-up for comparison.
-- **Still open:** preparing an outing then following it, and the readouts most useful on a hike, a hunt or a reconnaissance (asked, not drawn yet); the eight actions of the wheel; the long press on volume keys on the Galaxy S7 (D-64); the SOS gesture is out of scope (D-67).
+- **Added at Hugo's request (D-73):** outings; readouts for the field (slope, back bearing, mils, sunrise, moon); the accent colour.
+- **Still open:** the eight actions of the wheel; the long press on volume keys on the Galaxy S7 (D-64); the SOS gesture is out of scope (D-67).
 
 ## Limits of the mock-up
 
-Checked in a desktop browser at phone sizes (640 × 360, 844 × 390, both orientations, three themes, two styles), not on a phone. The route along paths is a drawn bend, not a computed route. Downloads, files and the clipboard are simulated. The direction pad moves through the buttons in reading order, not by position on screen.
+Checked in a desktop browser at phone sizes (640 × 360, 844 × 390, both orientations, three themes, two styles), not on a phone. The route along paths is a drawn bend, not a computed route. In an outing, the next leg is chosen by hand; reaching a point does not move on by itself. Walking time is 4 km/h plus one hour per 600 m of climb. Sun and moon values are fixed texts. Downloads, files and the clipboard are simulated. The direction pad moves through the buttons in reading order, not by position on screen.
