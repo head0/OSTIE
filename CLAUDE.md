@@ -32,7 +32,7 @@ Each Claude Code session works on its own branch and does not see the other sess
 ## Scope
 
 - Every task ends in something Hugo can verify: a passing test, a map package that opens in a viewer, a conversion matching reference values.
-- Team mode, push-to-talk and mesh: no code until there are two real devices and the Heltec boards (`docs/BRIEF.md`). Specs and test vectors only.
+- Team mode, push-to-talk and mesh: shelved by D-67. Their specs, formats and test vectors stay as they are; no code is written for them (`docs/BRIEF.md`).
 - Decisions that are expensive to reverse wait for Hugo's OK before any code depends on them.
 
 ## Working with Hugo

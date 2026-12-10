@@ -448,3 +448,18 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Same repository:** OSTIE changes course; no new repository, no new name.
 **Team mode is shelved:** shared positions, push-to-talk and the mesh radio leave the plan. Their specifications, formats and test vectors stay in the repository as they are, so that coming back costs nothing. No code is written for them.
 **What it changes:** `docs/BRIEF.md`, `docs/specification.md` and `docs/PLAN-phase2.md` still describe the former course; they are rewritten in a block of their own, which Hugo validates. The blocks about the map, one's own maps and the track stay valid.
+
+### D-68 — What stays of solo mode under the new course: the map tools and the track; four functions parked · accepted · 10/12/2026
+**Context:** D-67 left the list of "tools that go with a map" to settle while `BRIEF.md`, `specification.md` and `PLAN-phase2.md` were rewritten. The rewriting session proposed a list from the specification and the backlog.
+**Choice (Hugo, on a question card):**
+- **Kept:** the tools already done (measure, bearing, elevation profile, line of sight, points and symbols, search, grid, one's own maps) and **the track recorded with the screen off, then shown again** (block 2, F-02).
+- **Parked, to `BACKLOG.md`:** lines and areas (block 6, F-20), several sessions (block 7, F-16), giving a session as a file (block 8, F-18), GPX/KML/GeoJSON import and export (block 9, F-18). Not refused: each comes back with a word from Hugo.
+- **Shelved with team mode (D-67):** the private or shared switch (block 4, F-17) and the session log screen (block 5, F-22), which served sharing and radio traffic first. Their formats and core code stay.
+**What it changes:** D-60's scope of "solo mode complete" (blocks 2, 4 to 9) becomes block 2 alone. The first-launch choice between solo and team of D-51 has nothing left to choose and is dropped; the expert switch of D-51 stays.
+
+### D-69 — Order of the new course: the track, then more map, then routing and places by kind · accepted · 10/12/2026
+**Choice (Hugo, on a question card):**
+1. Block 2 (the track) first; then the other regions, C5 (France by regions), C3 (Metz – Luxembourg and Provence relief), C9 (other countries) (F-27).
+2. Nothing more for now; **after that, routing (F-28) and places found by kind (F-29)**, Hugo's "a puis B + C".
+3. Routing and places each start with a study ending in an ADR (engine, data, size, speed on the Galaxy S7); Hugo picks before any code.
+**Refines** D-16, which kept route calculation out: a route along paths and roads computed on the phone is now in scope, after C9. **Replaces** the order of D-60. The interface rethink (D-62, D-64) keeps waiting for Hugo's mock-up and goes in at the next free place once he validates it.

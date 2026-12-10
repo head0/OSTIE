@@ -74,3 +74,7 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 | An MBTiles with more than 500,000 tiles is refused, and one whose single tile is larger than 2 MB reads as damaged (the window Android's SQLite reads a row through) | Raise the count once a large file is timed on the S7; read large tiles in pieces with `substr()` | Block C7b, 10/12/2026 |
 | Converting an MBTiles asks for free space of twice the file: it is copied first (Android's SQLite needs a real file) and the map is written beside it | Read the database straight from the file when the picker gives a real path | Block C7b, 10/12/2026 |
 | An MBTiles with no `bounds` gets the area of its tiles at its lowest zoom, which can be larger than the area really covered | Take the finest zoom instead, or the union of all zooms | Block C7b, 10/12/2026 |
+| Lines and areas with a name and a colour, drawn with the buttons (F-20; was block 6) | Parked by D-68: not among the tools Hugo kept for the new course | D-68, 10/12/2026 |
+| Several sessions: create, name, open (F-16; was block 7) | Parked by D-68 | D-68, 10/12/2026 |
+| Giving a session as one `.ostie` file, imported on another install (F-18, D-47; was block 8) | Parked by D-68 | D-68, 10/12/2026 |
+| GPX, KML and GeoJSON, in and out, lines and areas included (F-18, F-20; was block 9) | Parked by D-68 | D-68, 10/12/2026 |
