@@ -2,12 +2,14 @@ package ostie.app
 
 import android.view.KeyEvent
 import ostie.core.AuthorId
+import ostie.core.Colours
 import ostie.core.Fields
 import ostie.core.HybridClock
 import ostie.core.Kinds
 import ostie.core.LinePath
 import ostie.core.MapObject
 import ostie.core.Session
+import ostie.core.Shapes
 import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.LatLon
 import kotlin.test.Test
@@ -196,6 +198,13 @@ class LibraryTest {
 
                 override fun delete(o: MapObject) {
                     session.delete(o.id)
+                }
+
+                override fun recolour(
+                    o: MapObject,
+                    colour: String,
+                ) {
+                    session.update(o.id, mapOf(Fields.COLOUR to colour))
                 }
 
                 override fun hiddenChanged() {
@@ -392,5 +401,80 @@ class LibraryTest {
         lib.select(0)
         assertEquals(LibraryScreen.Formats(place), lib.screen)
         assertEquals(0, lib.selected)
+    }
+
+    private fun shape(
+        kind: String,
+        name: String,
+        vararg places: LatLon,
+    ) = Shapes.save(session, kind, name, Colours.RED, places.toList())
+
+    @Test
+    fun L1b_linesAndAreasHaveTheirOwnTabWithLengthAndSurface() {
+        val line = shape(Kinds.LINE, "Line 1", LatLon(49.801, 6.30), LatLon(49.802, 6.30))
+        val area = shape(Kinds.AREA, "Area 1", LatLon(49.81, 6.30), LatLon(49.82, 6.30), LatLon(49.82, 6.31))
+        point("Point 1", 49.80, 6.30)
+        session.createObject(Kinds.TRACK, mapOf(Fields.NAME to "Track 1"))
+
+        assertEquals(listOf(LibraryTab.POINTS, LibraryTab.TRACKS, LibraryTab.SHAPES), LibraryTab.entries)
+        val list = items(LibraryTab.SHAPES)
+        assertEquals(listOf(line, area), list.map { it.id })
+        assertEquals(111.0, list[0].length!!, 1.0)
+        assertNull(list[0].surface)
+        // An area: its outline, closing side included, and its surface.
+        assertTrue(list[1].length!! > 2_000)
+        assertEquals(1_112.0 * 720.0 / 2, list[1].surface!!, 10_000.0)
+        assertEquals(Colours.RED, list[1].colour)
+        // Nothing else lists them.
+        assertEquals(emptyList(), items(LibraryTab.POINTS).filter { it.id == line || it.id == area })
+        assertTrue(
+            textOf(R.string.tab_shapes)!!.isNotBlank() && textOf(R.string.tab_shapes, "values-fr")!!.isNotBlank(),
+        )
+    }
+
+    @Test
+    fun L1b_theSheetOfALineOrAnArea() {
+        assertEquals(
+            listOf("See on the map", "Rename", "Colour", "On the map", "Delete"),
+            sheetActions(LibraryTab.SHAPES, canDelete = true).map { textOf(it.label) },
+        )
+        assertFalse(SheetAction.DELETE in sheetActions(LibraryTab.SHAPES, canDelete = false))
+    }
+
+    @Test
+    fun L1b_withKeysOnlyALineIsRecolouredHiddenRenamedAndDeleted() {
+        val line = shape(Kinds.LINE, "Line 1", LatLon(49.801, 6.30), LatLon(49.802, 6.30))
+        lib.openMenu()
+        // My points and tracks, right twice to Lines and areas, its first line; Colour is the third line.
+        keys(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(LibraryScreen.Lists(LibraryTab.SHAPES), lib.screen)
+        keys(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(LibraryScreen.Sheet(line, LibraryTab.SHAPES, LibraryScreen.Lists(LibraryTab.SHAPES)), lib.screen)
+        keys(
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+        )
+        assertEquals(
+            Colours.YELLOW,
+            session
+                .state()
+                .objects
+                .getValue(line)
+                .colour,
+        )
+        // On the map: no.
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(setOf(line), lib.hidden)
+        // Delete, with the same question as a point.
+        keys(
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_DPAD_RIGHT,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+        )
+        assertFalse(line in session.state().objects)
+        assertEquals(LibraryScreen.Lists(LibraryTab.SHAPES), lib.screen)
     }
 }

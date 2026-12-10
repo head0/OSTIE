@@ -7,6 +7,7 @@ import ostie.core.Kinds
 import ostie.core.LinePath
 import ostie.core.MapObject
 import ostie.core.ObjectId
+import ostie.core.Shapes
 import ostie.core.grid.LatLon
 import ostie.core.grid.UtmProjection
 import kotlin.math.roundToInt
@@ -25,10 +26,18 @@ enum class ShortMenuLine(
 }
 
 enum class LibraryTab(
-    val kind: String,
+    val kinds: Set<String>,
 ) {
-    POINTS(Kinds.POI),
-    TRACKS(Kinds.TRACK),
+    POINTS(setOf(Kinds.POI)),
+    TRACKS(setOf(Kinds.TRACK)),
+
+    /** Lines and areas drawn by hand (block L1). */
+    SHAPES(setOf(Kinds.LINE, Kinds.AREA)),
+    ;
+
+    companion object {
+        fun of(kind: String): LibraryTab = entries.firstOrNull { kind in it.kinds } ?: POINTS
+    }
 }
 
 /** One line of a list: what it shows of the object. Distances in metres, bearing in degrees. */
@@ -40,9 +49,13 @@ data class LibraryItem(
     /** From the crosshair to the point, or to the start of the track; `null` for a track with no point yet. */
     val distance: Double?,
     val bearing: Int?,
-    /** A track's length. */
+    /** The length of a track or a line, the outline of an area. */
     val length: Double?,
     val shown: Boolean,
+    /** An area's surface, in square metres. */
+    val surface: Double? = null,
+    /** A line's or an area's colour, one of the format's. */
+    val colour: String? = null,
 )
 
 /** Where a point is, or the line of a track. */
@@ -67,7 +80,7 @@ fun libraryItems(
     hidden: Set<ObjectId>,
 ): List<LibraryItem> =
     objects
-        .filter { it.kind == tab.kind }
+        .filter { it.kind in tab.kinds }
         // A point without a place cannot be shown, nor gone to: it stays out of the list.
         .mapNotNull { o ->
             val places = placesOf(o)
@@ -80,8 +93,15 @@ fun libraryItems(
                 glyph = o.fields[Fields.GLYPH],
                 distance = first?.let { UtmProjection.distanceMeters(from, it) },
                 bearing = first?.let { bearing(from, it).roundToInt() % 360 },
-                length = if (tab == LibraryTab.TRACKS) length(places) else null,
+                length =
+                    when (tab) {
+                        LibraryTab.POINTS -> null
+                        LibraryTab.TRACKS -> length(places)
+                        LibraryTab.SHAPES -> Shapes.length(places, closed = o.kind == Kinds.AREA)
+                    },
                 shown = o.id !in hidden,
+                surface = if (o.kind == Kinds.AREA) Shapes.surface(places) else null,
+                colour = if (tab == LibraryTab.SHAPES) o.colour else null,
             )
         }.sortedBy { it.distance ?: Double.MAX_VALUE }
 
@@ -95,6 +115,9 @@ enum class SheetAction(
     SEE_ON_MAP(R.string.see_on_map),
     SYMBOL(R.string.change_symbol),
     RENAME(R.string.rename),
+
+    /** A line or an area: each press, the next of the format's colours. */
+    COLOUR(R.string.draw_colour),
     COPY_POSITION(R.string.copy_the_position),
     ON_MAP(R.string.on_the_map),
     DELETE(R.string.delete),
@@ -122,6 +145,14 @@ fun sheetActions(
                     SheetAction.ON_MAP,
                     SheetAction.SEE_ON_MAP,
                     SheetAction.RENAME,
+                    SheetAction.DELETE,
+                )
+            LibraryTab.SHAPES ->
+                listOf(
+                    SheetAction.SEE_ON_MAP,
+                    SheetAction.RENAME,
+                    SheetAction.COLOUR,
+                    SheetAction.ON_MAP,
                     SheetAction.DELETE,
                 )
         }

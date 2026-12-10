@@ -138,7 +138,13 @@ private fun ColumnScope.ListScreen(
 ) {
     val points = lib.items(LibraryTab.POINTS)
     val tracks = lib.items(LibraryTab.TRACKS)
-    val items = if (tab == LibraryTab.POINTS) points else tracks
+    val shapes = lib.items(LibraryTab.SHAPES)
+    val items =
+        when (tab) {
+            LibraryTab.POINTS -> points
+            LibraryTab.TRACKS -> tracks
+            LibraryTab.SHAPES -> shapes
+        }
     Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         Tab(
             stringResource(R.string.tab_points, points.size),
@@ -148,6 +154,10 @@ private fun ColumnScope.ListScreen(
             stringResource(R.string.tab_tracks, tracks.size),
             tab == LibraryTab.TRACKS,
         ) { lib.setTab(LibraryTab.TRACKS) }
+        Tab(
+            stringResource(R.string.tab_shapes, shapes.size),
+            tab == LibraryTab.SHAPES,
+        ) { lib.setTab(LibraryTab.SHAPES) }
     }
     if (items.isEmpty()) {
         BasicText(stringResource(R.string.nothing_yet), style = smallStyle(), modifier = Modifier.padding(14.dp))
@@ -169,7 +179,12 @@ private fun ColumnScope.ListScreen(
                         i == lib.selected,
                         { lib.choose(i) },
                         it.name,
-                        sub = listOfNotNull(it.length?.let(::formatDistance), where).joinToString(" · "),
+                        sub =
+                            listOfNotNull(
+                                it.surface?.let(::formatSurface),
+                                it.length?.let(::formatDistance),
+                                where,
+                            ).joinToString(" · "),
                         modifier = Modifier.weight(1f),
                         below = false,
                     ) {
@@ -179,6 +194,8 @@ private fun ColumnScope.ListScreen(
                             val image =
                                 remember(symbol, glyph) { SymbolIcons.bitmap(symbol, glyph, density).asImageBitmap() }
                             Image(image, contentDescription = null, modifier = Modifier.size(30.dp).likeTheMap())
+                        } else if (it.colour != null) {
+                            ShapeIcon(it.surface != null, it.colour)
                         } else {
                             Icon(R.drawable.ic_track)
                         }
@@ -216,8 +233,20 @@ private fun ColumnScope.SheetScreen(
     fromMe: (LatLon) -> Pair<Double, Int>?,
 ) {
     val places = placesOf(o)
+    val area = o.kind == ostie.core.Kinds.AREA
     val big =
-        if (o.kind == LibraryTab.TRACKS.kind) formatDistance(length(places)) else places.firstOrNull()?.let(position)
+        when (LibraryTab.of(o.kind)) {
+            LibraryTab.POINTS -> places.firstOrNull()?.let(position)
+            LibraryTab.TRACKS -> formatDistance(length(places))
+            LibraryTab.SHAPES ->
+                listOfNotNull(
+                    ostie.core.Shapes
+                        .surface(places)
+                        .takeIf { area }
+                        ?.let(::formatSurface),
+                    formatDistance(ostie.core.Shapes.length(places, closed = area)),
+                ).joinToString(" · ")
+        }
     big?.let {
         BasicText(
             it,
@@ -225,7 +254,7 @@ private fun ColumnScope.SheetScreen(
             modifier = Modifier.padding(horizontal = 14.dp),
         )
     }
-    if (o.kind == LibraryTab.POINTS.kind) {
+    if (LibraryTab.of(o.kind) == LibraryTab.POINTS) {
         places.firstOrNull()?.let(fromMe)?.let { (d, b) ->
             BasicText(
                 stringResource(R.string.from_me, formatDistance(d), b),
@@ -247,6 +276,7 @@ private fun ColumnScope.SheetScreen(
                         when (action) {
                             SheetAction.ON_MAP -> if (o.id in lib.hidden) no else yes
                             SheetAction.SYMBOL, SheetAction.RENAME -> "›"
+                            SheetAction.COLOUR -> stringResource(colourLabel(o.colour))
                             else -> null
                         },
                     colour = if (action == SheetAction.DELETE) Look.ERROR else Look.TEXT,
@@ -594,3 +624,15 @@ private fun Modifier.lineBelow() =
 private fun lineStyle() = TextStyle(color = Look.TEXT, fontSize = Look.LINE, fontFeatureSettings = Look.DIGITS)
 
 private fun smallStyle() = TextStyle(color = Look.MUTED, fontSize = Look.SMALL, fontFeatureSettings = Look.DIGITS)
+
+/** A line or an area in its own colour, filtered like the map at night. */
+@Composable
+private fun ShapeIcon(
+    area: Boolean,
+    colour: String,
+) = Image(
+    painterResource(if (area) R.drawable.ic_area else R.drawable.ic_line),
+    null,
+    Modifier.size(26.dp).likeTheMap(),
+    colorFilter = ColorFilter.tint(Color(android.graphics.Color.parseColor(colourHex(colour)))),
+)

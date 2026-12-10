@@ -258,4 +258,8 @@
     <string name="colour_purple">purple</string>
     <string name="colour_black">black</string>
     <string name="colour_white">white</string>
+    <string name="wheel_keep_as_line">Keep as a line</string>
+    <string name="tab_shapes">Lines %1$d</string>
+    <string name="shape_deleted">Deleted: %1$s</string>
+    <string name="kept_as_line">Kept: %1$s, in My points and tracks, tab Lines</string>
 </resources>
