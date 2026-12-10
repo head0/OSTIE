@@ -6,6 +6,7 @@ import ostie.core.Fields
 import ostie.core.HybridClock
 import ostie.core.Kinds
 import ostie.core.LinePath
+import ostie.core.MapObject
 import ostie.core.Session
 import ostie.core.grid.LatLon
 import kotlin.test.Test
@@ -145,5 +146,125 @@ class LibraryTest {
             assertTrue(textOf(id)!!.isNotBlank())
             assertTrue(textOf(id, "values-fr")!!.isNotBlank())
         }
+    }
+
+    private val did = mutableListOf<String>()
+    private val lib =
+        LibraryController(
+            { session },
+            object : LibraryController.Host {
+                override fun crosshair() = crosshair
+
+                override fun bearing(
+                    from: LatLon,
+                    to: LatLon,
+                ) = 0.0
+
+                override fun openMaps() {
+                    did += "maps"
+                }
+
+                override fun openAllActions() {
+                    did += "all"
+                }
+
+                override fun goThere(place: LatLon) {
+                    did += "go"
+                }
+
+                override fun seeOnMap(places: List<LatLon>) {
+                    did += "see"
+                }
+
+                override fun changeSymbol(point: MapObject) {
+                    did += "symbol"
+                }
+
+                override fun copy(place: LatLon) {
+                    did += "copy"
+                }
+
+                override fun rename(
+                    o: MapObject,
+                    name: String,
+                ) {
+                    session.update(o.id, mapOf(Fields.NAME to name))
+                }
+
+                override fun delete(o: MapObject) {
+                    session.delete(o.id)
+                }
+
+                override fun hiddenChanged() {
+                    did += "redraw"
+                }
+            },
+        )
+
+    private fun keys(vararg codes: Int) = codes.forEach { lib.handleKey(it) }
+
+    @Test
+    fun withKeysOnlyAPointIsFoundRenamedAndDeleted() {
+        val near = point("Near", 49.801, 6.30)
+        val far = point("Far", 49.90, 6.30)
+        lib.openMenu()
+        // My points and tracks, then the second point of the list, then its sheet.
+        keys(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(LibraryScreen.Sheet(far, LibraryTab.POINTS, LibraryScreen.Lists(LibraryTab.POINTS)), lib.screen)
+
+        // Rename is the fourth line; letters are left to the text field.
+        keys(
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+        )
+        assertFalse(lib.handleKey(KeyEvent.KEYCODE_A))
+        lib.setName("  Summit ")
+        keys(KeyEvent.KEYCODE_ENTER)
+        assertEquals("Summit", session.state().objects[far]?.name)
+        assertTrue(lib.screen is LibraryScreen.Sheet)
+
+        // Delete, the last line: the question opens on Cancel, so a slip of A deletes nothing.
+        repeat(5) { keys(KeyEvent.KEYCODE_DPAD_DOWN) }
+        keys(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertTrue(far in session.state().objects)
+        keys(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_DPAD_RIGHT, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertFalse(far in session.state().objects)
+        assertEquals(LibraryScreen.Lists(LibraryTab.POINTS), lib.screen)
+
+        // Back twice: the short menu, then the map.
+        keys(KeyEvent.KEYCODE_BACK)
+        assertEquals(LibraryScreen.Menu, lib.screen)
+        assertEquals(ShortMenuLine.MY_THINGS.ordinal, lib.selected)
+        keys(KeyEvent.KEYCODE_BUTTON_B)
+        assertNull(lib.screen)
+        assertTrue(near in session.state().objects)
+    }
+
+    @Test
+    fun theEyeHidesOneObjectOrAllOfThem() {
+        val a = point("A", 49.801, 6.30)
+        val b = point("B", 49.802, 6.30)
+        lib.openMenu()
+        keys(KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_BUTTON_X)
+        assertEquals(setOf(a), lib.hidden)
+        // The line after the objects hides all of them, then shows them all again.
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(setOf(a, b), lib.hidden)
+        keys(KeyEvent.KEYCODE_BUTTON_X)
+        assertEquals(emptySet(), lib.hidden)
+        assertEquals(3, did.count { it == "redraw" })
+        // Right goes to the tracks.
+        keys(KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(LibraryScreen.Lists(LibraryTab.TRACKS), lib.screen)
+    }
+
+    @Test
+    fun theShortMenuOpensMyMapsAndTheMenuOfAllActions() {
+        lib.openMenu()
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(listOf("maps", "all"), did)
     }
 }
