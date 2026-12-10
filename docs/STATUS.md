@@ -90,7 +90,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 - Is 0.6 the right hillshade? (D-49: tuned on the phone.)
 - Block 1b (D-58), to judge on the phone: does the dark red measure line on the map, close to the grid's magenta, bother?
 - Block C2c, to confirm on the phone: **SELECT** to change a map's look, left and right for the own see-through value, what stays drawn in lines only.
-- One's own maps and imagery (D-54, proposed; [ADR 0005](adr/0005-maps-from-outside.md)): may the guide name the open addresses of aerial photos (IGN, Luxembourg) as examples of sources? No imagery in the catalogue for now? An MBTiles file and an ATAK source file as the two ways in?
+- One's own maps and imagery (D-54, proposed; [ADR 0005](adr/0005-maps-from-outside.md)): the guide may name the open addresses of aerial photos (IGN, Luxembourg) as examples, and the app never fills one in: the user copies and pastes it (settled on 10/12/2026, D-65). Still open: no imagery in the catalogue for now? An MBTiles file and an ATAK source file as the two ways in?
 
 - The floor device: D-18 names the Galaxy S7, which is to be replaced (`NEXT.md`). Not chosen on 08/12/2026 (D-46): the phase-2 blocks are tested on Hugo's Galaxy S7, and the budgets of D-18 stay unmeasured.
 
