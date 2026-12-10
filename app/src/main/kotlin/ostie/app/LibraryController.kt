@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import ostie.core.MapObject
 import ostie.core.ObjectId
 import ostie.core.Session
+import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.LatLon
 
 /** The screens of the short menu (block I2), each one step from the one it goes back to. */
@@ -35,6 +36,19 @@ sealed interface LibraryScreen {
 
     /** The Map panel (block I3): the view, the photo's percent, grid, relief, contours. */
     data object Layers : LibraryScreen
+
+    /** Settings (block I4): theme, position format, grid, over the lock screen, volume keys, about. */
+    data object Settings : LibraryScreen
+
+    /** A page of text opened from a line of Settings. */
+    data class Note(
+        val line: SettingLine,
+    ) : LibraryScreen
+
+    /** The position of `place` in every format (F-23): A copies the one selected, X makes it the one shown. */
+    data class Formats(
+        val place: LatLon,
+    ) : LibraryScreen
 }
 
 /**
@@ -85,6 +99,16 @@ class LibraryController(
 
         /** *Keep this area offline*: cut what the screen shows out of a source. */
         fun keepArea()
+
+        /** Settings, and a change made in them. */
+        fun settings(): AppSettings
+
+        fun setSettings(s: AppSettings)
+
+        /** Puts a text on the clipboard, ready to paste in a message. */
+        fun copyText(text: String)
+
+        fun version(): String
     }
 
     var screen by mutableStateOf<LibraryScreen?>(null)
@@ -112,6 +136,45 @@ class LibraryController(
     private var changes by mutableStateOf(0)
 
     fun layers(): MapLayers = changes.let { host.layers() }
+
+    fun settings(): AppSettings = changes.let { host.settings() }
+
+    fun crosshair(): LatLon? = host.crosshair()
+
+    fun version(): String = host.version()
+
+    private fun setSettings(a: AppSettings) {
+        host.setSettings(a)
+        changes++
+    }
+
+    /** Settings, on the theme in use. */
+    fun openSettings() =
+        show(LibraryScreen.Settings, settingLines().indexOf(SettingLine.ThemeLine(host.settings().theme)))
+
+    /** The position formats of a place, on the format the app shows. */
+    fun openFormats(place: LatLon) = show(LibraryScreen.Formats(place), host.settings().format.ordinal)
+
+    /** Touching a line that is only chosen, not done: a format before Copy or Show. */
+    fun select(index: Int) {
+        selected = index
+    }
+
+    /** Copies the position in the selected format, and closes. */
+    fun copyFormat() {
+        val s = screen as? LibraryScreen.Formats ?: return
+        val format = CoordinateFormat.entries.getOrNull(selected) ?: return
+        close()
+        host.copyText(format.format(s.place))
+    }
+
+    /** Makes the selected format the one the app shows, and closes. */
+    fun showFormat() {
+        if (screen !is LibraryScreen.Formats) return
+        val format = CoordinateFormat.entries.getOrNull(selected) ?: return
+        close()
+        setSettings(host.settings().copy(format = format))
+    }
 
     private fun setLayers(l: MapLayers) {
         host.setLayers(l)
@@ -180,6 +243,9 @@ class LibraryController(
             is LibraryScreen.Rename -> showSheet(s.sheet, SheetAction.RENAME)
             is LibraryScreen.Confirm -> showSheet(s.sheet, SheetAction.DELETE)
             LibraryScreen.Layers -> close()
+            LibraryScreen.Settings -> show(LibraryScreen.Menu, ShortMenuLine.SETTINGS.ordinal)
+            is LibraryScreen.Note -> show(LibraryScreen.Settings, settingLines().indexOf(s.line))
+            is LibraryScreen.Formats -> close()
         }
     }
 
@@ -190,6 +256,7 @@ class LibraryController(
                 when (ShortMenuLine.entries.getOrNull(selected)) {
                     ShortMenuLine.MY_THINGS -> show(LibraryScreen.Lists(LibraryTab.POINTS))
                     ShortMenuLine.MY_MAPS -> host.openMaps()
+                    ShortMenuLine.SETTINGS -> openSettings()
                     ShortMenuLine.ALL_ACTIONS -> host.openAllActions()
                     null -> Unit
                 }
@@ -235,6 +302,19 @@ class LibraryController(
                     null -> Unit
                 }
             }
+            LibraryScreen.Settings -> {
+                val a = host.settings()
+                when (val line = settingLines().getOrNull(selected)) {
+                    is SettingLine.ThemeLine -> setSettings(a.copy(theme = line.theme))
+                    is SettingLine.Format -> setSettings(a.copy(format = line.format))
+                    SettingLine.Grid -> setSettings(a.copy(grid = !a.grid))
+                    SettingLine.OverLock -> setSettings(a.copy(overLock = !a.overLock))
+                    SettingLine.VolumeKeys, SettingLine.About -> show(LibraryScreen.Note(line))
+                    null -> Unit
+                }
+            }
+            is LibraryScreen.Note -> Unit
+            is LibraryScreen.Formats -> copyFormat()
             is LibraryScreen.Confirm -> {
                 if (selected == 0) return back()
                 objectOf(s.sheet.id)?.let(host::delete)
@@ -268,7 +348,7 @@ class LibraryController(
                     else -> Unit
                 }
             ListKey.Confirm -> confirm()
-            ListKey.Eye -> eye(selected)
+            ListKey.Eye -> if (s is LibraryScreen.Formats) showFormat() else eye(selected)
             ListKey.Back -> back()
             ListKey.Close -> close()
         }
@@ -334,6 +414,9 @@ class LibraryController(
             is LibraryScreen.Rename -> 0
             is LibraryScreen.Confirm -> 2
             LibraryScreen.Layers -> layerLines(host.layers()).size
+            LibraryScreen.Settings -> settingLines().size
+            is LibraryScreen.Note -> 0
+            is LibraryScreen.Formats -> CoordinateFormat.entries.size
         }
 
     /** Left and right on the photo's percent, or its − and + buttons: by 10 %, from 10 % to 90 %. */

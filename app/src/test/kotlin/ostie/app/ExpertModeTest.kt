@@ -46,6 +46,18 @@ class ExpertModeTest {
     }
 
     @Test
+    fun I4_aFreshInstallOpensMyMapsOnTheRegions() {
+        val fresh =
+            ChooserState.Browsing(
+                regions = listOf(region),
+                installed = emptyList(),
+                sources = emptyList(),
+                selected = 0,
+            )
+        assertEquals(MapRow.Region::class, fresh.current!!::class)
+    }
+
+    @Test
     fun D72_noExpertLineAnyMore() {
         assertTrue(menuActions().none { it.contains("expert") })
     }

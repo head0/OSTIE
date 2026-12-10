@@ -49,7 +49,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import org.maplibre.android.maps.MapView
-import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.LatLon
 
 // The space left between the panels and the grid numbers that start after them (D-58).
@@ -81,13 +80,7 @@ fun MapScreen(
     onCloseSearch: () -> Unit,
     nav: NavInfo?,
     onRecenter: () -> Unit,
-    formats: FormatsState?,
-    shownFormat: CoordinateFormat,
     onOpenFormats: () -> Unit,
-    onSelectFormat: (Int) -> Unit,
-    onCopyPosition: () -> Unit,
-    onShowFormat: () -> Unit,
-    onCloseFormats: () -> Unit,
     measure: MeasureInfo?,
     terrain: TerrainInfo?,
     menuGroups: List<MenuGroup>,
@@ -164,7 +157,6 @@ fun MapScreen(
                 // The activity lines side by side, out of the way while a panel is open (D-76).
                 val panelOpen =
                     search != null ||
-                        formats != null ||
                         symbols != null ||
                         menuLines != null ||
                         chooser != null ||
@@ -184,19 +176,6 @@ fun MapScreen(
                     onGoToHit,
                     onCloseSearch,
                     Modifier.align(Alignment.TopCenter).widthIn(max = CHOOSER_MAX_WIDTH).padding(8.dp),
-                )
-            } else if (formats != null) {
-                FormatsPanel(
-                    formats,
-                    shownFormat,
-                    onSelectFormat,
-                    onCopyPosition,
-                    onShowFormat,
-                    onCloseFormats,
-                    Modifier
-                        .align(Alignment.BottomCenter)
-                        .widthIn(max = CHOOSER_MAX_WIDTH)
-                        .padding(start = 12.dp, end = 12.dp, top = 12.dp, bottom = ABOVE_CREDIT),
                 )
             } else if (symbols != null) {
                 SymbolPanel(

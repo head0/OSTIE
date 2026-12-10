@@ -8,6 +8,7 @@ import ostie.core.Kinds
 import ostie.core.LinePath
 import ostie.core.MapObject
 import ostie.core.Session
+import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.LatLon
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -42,11 +43,11 @@ class LibraryTest {
     @Test
     fun theShortMenuLeadsToMyThingsMyMapsAndEveryOtherAction() {
         assertEquals(
-            listOf("My points and tracks", "My maps", "All actions"),
+            listOf("My points and tracks", "My maps", "Settings", "All actions"),
             ShortMenuLine.entries.map { textOf(it.label) },
         )
         assertEquals(
-            listOf("Mes points et traces", "Mes cartes", "Toutes les actions"),
+            listOf("Mes points et traces", "Mes cartes", "Réglages", "Toutes les actions"),
             ShortMenuLine.entries.map { textOf(it.label, "values-fr") },
         )
     }
@@ -210,8 +211,22 @@ class LibraryTest {
                 override fun keepArea() {
                     did += "keep"
                 }
+
+                override fun settings() = settingsNow
+
+                override fun setSettings(s: AppSettings) {
+                    settingsNow = s
+                }
+
+                override fun copyText(text: String) {
+                    did += "copied $text"
+                }
+
+                override fun version() = "0.1.0-dev"
             },
         )
+
+    private var settingsNow = AppSettings(Theme.DAY, CoordinateFormat.MGRS, grid = true, overLock = false)
 
     private fun keys(vararg codes: Int) = codes.forEach { lib.handleKey(it) }
 
@@ -276,7 +291,8 @@ class LibraryTest {
     fun theShortMenuOpensMyMapsAndTheMenuOfAllActions() {
         lib.openMenu()
         keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
-        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        lib.openMenu(ShortMenuLine.ALL_ACTIONS.ordinal)
+        keys(KeyEvent.KEYCODE_DPAD_CENTER)
         assertEquals(listOf("maps", "all"), did)
     }
 
@@ -314,5 +330,67 @@ class LibraryTest {
         assertEquals(listOf("keep", "maps"), did)
         keys(KeyEvent.KEYCODE_BACK)
         assertNull(lib.screen)
+    }
+
+    @Test
+    fun I4_settingsWithKeysOnly() {
+        lib.openMenu()
+        // Settings is the third line of the short menu; it opens on the theme in use.
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(LibraryScreen.Settings, lib.screen)
+        assertEquals(0, lib.selected)
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(Theme.NIGHT, settingsNow.theme)
+        // The position formats come after the three themes.
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN)
+        keys(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(CoordinateFormat.DECIMAL, settingsNow.format)
+        // Grid and over the lock screen: yes or no at each press.
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(AppSettings(Theme.NIGHT, CoordinateFormat.DECIMAL, grid = false, overLock = true), settingsNow)
+        // The volume keys and About are pages of text; Back comes back to their line.
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(LibraryScreen.Note(SettingLine.VolumeKeys), lib.screen)
+        keys(KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(LibraryScreen.Note(SettingLine.About), lib.screen)
+        keys(KeyEvent.KEYCODE_BACK)
+        assertEquals(settingLines().indexOf(SettingLine.About), lib.selected)
+        keys(KeyEvent.KEYCODE_BACK)
+        assertEquals(LibraryScreen.Menu, lib.screen)
+        assertEquals(ShortMenuLine.SETTINGS.ordinal, lib.selected)
+    }
+
+    @Test
+    fun I4_everySettingIsWordedInBothLanguages() {
+        for (dir in listOf("values", "values-fr")) {
+            for (line in settingLines()) assertTrue(textOf(settingLabel(line), dir)!!.isNotBlank(), "$line in $dir")
+            // Over the lock screen keeps, next to its line, what it gives away.
+            assertTrue(textOf(R.string.lock_screen_warning, dir)!!.isNotBlank())
+            assertTrue(textOf(R.string.volume_keys_text, dir)!!.contains("Volume −"))
+        }
+    }
+
+    @Test
+    fun I4_thePositionFormatsWithKeysOnly() {
+        val place = LatLon(49.61160, 6.13190)
+        lib.openFormats(place)
+        assertEquals(LibraryScreen.Formats(place), lib.screen)
+        // A copies the selected format and closes.
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(listOf("copied 49.61160, 6.13190"), did)
+        assertNull(lib.screen)
+        // X makes it the format the app shows.
+        settingsNow = settingsNow.copy(format = CoordinateFormat.DECIMAL)
+        lib.openFormats(place)
+        assertEquals(CoordinateFormat.DECIMAL.ordinal, lib.selected)
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_BUTTON_X)
+        assertEquals(CoordinateFormat.DMS, settingsNow.format)
+        assertNull(lib.screen)
+        // A finger selects a line without copying it.
+        lib.openFormats(place)
+        lib.select(0)
+        assertEquals(LibraryScreen.Formats(place), lib.screen)
+        assertEquals(0, lib.selected)
     }
 }

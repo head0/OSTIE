@@ -1,6 +1,7 @@
 package ostie.app
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import ostie.core.PointSymbols
+import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.LatLon
 
 /** A line of the mock-up: 54 dp, for gloves (D-64, point 9). The eye button beside a line is 60 dp wide. */
@@ -73,13 +75,17 @@ fun LibraryPanel(
             is LibraryScreen.Rename -> stringResource(R.string.rename)
             is LibraryScreen.Confirm -> stringResource(R.string.delete)
             LibraryScreen.Layers -> stringResource(R.string.map_panel_title)
+            LibraryScreen.Settings -> stringResource(R.string.settings)
+            is LibraryScreen.Note -> stringResource(settingLabel(s.line))
+            is LibraryScreen.Formats -> stringResource(R.string.position_formats)
         }
     Column(modifier.background(Look.SHEET, Look.CORNERS)) {
         Header(
             title,
             back =
                 if (s == LibraryScreen.Menu ||
-                    s == LibraryScreen.Layers
+                    s == LibraryScreen.Layers ||
+                    s is LibraryScreen.Formats
                 ) {
                     null
                 } else {
@@ -98,6 +104,18 @@ fun LibraryPanel(
             is LibraryScreen.Sheet -> if (o != null) SheetScreen(lib, o, position, fromMe)
             is LibraryScreen.Rename -> RenameScreen(lib, s.text)
             LibraryScreen.Layers -> LayersScreen(lib)
+            LibraryScreen.Settings -> SettingsScreen(lib, position)
+            is LibraryScreen.Note ->
+                BasicText(
+                    if (s.line == SettingLine.About) {
+                        stringResource(R.string.about_text, lib.version())
+                    } else {
+                        stringResource(R.string.volume_keys_text)
+                    },
+                    style = lineStyle(),
+                    modifier = Modifier.padding(14.dp),
+                )
+            is LibraryScreen.Formats -> FormatsScreen(lib, s.place)
             is LibraryScreen.Confirm -> {
                 val name = lib.objectOf(s.sheet.id)?.name.orEmpty()
                 Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -307,6 +325,106 @@ private fun ColumnScope.LayersScreen(lib: LibraryController) {
 }
 
 @Composable
+private fun ColumnScope.SettingsScreen(
+    lib: LibraryController,
+    position: (LatLon) -> String,
+) {
+    val a = lib.settings()
+    val yes = stringResource(R.string.state_yes)
+    val no = stringResource(R.string.state_no)
+    val lines = settingLines()
+    Lines(lib.selected) {
+        lines.forEachIndexed { i, line ->
+            item {
+                // A small title above the first line of each part.
+                when {
+                    i == 0 -> Section(R.string.menu_theme)
+                    line is SettingLine.Format && lines[i - 1] !is SettingLine.Format ->
+                        Section(
+                            R.string.position_format,
+                        )
+                    line == SettingLine.Grid -> Section(R.string.on_the_map)
+                    line == SettingLine.OverLock -> Section(R.string.this_phone)
+                }
+                val label = stringResource(settingLabel(line))
+                val on = i == lib.selected
+                val choose = { lib.choose(i) }
+                when (line) {
+                    is SettingLine.ThemeLine ->
+                        Line(
+                            on,
+                            choose,
+                            label,
+                            value =
+                                if (line.theme ==
+                                    a.theme
+                                ) {
+                                    "✓"
+                                } else {
+                                    null
+                                },
+                        )
+                    is SettingLine.Format ->
+                        Line(
+                            on,
+                            choose,
+                            label,
+                            sub = lib.crosshair()?.let { line.format.format(it) },
+                            value = if (line.format == a.format) "✓" else null,
+                        )
+                    SettingLine.Grid -> Line(on, choose, label, value = if (a.grid) yes else no)
+                    // What it gives away stays written right under it.
+                    SettingLine.OverLock ->
+                        Line(
+                            on,
+                            choose,
+                            label,
+                            sub = stringResource(R.string.lock_screen_warning),
+                            value = if (a.overLock) yes else no,
+                            subLines = 3,
+                        )
+                    SettingLine.VolumeKeys, SettingLine.About -> Line(on, choose, label, value = "›")
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.FormatsScreen(
+    lib: LibraryController,
+    place: LatLon,
+) {
+    val shown = lib.settings().format
+    Lines(lib.selected) {
+        CoordinateFormat.entries.forEachIndexed { i, f ->
+            item {
+                Line(
+                    i == lib.selected,
+                    { lib.select(i) },
+                    f.format(place),
+                    sub = stringResource(formatLabel(f)),
+                    value = if (f == shown) "✓" else null,
+                )
+            }
+        }
+    }
+    Row(Modifier.padding(14.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        SheetButton(keyLabel("A", stringResource(R.string.copy)), true) { lib.copyFormat() }
+        SheetButton(keyLabel("X", stringResource(R.string.show)), false) { lib.showFormat() }
+    }
+}
+
+@Composable
+private fun Section(
+    @StringRes title: Int,
+) = BasicText(
+    stringResource(title).uppercase(),
+    style = smallStyle().copy(fontWeight = FontWeight.Bold),
+    modifier = Modifier.padding(start = 14.dp, top = 10.dp, bottom = 2.dp),
+)
+
+@Composable
 private fun RenameScreen(
     lib: LibraryController,
     text: String,
@@ -345,7 +463,7 @@ private fun RenameScreen(
 }
 
 @Composable
-private fun Header(
+internal fun Header(
     title: String,
     back: (() -> Unit)?,
     onClose: () -> Unit,
@@ -391,7 +509,7 @@ private fun ColumnScope.Lines(
 }
 
 @Composable
-private fun Line(
+internal fun Line(
     selected: Boolean,
     onClick: () -> Unit,
     label: String,
@@ -400,6 +518,7 @@ private fun Line(
     colour: Color = Look.TEXT,
     modifier: Modifier = Modifier.fillMaxWidth(),
     below: Boolean = true,
+    subLines: Int = 1,
     icon: (@Composable () -> Unit)? = null,
 ) {
     Row(
@@ -415,7 +534,7 @@ private fun Line(
         icon?.invoke()
         Column(Modifier.weight(1f)) {
             BasicText(label, style = lineStyle().copy(color = colour), maxLines = 1)
-            if (!sub.isNullOrEmpty()) BasicText(sub, style = smallStyle(), maxLines = 1)
+            if (!sub.isNullOrEmpty()) BasicText(sub, style = smallStyle(), maxLines = subLines)
         }
         value?.let { BasicText(it, style = lineStyle().copy(fontWeight = FontWeight.Bold)) }
     }

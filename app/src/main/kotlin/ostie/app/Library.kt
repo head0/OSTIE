@@ -20,6 +20,7 @@ enum class ShortMenuLine(
 ) {
     MY_THINGS(R.string.my_things),
     MY_MAPS(R.string.my_maps),
+    SETTINGS(R.string.settings),
     ALL_ACTIONS(R.string.all_actions),
 }
 
