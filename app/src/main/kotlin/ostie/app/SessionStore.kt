@@ -5,10 +5,7 @@ import ostie.core.HybridClock
 import ostie.core.Session
 import ostie.core.io.SessionFile
 import java.io.File
-import java.io.FileOutputStream
 import java.io.IOException
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
@@ -60,25 +57,12 @@ class SessionStore(
         return queue.submit(
             Runnable {
                 try {
-                    write(target, text)
+                    writeSafely(target, text)
                 } catch (e: IOException) {
                     onFailed(e)
                 }
             },
         )
-    }
-
-    private fun write(
-        target: File,
-        text: String,
-    ) {
-        val part = File(dir, "${target.name}.part")
-        FileOutputStream(part).use { out ->
-            out.write(text.toByteArray())
-            // On disk before the swap, so a power cut cannot leave an empty file in its place.
-            out.fd.sync()
-        }
-        Files.move(part.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
     }
 
     private companion object {

@@ -32,6 +32,8 @@ class SeenArea(
 class MapsController(
     private val activity: ComponentActivity,
     private val maps: MapFiles,
+    /** One setting for the whole app: the drawing reads the value this screen changes. */
+    private val own: SeeThroughOwnSetting,
     private val view: () -> SeenArea?,
     private val pickFile: () -> Unit,
     private val onInstalled: suspend (notice: String?) -> Unit,
@@ -48,7 +50,6 @@ class MapsController(
     private val downloader = MapDownloader(activity, maps, onScreen)
     private val cutter = AreaCutter(activity, maps)
     private val sources = SourceStore(activity)
-    private val own = SeeThroughOwnSetting(activity.filesDir)
     private var job: Job? = null
 
     private fun text(
@@ -65,7 +66,8 @@ class MapsController(
         state =
             ChooserState.Browsing(
                 regions = null,
-                installed = installedMaps(),
+                // Filled in below, off the main thread (audit, finding 9).
+                installed = emptyList(),
                 sources = sources.all(),
                 selected = 0,
                 message = notice,
@@ -75,6 +77,8 @@ class MapsController(
             )
         job =
             activity.lifecycleScope.launch {
+                val installed = installedMaps()
+                (state as? ChooserState.Browsing)?.let { state = it.copy(installed = installed) }
                 val regions = downloader.catalogue()?.let { c -> c.regions to c.defaultIndex() }
                 val browsing = state as? ChooserState.Browsing ?: return@launch
                 state =
@@ -101,14 +105,17 @@ class MapsController(
         state = null
     }
 
-    private fun installedMaps() =
-        maps.installed().map {
-            OnPhone(
-                if (it.map.leftOut) it.map.copy(name = text(R.string.map_left_out_mark, it.map.name)) else it.map,
-                it.present,
-                it.bytes,
-                maps.info(it.file)?.vector ?: true,
-            )
+    /** Reads the index, each map's header and each file's size: off the main thread (audit, finding 9). */
+    private suspend fun installedMaps() =
+        withContext(Dispatchers.IO) {
+            maps.installed().map {
+                OnPhone(
+                    if (it.map.leftOut) it.map.copy(name = text(R.string.map_left_out_mark, it.map.name)) else it.map,
+                    it.present,
+                    it.bytes,
+                    maps.info(it.file)?.vector ?: true,
+                )
+            }
         }
 
     fun select(index: Int) {

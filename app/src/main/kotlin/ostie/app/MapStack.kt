@@ -73,10 +73,13 @@ class MapStack(
         }
 
     /** Altitude from the uppermost map that covers `place` and has relief, or `null`. */
-    fun elevation(place: LatLon): Double? =
-        loaded.mapNotNull { it.coverage }.firstAnswer(place) { c ->
-            loaded.first { it.installed.map.stem == c.stem }.relief?.elevation(place)
+    fun elevation(place: LatLon): Double? {
+        // Read once: load() may swap the list in between (audit, finding 8).
+        val now = loaded
+        return now.mapNotNull { it.coverage }.firstAnswer(place) { c ->
+            now.first { it.installed.map.stem == c.stem }.relief?.elevation(place)
         }
+    }
 
     /** Altitudes along a line, from the uppermost map that has relief under the whole line. */
     fun profile(

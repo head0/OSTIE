@@ -232,6 +232,18 @@ class MainActivity : ComponentActivity() {
      * the user left it.
      */
     private suspend fun loadStyle(moveToMap: Boolean) {
+        moveWanted = moveWanted || moveToMap
+        // Not cancelled with its caller (the Maps screen closing): a skipped older change relies on it.
+        lifecycleScope.launch { mapChanges.run { drawMaps() } }.join()
+    }
+
+    /** One drawing at a time, the last asked for wins (audit, finding 8): the order drawn is the order listed. */
+    private val mapChanges = LatestOnly()
+
+    /** A drawing skipped for a newer one passes its framing on. Main thread only. */
+    private var moveWanted = false
+
+    private suspend fun drawMaps() {
         onScreen.await("Drawing the maps")
         val m = map ?: return
         drawnLater?.cancel()
@@ -272,7 +284,10 @@ class MainActivity : ComponentActivity() {
                     drawing.delete()
                 }
         }
-        if (moveToMap) moveTo(stack.topInfo)
+        if (moveWanted) {
+            moveWanted = false
+            moveTo(stack.topInfo)
+        }
     }
 
     // --- Safe start (D-63) ---
@@ -365,6 +380,7 @@ class MainActivity : ComponentActivity() {
         MapsController(
             this,
             maps,
+            seeThroughOwn,
             ::seenArea,
             { pickMap.launch(arrayOf("*/*")) },
             onInstalled = { notice ->
@@ -386,10 +402,22 @@ class MainActivity : ComponentActivity() {
                 toast(getString(R.string.map_only_one))
             } else {
                 loadStyle(moveToMap = false)
-                toast(getString(R.string.map_next_on_top, name))
+                // Replaces the previous one: after fast presses the message names the map on top now, not one queued behind.
+                mapOnTopToast?.cancel()
+                mapOnTopToast =
+                    Toast
+                        .makeText(
+                            this@MainActivity,
+                            getString(R.string.map_next_on_top, name),
+                            Toast.LENGTH_SHORT,
+                        ).also {
+                            it.show()
+                        }
             }
         }
     }
+
+    private var mapOnTopToast: Toast? = null
 
     private fun openChooser() {
         closePanels()

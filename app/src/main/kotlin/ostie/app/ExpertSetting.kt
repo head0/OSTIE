@@ -13,10 +13,11 @@ class ExpertSetting(
 ) {
     private val flag = File(dir, "expert-mode")
 
-    var on: Boolean
-        get() = flag.exists()
+    // Read once: the screen asks at every redraw (audit, finding 9).
+    var on: Boolean = flag.exists()
         set(value) {
             if (value) flag.createNewFile() else flag.delete()
+            field = value
         }
 }
 
@@ -29,10 +30,11 @@ class LockScreenSetting(
 ) {
     private val flag = File(dir, "over-lock-screen")
 
-    var on: Boolean
-        get() = flag.exists()
+    // Read once: the screen asks at every redraw (audit, finding 9).
+    var on: Boolean = flag.exists()
         set(value) {
             if (value) flag.createNewFile() else flag.delete()
+            field = value
         }
 }
 
@@ -45,14 +47,16 @@ class SeeThroughOwnSetting(
 ) {
     private val file = File(dir, "see-through-own")
 
-    var percent: Int
-        get() =
-            file
-                .takeIf { it.exists() }
-                ?.readText()
-                ?.trim()
-                ?.toIntOrNull() ?: SeeThrough.OWN_DEFAULT
-        set(value) = file.writeText(value.toString())
+    var percent: Int =
+        file
+            .takeIf { it.exists() }
+            ?.readText()
+            ?.trim()
+            ?.toIntOrNull() ?: SeeThrough.OWN_DEFAULT
+        set(value) {
+            file.writeText(value.toString())
+            field = value
+        }
 }
 
 /** The phone stays locked for everything else: this only lets OSTIE's own window show over the lock screen. */
