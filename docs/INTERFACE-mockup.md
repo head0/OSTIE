@@ -53,7 +53,8 @@ OsmAnd's pages on map buttons and quick actions were read; Organic Maps and Locu
 - **Changed (D-71):** the menu in two groups gives way to the action wheel and a short menu; Volume + long opens the wheel.
 - **Changed (D-72):** no expert mode; the four views and one's own maps are for everyone.
 - **New:** zoom buttons; places by kind and the route along paths (F-28, F-29); lines and areas, import and export, screen lock, compass ring and pills (drawn, not planned: D-72); two styles and a red night theme to choose from; iPhone safe areas (D-70).
-- **Still open:** the style; the eight actions of the wheel; the long press on volume keys on the Galaxy S7 (D-64); the SOS gesture is out of scope (D-67).
+- **After Hugo's first look (10/12/2026):** *Instrument* keeps its shapes and colours and takes the plain font; the map under the wheel is darker. *Plain* stays in the mock-up for comparison.
+- **Still open:** preparing an outing then following it, and the readouts most useful on a hike, a hunt or a reconnaissance (asked, not drawn yet); the eight actions of the wheel; the long press on volume keys on the Galaxy S7 (D-64); the SOS gesture is out of scope (D-67).
 
 ## Limits of the mock-up
 
