@@ -88,7 +88,7 @@ class LibraryController(
     var hidden by mutableStateOf(emptySet<ObjectId>())
         private set
 
-    fun openMenu() = show(LibraryScreen.Menu)
+    fun openMenu(line: Int = 0) = show(LibraryScreen.Menu, line)
 
     /** The sheet of a point, from the wheel: Back closes it. */
     fun openSheet(point: MapObject) = show(LibraryScreen.Sheet(point.id, LibraryTab.POINTS, back = null))

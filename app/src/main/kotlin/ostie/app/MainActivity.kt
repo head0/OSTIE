@@ -193,6 +193,9 @@ class MainActivity : ComponentActivity() {
                     onZoom = { by -> map?.animateCamera(CameraUpdateFactory.zoomBy(by)) },
                     onOpenMaps = ::openChooser,
                     onPanelsMeasured = ::panelsMeasured,
+                    library = library,
+                    formatPlace = { coordinateFormat.format(it) },
+                    fromMeTo = ::fromMeTo,
                 )
             }
         }
@@ -431,6 +434,7 @@ class MainActivity : ComponentActivity() {
         menu = null
         symbols = null
         wheel = null
+        library.close()
     }
 
     /** The Maps screen (D-29): its list, its steps and its downloads live in [MapsController]. */
@@ -638,8 +642,11 @@ class MainActivity : ComponentActivity() {
     }
 
     /** Starts navigating to the place under the crosshair, or stops. */
-    private fun toggleNavigation() {
-        navTarget = if (navTarget == null) crosshair() else null
+    private fun toggleNavigation() = navigateTo(if (navTarget == null) crosshair() else null)
+
+    /** Navigates to `place`, or stops when it is `null`. */
+    private fun navigateTo(place: LatLon?) {
+        navTarget = place
         moveDot(TARGET_SOURCE, navTarget)
         updateCompass()
         if (navTarget != null && !hasLocationPermission()) {
@@ -755,7 +762,7 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun refreshTracks() {
-        map?.style?.getSourceAs<GeoJsonSource>(TRACKS_SOURCE)?.setGeoJson(lineFeatures(track.lines()))
+        map?.style?.getSourceAs<GeoJsonSource>(TRACKS_SOURCE)?.setGeoJson(lineFeatures(track.lines(library.hidden)))
     }
 
     // --- Menu: every action of the app (F-05, D-44) ---
@@ -808,10 +815,99 @@ class MainActivity : ComponentActivity() {
         updateGrid()
     }
 
-    private fun openMenu() {
+    /** The short menu (block I2); the menu of every action (D-59) is one line of it. */
+    private fun openMenu(line: Int = 0) {
+        closePanels()
+        keyCatcher.requestFocus()
+        library.openMenu(line)
+    }
+
+    private fun openAllActions() {
         closePanels()
         keyCatcher.requestFocus()
         menu = 0
+    }
+
+    // --- My points and tracks (block I2) ---
+
+    private val library by lazy {
+        LibraryController(
+            { session },
+            object : LibraryController.Host {
+                override fun crosshair() = this@MainActivity.crosshair()
+
+                override fun bearing(
+                    from: LatLon,
+                    to: LatLon,
+                ) = magneticBearing(from, to)
+
+                override fun openMaps() = openChooser()
+
+                override fun openAllActions() = this@MainActivity.openAllActions()
+
+                override fun goThere(place: LatLon) = navigateTo(place)
+
+                override fun seeOnMap(places: List<LatLon>) = showOnMap(places)
+
+                override fun changeSymbol(point: MapObject) = openSymbols(point = point)
+
+                override fun copy(place: LatLon) = copyPlace(place)
+
+                override fun rename(
+                    o: MapObject,
+                    name: String,
+                ) {
+                    if (o.kind == Kinds.POI) {
+                        points.update(o.id, mapOf(Fields.NAME to name))
+                    } else {
+                        session.update(o.id, mapOf(Fields.NAME to name))
+                        saveSession()
+                    }
+                    refreshPoints()
+                }
+
+                override fun delete(o: MapObject) {
+                    if (o.kind == Kinds.POI) {
+                        points.delete(o.id)
+                        refreshPoints()
+                        toast(getString(R.string.point_deleted))
+                    } else {
+                        if (track.current == o.id) track.stop()
+                        session.delete(o.id)
+                        saveSession()
+                        refreshTracks()
+                        toast(getString(R.string.track_deleted))
+                    }
+                }
+
+                override fun hiddenChanged() {
+                    refreshPoints()
+                    refreshTracks()
+                }
+            },
+        )
+    }
+
+    /** Distance and magnetic bearing from me to `place`, `null` without a fix. */
+    private fun fromMeTo(place: LatLon): Pair<Double, Int>? {
+        val me = myLocation ?: return null
+        return UtmProjection.distanceMeters(me, place) to magneticBearing(me, place).roundToInt() % 360
+    }
+
+    /** The whole of a track on the screen, or a point under the crosshair. */
+    private fun showOnMap(places: List<LatLon>) {
+        val m = map ?: return
+        if (places.size == 1 || length(places) < SEE_MIN_METERS) return goTo(places.first())
+        val bounds = LatLngBounds.fromLatLngs(places.map { LatLng(it.lat, it.lon) })
+        m.animateCamera(
+            CameraUpdateFactory.newLatLngBounds(bounds, (SEE_PADDING_DP * resources.displayMetrics.density).toInt()),
+        )
+    }
+
+    private fun copyPlace(place: LatLon) {
+        val text = coordinateFormat.format(place)
+        getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OSTIE", text))
+        toast(getString(R.string.position_copied, text))
     }
 
     // --- Points with a symbol (F-03, D-14) ---
@@ -827,10 +923,12 @@ class MainActivity : ComponentActivity() {
      * Opens the symbols: for the point under the crosshair if there is one, else for a new point, with
      * the last symbol chosen or, from the wheel, the plain point (D-71).
      */
-    private fun openSymbols(plain: Boolean = false) {
+    private fun openSymbols(
+        plain: Boolean = false,
+        point: MapObject? = pointUnderCrosshair(),
+    ) {
         closePanels()
         keyCatcher.requestFocus()
-        val point = pointUnderCrosshair()
         val symbol =
             when {
                 point != null -> point.fields[Fields.SYMBOL] ?: PointSymbols.POINT
@@ -851,10 +949,7 @@ class MainActivity : ComponentActivity() {
         val m = map ?: return null
         val centre = m.projection.toScreenLocation(m.cameraPosition.target ?: return null)
         val reach = POINT_REACH_DP * resources.displayMetrics.density
-        return session
-            .state()
-            .objects.values
-            .filter { it.kind == Kinds.POI }
+        return pois()
             .mapNotNull { o ->
                 val lat = o.lat ?: return@mapNotNull null
                 val lon = o.lon ?: return@mapNotNull null
@@ -932,7 +1027,17 @@ class MainActivity : ComponentActivity() {
     private fun chooseWheel(action: WheelAction) {
         wheel = null
         when (action) {
-            WheelAction.POINT -> openSymbols(plain = true)
+            // On a point, its sheet (D-64, point 8); elsewhere, a new point.
+            WheelAction.POINT -> {
+                val point = pointUnderCrosshair()
+                if (point == null) {
+                    openSymbols(plain = true)
+                } else {
+                    closePanels()
+                    keyCatcher.requestFocus()
+                    library.openSheet(point)
+                }
+            }
             WheelAction.GO_THERE -> toggleNavigation()
             WheelAction.MEASURE -> toggleMeasure()
             WheelAction.LINE, WheelAction.AREA -> toast(getString(R.string.wheel_coming))
@@ -943,12 +1048,7 @@ class MainActivity : ComponentActivity() {
                 mapsPanel.open(getString(R.string.keep_map_notice), showSources = true)
             }
             WheelAction.TRACK -> toggleTrack()
-            WheelAction.COPY_POSITION -> {
-                val place = crosshair() ?: return
-                val text = coordinateFormat.format(place)
-                getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("OSTIE", text))
-                toast(getString(R.string.position_copied, text))
-            }
+            WheelAction.COPY_POSITION -> crosshair()?.let(::copyPlace)
         }
     }
 
@@ -1005,7 +1105,9 @@ class MainActivity : ComponentActivity() {
             KeyEvent.KEYCODE_DPAD_UP, KeyEvent.KEYCODE_VOLUME_UP -> menu = (selected - 1).coerceAtLeast(0)
             KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_VOLUME_DOWN -> menu = (selected + 1).coerceAtMost(last)
             KeyEvent.KEYCODE_BUTTON_A, KeyEvent.KEYCODE_DPAD_CENTER, KeyEvent.KEYCODE_ENTER -> chooseMenu(selected)
-            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK, KeyEvent.KEYCODE_BUTTON_START -> menu = null
+            // Back to the short menu it was opened from; Menu closes everything.
+            KeyEvent.KEYCODE_BUTTON_B, KeyEvent.KEYCODE_BACK -> openMenu(ShortMenuLine.ALL_ACTIONS.ordinal)
+            KeyEvent.KEYCODE_BUTTON_START -> menu = null
             else -> return false
         }
         return true
@@ -1018,7 +1120,13 @@ class MainActivity : ComponentActivity() {
      * otherwise use the arrows to move its own focus, and they would never select a line.
      */
     override fun dispatchKeyEvent(event: KeyEvent): Boolean {
-        if (mapsPanel.state == null && formats == null && menu == null && symbols == null && wheel == null) {
+        if (mapsPanel.state == null &&
+            formats == null &&
+            menu == null &&
+            symbols == null &&
+            wheel == null &&
+            library.screen == null
+        ) {
             return super.dispatchKeyEvent(event)
         }
         // Keys act when pressed; their release is swallowed so it does not click what Compose has focused.
@@ -1028,6 +1136,7 @@ class MainActivity : ComponentActivity() {
             handleWheelKey(key, event.repeatCount) ||
                 mapsPanel.handleKey(key) ||
                 handleFormatsKey(key) ||
+                library.handleKey(key) ||
                 handleMenuKey(key)
         return handled || handleSymbolsKey(key) || super.dispatchKeyEvent(event)
     }
@@ -1238,7 +1347,7 @@ class MainActivity : ComponentActivity() {
         session
             .state()
             .objects.values
-            .filter { it.kind == Kinds.POI }
+            .filter { it.kind == Kinds.POI && it.id !in library.hidden }
 
     private fun refreshPoints() {
         val density = resources.displayMetrics.density
@@ -1318,6 +1427,10 @@ class MainActivity : ComponentActivity() {
         const val TAG = "OSTIE"
         const val POINTS_SOURCE = "ostie-points"
         const val POINT_REACH_DP = 24
+
+        // See on the map: a track shorter than this is shown like a point; the margin around a longer one.
+        const val SEE_MIN_METERS = 30.0
+        const val SEE_PADDING_DP = 48
 
         // The zoom buttons at the bottom left, a column in portrait (8 + 56 + 8 dp) and a row in landscape
         // (8 + 3 x 56 + 2 x 8 + 8 dp), and the width of MapLibre's logo.

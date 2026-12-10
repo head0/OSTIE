@@ -1,0 +1,395 @@
+package ostie.app
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.unit.dp
+import ostie.core.PointSymbols
+import ostie.core.grid.LatLon
+
+/** A line of the mock-up: 54 dp, for gloves (D-64, point 9). The eye button beside a line is 60 dp wide. */
+private val ROW = 54.dp
+private val EYE = 60.dp
+
+/**
+ * The short menu, the lists of my points and tracks and the sheet of each (block I2), drawn after the
+ * mock-up. `position` writes a place in the format the app shows; `fromMe` gives the distance and
+ * magnetic bearing from my position to a place, `null` without a fix.
+ */
+@Composable
+fun LibraryPanel(
+    lib: LibraryController,
+    position: (LatLon) -> String,
+    fromMe: (LatLon) -> Pair<Double, Int>?,
+    modifier: Modifier = Modifier,
+) {
+    val s = lib.screen ?: return
+    val o = (s as? LibraryScreen.Sheet)?.let { lib.objectOf(it.id) }
+    val title =
+        when (s) {
+            LibraryScreen.Menu -> stringResource(R.string.app_name)
+            is LibraryScreen.Lists -> stringResource(R.string.my_things)
+            is LibraryScreen.Sheet -> o?.name.orEmpty()
+            is LibraryScreen.Rename -> stringResource(R.string.rename)
+            is LibraryScreen.Confirm -> stringResource(R.string.delete)
+        }
+    Column(modifier.background(Look.SHEET, Look.CORNERS)) {
+        Header(title, back = if (s == LibraryScreen.Menu) null else lib::back, onClose = lib::close)
+        when (s) {
+            LibraryScreen.Menu ->
+                Lines(lib.selected) {
+                    ShortMenuLine.entries.forEachIndexed { i, line ->
+                        item { Line(i == lib.selected, { lib.choose(i) }, stringResource(line.label), value = "›") }
+                    }
+                }
+            is LibraryScreen.Lists -> ListScreen(lib, s.tab)
+            is LibraryScreen.Sheet -> if (o != null) SheetScreen(lib, o, position, fromMe)
+            is LibraryScreen.Rename -> RenameScreen(lib, s.text)
+            is LibraryScreen.Confirm -> {
+                val name = lib.objectOf(s.sheet.id)?.name.orEmpty()
+                Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    BasicText(name, style = lineStyle().copy(fontWeight = FontWeight.Bold))
+                    BasicText(stringResource(R.string.delete_for_good), style = lineStyle())
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        SheetButton(keyLabel("B", stringResource(R.string.cancel)), lib.selected == 0) { lib.choose(0) }
+                        SheetButton(stringResource(R.string.delete), lib.selected == 1, Look.ERROR) { lib.choose(1) }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.ListScreen(
+    lib: LibraryController,
+    tab: LibraryTab,
+) {
+    val points = lib.items(LibraryTab.POINTS)
+    val tracks = lib.items(LibraryTab.TRACKS)
+    val items = if (tab == LibraryTab.POINTS) points else tracks
+    Row(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+        Tab(
+            stringResource(R.string.tab_points, points.size),
+            tab == LibraryTab.POINTS,
+        ) { lib.setTab(LibraryTab.POINTS) }
+        Tab(
+            stringResource(R.string.tab_tracks, tracks.size),
+            tab == LibraryTab.TRACKS,
+        ) { lib.setTab(LibraryTab.TRACKS) }
+    }
+    if (items.isEmpty()) {
+        BasicText(stringResource(R.string.nothing_yet), style = smallStyle(), modifier = Modifier.padding(14.dp))
+        return
+    }
+    val density = LocalDensity.current.density
+    val far = stringResource(R.string.distance_bearing)
+    Lines(lib.selected) {
+        items.forEachIndexed { i, it ->
+            item {
+                Row(Modifier.fillMaxWidth().lineBelow()) {
+                    val where =
+                        if (it.distance == null || it.bearing == null) {
+                            null
+                        } else {
+                            String.format(far, formatDistance(it.distance), it.bearing)
+                        }
+                    Line(
+                        i == lib.selected,
+                        { lib.choose(i) },
+                        it.name,
+                        sub = listOfNotNull(it.length?.let(::formatDistance), where).joinToString(" · "),
+                        modifier = Modifier.weight(1f),
+                        below = false,
+                    ) {
+                        if (tab == LibraryTab.POINTS) {
+                            val symbol = it.symbol?.ifBlank { null } ?: PointSymbols.POINT
+                            val glyph = if (symbol == PointSymbols.CUSTOM) it.glyph else null
+                            val image =
+                                remember(symbol, glyph) { SymbolIcons.bitmap(symbol, glyph, density).asImageBitmap() }
+                            Image(image, contentDescription = null, modifier = Modifier.size(30.dp))
+                        } else {
+                            Icon(R.drawable.ic_track)
+                        }
+                    }
+                    Box(
+                        Modifier
+                            .width(EYE)
+                            .heightIn(min = ROW)
+                            .clickable { lib.eye(i) },
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Icon(
+                            R.drawable.ic_eye,
+                            Modifier.alpha(if (it.shown) 1f else 0.35f),
+                            stringResource(R.string.on_the_map),
+                        )
+                    }
+                }
+            }
+        }
+        item {
+            val label = if (items.any { it.shown }) R.string.hide_all else R.string.show_all
+            Line(items.size == lib.selected, { lib.choose(items.size) }, keyLabel("X", stringResource(label))) {
+                Icon(R.drawable.ic_eye)
+            }
+        }
+    }
+}
+
+@Composable
+private fun ColumnScope.SheetScreen(
+    lib: LibraryController,
+    o: ostie.core.MapObject,
+    position: (LatLon) -> String,
+    fromMe: (LatLon) -> Pair<Double, Int>?,
+) {
+    val places = placesOf(o)
+    val big =
+        if (o.kind == LibraryTab.TRACKS.kind) formatDistance(length(places)) else places.firstOrNull()?.let(position)
+    big?.let {
+        BasicText(
+            it,
+            style = lineStyle().copy(fontWeight = FontWeight.Bold),
+            modifier = Modifier.padding(horizontal = 14.dp),
+        )
+    }
+    if (o.kind == LibraryTab.POINTS.kind) {
+        places.firstOrNull()?.let(fromMe)?.let { (d, b) ->
+            BasicText(
+                stringResource(R.string.from_me, formatDistance(d), b),
+                style = smallStyle(),
+                modifier = Modifier.padding(horizontal = 14.dp, vertical = 2.dp),
+            )
+        }
+    }
+    val yes = stringResource(R.string.state_yes)
+    val no = stringResource(R.string.state_no)
+    Lines(lib.selected) {
+        lib.actions(o).forEachIndexed { i, action ->
+            item {
+                Line(
+                    i == lib.selected,
+                    { lib.choose(i) },
+                    stringResource(action.label),
+                    value =
+                        when (action) {
+                            SheetAction.ON_MAP -> if (o.id in lib.hidden) no else yes
+                            SheetAction.SYMBOL, SheetAction.RENAME -> "›"
+                            else -> null
+                        },
+                    colour = if (action == SheetAction.DELETE) Look.ERROR else Look.TEXT,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun RenameScreen(
+    lib: LibraryController,
+    text: String,
+) {
+    val focus = remember { FocusRequester() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    val done = {
+        keyboard?.hide()
+        lib.confirm()
+    }
+    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        BasicTextField(
+            text,
+            lib::setName,
+            Modifier
+                .fillMaxWidth()
+                .background(Look.RAISED, Look.CORNERS)
+                .padding(12.dp)
+                .focusRequester(focus),
+            textStyle = lineStyle(),
+            cursorBrush = SolidColor(Look.TEXT),
+            singleLine = true,
+            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Done),
+            keyboardActions = KeyboardActions(onDone = { done() }),
+        )
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            SheetButton(keyLabel("A", stringResource(R.string.ok)), true, onClick = done)
+            SheetButton(keyLabel("B", stringResource(R.string.cancel)), false) {
+                keyboard?.hide()
+                lib.back()
+            }
+        }
+    }
+    // The keyboard comes up at once: typing a name needs it (D-27).
+    LaunchedEffect(Unit) { focus.requestFocus() }
+}
+
+@Composable
+private fun Header(
+    title: String,
+    back: (() -> Unit)?,
+    onClose: () -> Unit,
+) {
+    Row(Modifier.fillMaxWidth().heightIn(min = 52.dp).lineBelow(), verticalAlignment = Alignment.CenterVertically) {
+        if (back != null) Square("‹", back) else Box(Modifier.width(14.dp))
+        BasicText(
+            title.uppercase(),
+            style = lineStyle().copy(fontWeight = FontWeight.Bold),
+            maxLines = 1,
+            modifier = Modifier.weight(1f),
+        )
+        Square("✕", onClose)
+    }
+}
+
+/** A 52 dp touch target with one sign in it: back and close of the header. */
+@Composable
+private fun Square(
+    sign: String,
+    onClick: () -> Unit,
+) {
+    Box(Modifier.size(52.dp).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+        BasicText(sign, style = lineStyle().copy(fontWeight = FontWeight.Bold))
+    }
+}
+
+/** The lines of a screen, scrolled so that the one selected by the keys is always in sight. */
+@Composable
+private fun ColumnScope.Lines(
+    selected: Int,
+    content: LazyListScope.() -> Unit,
+) {
+    val list = rememberLazyListState()
+    LaunchedEffect(selected) {
+        val info = list.layoutInfo
+        val seen = info.visibleItemsInfo.firstOrNull { it.index == selected }
+        if (seen == null || seen.offset < 0 || seen.offset + seen.size > info.viewportEndOffset) {
+            list.animateScrollToItem((selected - 1).coerceAtLeast(0))
+        }
+    }
+    LazyColumn(Modifier.weight(1f, fill = false), state = list, content = content)
+}
+
+@Composable
+private fun Line(
+    selected: Boolean,
+    onClick: () -> Unit,
+    label: String,
+    sub: String? = null,
+    value: String? = null,
+    colour: Color = Look.TEXT,
+    modifier: Modifier = Modifier.fillMaxWidth(),
+    below: Boolean = true,
+    icon: (@Composable () -> Unit)? = null,
+) {
+    Row(
+        modifier
+            .heightIn(min = ROW)
+            .then(if (below) Modifier.lineBelow() else Modifier)
+            .background(if (selected) Look.SELECTED else Color.Transparent)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 6.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        icon?.invoke()
+        Column(Modifier.weight(1f)) {
+            BasicText(label, style = lineStyle().copy(color = colour), maxLines = 1)
+            if (!sub.isNullOrEmpty()) BasicText(sub, style = smallStyle(), maxLines = 1)
+        }
+        value?.let { BasicText(it, style = lineStyle().copy(fontWeight = FontWeight.Bold)) }
+    }
+}
+
+@Composable
+private fun RowScope.Tab(
+    label: String,
+    on: Boolean,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier
+            .weight(1f)
+            .heightIn(min = 48.dp)
+            .background(if (on) Look.SELECTED else Look.RAISED, Look.CORNERS)
+            .clickable(onClick = onClick),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(label, style = lineStyle().copy(fontWeight = if (on) FontWeight.Bold else FontWeight.Normal))
+    }
+}
+
+@Composable
+private fun SheetButton(
+    label: String,
+    selected: Boolean,
+    colour: Color = Look.TEXT,
+    onClick: () -> Unit,
+) {
+    Box(
+        Modifier
+            .heightIn(min = 48.dp)
+            .background(if (selected) Look.SELECTED else Look.RAISED, Look.CORNERS)
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        BasicText(label, style = lineStyle().copy(color = colour, fontWeight = FontWeight.Bold))
+    }
+}
+
+@Composable
+private fun Icon(
+    @DrawableRes id: Int,
+    modifier: Modifier = Modifier,
+    description: String? = null,
+) = Image(painterResource(id), description, modifier.size(26.dp), colorFilter = ColorFilter.tint(Look.TEXT))
+
+/** The thin rule between two lines of the mock-up. */
+private fun Modifier.lineBelow() =
+    drawBehind {
+        drawLine(Look.palette.line, Offset(0f, size.height), Offset(size.width, size.height), 1.dp.toPx())
+    }
+
+private fun lineStyle() = TextStyle(color = Look.TEXT, fontSize = Look.LINE, fontFeatureSettings = Look.DIGITS)
+
+private fun smallStyle() = TextStyle(color = Look.MUTED, fontSize = Look.SMALL, fontFeatureSettings = Look.DIGITS)
