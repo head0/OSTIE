@@ -48,6 +48,7 @@ import org.maplibre.android.maps.Style
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.FeatureCollection
 import ostie.core.AuthorId
+import ostie.core.Colours
 import ostie.core.Fields
 import ostie.core.HybridClock
 import ostie.core.Kinds
@@ -56,6 +57,7 @@ import ostie.core.ObjectId
 import ostie.core.PointEdits
 import ostie.core.PointSymbols
 import ostie.core.Session
+import ostie.core.Shapes
 import ostie.core.grid.CoordinateFormat
 import ostie.core.grid.GridDisplay
 import ostie.core.grid.LatLon
@@ -875,11 +877,25 @@ class MainActivity : ComponentActivity() {
                     refreshPoints()
                 }
 
+                override fun recolour(
+                    o: MapObject,
+                    colour: String,
+                ) {
+                    session.update(o.id, mapOf(Fields.COLOUR to colour))
+                    saveSession()
+                    refreshShapes()
+                }
+
                 override fun delete(o: MapObject) {
                     if (o.kind == Kinds.POI) {
                         points.delete(o.id)
                         refreshPoints()
                         toast(getString(R.string.point_deleted))
+                    } else if (o.kind == Kinds.LINE || o.kind == Kinds.AREA) {
+                        session.delete(o.id)
+                        saveSession()
+                        refreshShapes()
+                        toast(getString(R.string.shape_deleted, o.name.orEmpty()))
                     } else {
                         if (track.current == o.id) track.stop()
                         session.delete(o.id)
@@ -892,6 +908,7 @@ class MainActivity : ComponentActivity() {
                 override fun hiddenChanged() {
                     refreshPoints()
                     refreshTracks()
+                    refreshShapes()
                 }
 
                 override fun layers() =
@@ -1109,7 +1126,7 @@ class MainActivity : ComponentActivity() {
             }
             WheelAction.GO_THERE -> toggleNavigation()
             WheelAction.MEASURE -> toggleMeasure()
-            WheelAction.LINE -> startDrawing(Kinds.LINE)
+            WheelAction.LINE -> if (measureFrom != null) keepMeasureAsLine() else startDrawing(Kinds.LINE)
             WheelAction.AREA -> startDrawing(Kinds.AREA)
             WheelAction.KEEP_MAP -> keepArea()
             WheelAction.TRACK -> toggleTrack()
@@ -1446,16 +1463,32 @@ class MainActivity : ComponentActivity() {
                     refreshShapes()
                 }
 
-                override fun newName(kind: String): String {
-                    val count =
-                        session
-                            .state()
-                            .objects.values
-                            .count { it.kind == kind } + 1
-                    return getString(if (kind == Kinds.AREA) R.string.new_area_name else R.string.new_line_name, count)
-                }
+                override fun newName(kind: String) = shapeName(kind)
             },
         )
+    }
+
+    /** "Line 3", "Area 2": one more than the shapes of that kind in the session. */
+    private fun shapeName(kind: String): String {
+        val count =
+            session
+                .state()
+                .objects.values
+                .count { it.kind == kind } + 1
+        return getString(if (kind == Kinds.AREA) R.string.new_area_name else R.string.new_line_name, count)
+    }
+
+    /** *Keep as a line* (block L1): the measure, from its start to the crosshair, becomes a line; the measure ends. */
+    private fun keepMeasureAsLine() {
+        val from = measureFrom ?: return
+        val to = crosshair() ?: return
+        if (UtmProjection.distanceMeters(from, to) < 1) return toast(getString(R.string.draw_line_needs))
+        val name = shapeName(Kinds.LINE)
+        Shapes.save(session, Kinds.LINE, name, Colours.DEFAULT, listOf(from, to))
+        saveSession()
+        toggleMeasure()
+        refreshShapes()
+        toast(getString(R.string.kept_as_line, name))
     }
 
     private fun startDrawing(kind: String) {

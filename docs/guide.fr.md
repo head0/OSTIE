@@ -236,7 +236,7 @@ Touche une action pour la faire ; touche la carte autour, ou **Retour**, pour fe
 | **Point** | Ouvre les symboles avec le point simple choisi : valide encore une fois pour un point simple. Avec le réticule sur un point, elle devient **Ouvrir le point** et ouvre la fiche de ce point (voir *Mes points et traces*). |
 | **Y aller** | Lance le guidage vers le réticule ; devient **Arrêter le guidage** pendant le guidage. |
 | **Mesurer** | Lance une mesure depuis le réticule ; devient **Fin de mesure** pendant une mesure. |
-| **Ligne**, **Zone** | Dessine une ligne ou une zone au réticule, point par point. Déplace la carte pour mettre le réticule sur l'endroit suivant (au doigt ou avec les flèches), puis **Ajouter un point ici** (ou OK). **Annuler** retire le dernier point (ou X) ; **Couleur** passe à la suivante des huit couleurs ; **Terminé** la garde (ou Retour). Les touches de volume passent d'un bouton à l'autre. Le panneau montre le nombre de points, la longueur et, pour une zone, sa surface. Une ligne demande deux points, une zone trois ; avec moins, Terminé ne fait rien et Retour ne garde rien. Elle est enregistrée avec un nom (*Ligne 1*, *Zone 1*) et dessinée sous les points, au-dessus des traces. Renommer, la liste et la suppression arrivent dans une prochaine version. |
+| **Ligne**, **Zone** | Dessine une ligne ou une zone au réticule, point par point : voir *Lignes et zones* (partie 5). Pendant une mesure, **Ligne** devient **Garder en ligne** (partie 6). |
 | **Garder la carte** | *Garder cette zone hors ligne* : avec une seule source de carte, directement à ce que pèse la zone à l'écran, entourée d'un cadre orange sur la carte, puis **Télécharger** ; avec plusieurs, **Mes cartes** sur les sources pour en choisir une. Une source doit avoir été ajoutée avant (voir *Une carte venue d'un autre serveur*). |
 | **Trace** | Lance l'enregistrement de ta trace ; devient **Arrêter la trace** pendant l'enregistrement. |
 | **Copier position** | Copie la position du réticule, dans le format montré en haut à gauche, prête à coller dans un message. |
@@ -247,13 +247,13 @@ Touche une action pour la faire ; touche la carte autour, ou **Retour**, pour fe
 
 ### Mes points et traces
 
-**Menu** → **Mes points et traces**. Deux onglets, **Points** et **Traces** (gauche et droite changent d'onglet). Chaque ligne donne le nom, et à quelle distance et quel cap magnétique il est du réticule, le plus proche d'abord ; une trace donne aussi sa longueur. L'**œil** au bout d'une ligne cache l'objet de la carte, ou le remontre (**X** sur une manette) ; la dernière ligne les cache ou les montre tous. Pour l'instant, ce que les yeux cachent revient quand OSTIE redémarre.
+**Menu** → **Mes points et traces**. Trois onglets, **Points**, **Traces** et **Lignes** (lignes et zones ; gauche et droite changent d'onglet). Chaque ligne donne le nom, et à quelle distance et quel cap magnétique il est du réticule, le plus proche d'abord ; une trace ou une ligne donne d'abord sa longueur, une zone sa surface puis son contour. L'**œil** au bout d'une ligne cache l'objet de la carte, ou le remontre (**X** sur une manette) ; la dernière ligne les cache ou les montre tous. Pour l'instant, ce que les yeux cachent revient quand OSTIE redémarre.
 
 Touche une ligne (ou **OK**) pour ouvrir sa fiche :
 
-| Fiche d'un point | Fiche d'une trace |
-| --- | --- |
-| **Y aller**, **Voir sur la carte**, **Changer le symbole**, **Renommer**, **Copier la position**, **Sur la carte** *oui*/*non*, **Supprimer** | **Sur la carte** *oui*/*non*, **Voir sur la carte**, **Renommer**, **Supprimer** |
+| Fiche d'un point | Fiche d'une trace | Fiche d'une ligne ou d'une zone |
+| --- | --- | --- |
+| **Y aller**, **Voir sur la carte**, **Changer le symbole**, **Renommer**, **Copier la position**, **Sur la carte** *oui*/*non*, **Supprimer** | **Sur la carte** *oui*/*non*, **Voir sur la carte**, **Renommer**, **Supprimer** | **Voir sur la carte**, **Renommer**, **Couleur** (chaque appui, la couleur suivante), **Sur la carte** *oui*/*non*, **Supprimer** |
 
 **Supprimer** demande d'abord, sur **Annuler** : va à droite sur **Supprimer** et valide. Une trace en cours d'enregistrement s'arrête quand on la supprime. **Renommer** ouvre le clavier ; **OK** (ou la coche du clavier) garde le nouveau nom. **Retour** revient d'un écran ; la croix ferme tout.
 
@@ -332,6 +332,24 @@ Bon à savoir :
 - **Changer ou supprimer un point** : mets le réticule dessus, ouvre le même menu. Le panneau affiche le nom du point, avec **A · Changer** et **X · Supprimer**.
 - **Enregistré tout de suite :** un point posé, changé ou supprimé est écrit dans le téléphone aussitôt. Si OSTIE ou le téléphone s'arrête, il est là au démarrage suivant.
 
+### Lignes et zones
+
+Une **ligne** est un tracé fait à la main : un itinéraire à suivre, une limite, un ruisseau. Une **zone** est fermée : un champ, un secteur, une zone à fouiller. Les deux se dessinent au réticule, point par point, sans glisser le doigt, donc avec des gants et avec les touches.
+
+**Au doigt.** Ouvre la roue (bouton orange **Actions**), puis **Ligne** ou **Zone**. Un panneau s'ouvre à côté de la carte (paysage) ou dessous (portrait).
+1. Déplace la carte jusqu'à mettre le réticule sur le premier endroit, puis **Ajouter un point ici**.
+2. Va à l'endroit suivant, **Ajouter un point ici** encore. Le tracé suit le réticule ; chaque point a une pastille.
+3. **Annuler** retire le dernier point. **Couleur** passe à la suivante des huit couleurs (rouge, orange, jaune, vert, bleu, violet, noir, blanc).
+4. **Terminé** la garde. Une ligne demande 2 points, une zone 3 ; avant, Terminé ne fait rien.
+
+Le haut du panneau montre le nombre de points, la longueur et, pour une zone, sa surface (m², ha, puis km²).
+
+**Avec les touches seules.** Les flèches déplacent la carte d'un petit pas. **OK** appuie sur le bouton choisi (il part sur *Ajouter un point ici* et y revient). **Volume +** et **Volume −** passent d'un bouton à l'autre, pour aller à *Couleur* et *Terminé*. **X** annule. **Retour** termine : la forme est gardée si elle a assez de points, rien n'est gardé sinon.
+
+Rien n'est écrit avant **Terminé** : un dessin pas fini quand OSTIE est fermé ou arrêté est perdu.
+
+**Ensuite.** La forme est enregistrée sous *Ligne 1*, *Zone 1*… Elle est dessinée sur la carte sous les points et au-dessus des traces. Elle est dans **Menu** → **Mes points et traces**, onglet **Lignes** : on la renomme, change sa couleur, la cache ou la supprime là (voir *Mes points et traces*).
+
 ## 6. Mesurer
 
 **Menu** → **Mesurer**. Le départ est sous le réticule. Déplace ensuite la carte : une ligne suit, avec la distance et le cap. Des cercles autour du départ donnent l'échelle ; le panneau dit leur écart (« Cercles tous les 500 m »).
@@ -343,6 +361,8 @@ Quand la carte s'arrête de bouger, le panneau ajoute ce que fait le terrain sur
 - **En vue** ou **Masqué à 1.2 km** : est-ce que quelqu'un debout au départ voit quelqu'un debout à l'arrivée, et sinon à quelle distance le terrain coupe la vue. Les arbres et les bâtiments ne sont pas comptés.
 
 Pour finir : **Menu** → **Fin de mesure**.
+
+**Garder une mesure en ligne.** Pendant une mesure, la **Ligne** de la roue devient **Garder en ligne**. Elle garde la ligne droite du départ au réticule comme une ligne (*Ligne n*, rouge) et termine la mesure. Elle est ensuite dans **Menu** → **Mes points et traces**, onglet **Lignes**.
 
 ## 7. Enregistrer ma trace
 

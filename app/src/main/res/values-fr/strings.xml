@@ -257,4 +257,8 @@
     <string name="colour_purple">violet</string>
     <string name="colour_black">noir</string>
     <string name="colour_white">blanc</string>
+    <string name="wheel_keep_as_line">Garder en ligne</string>
+    <string name="tab_shapes">Lignes %1$d</string>
+    <string name="shape_deleted">Supprimé : %1$s</string>
+    <string name="kept_as_line">Gardée : %1$s, dans Mes points et traces, onglet Lignes</string>
 </resources>

@@ -4,6 +4,7 @@ import android.view.KeyEvent
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /** D-71, D-74: the action wheel, its eight actions and how the keys drive it. */
 class WheelTest {
@@ -73,5 +74,13 @@ class WheelTest {
     @Test
     fun L1_everyActionOfTheWheelIsWiredNow() {
         assertEquals(emptyList(), WheelAction.entries.filter { it.coming })
+    }
+
+    @Test
+    fun L1b_whileMeasuringLineKeepsTheMeasureAsALine() {
+        assertEquals(R.string.wheel_line, wheelLabel(WheelAction.LINE, WheelState()))
+        assertEquals(R.string.wheel_keep_as_line, wheelLabel(WheelAction.LINE, WheelState(measuring = true)))
+        assertEquals("Keep as a line", textOf(R.string.wheel_keep_as_line))
+        assertTrue(textOf(R.string.wheel_keep_as_line, "values-fr")!!.isNotBlank())
     }
 }

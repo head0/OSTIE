@@ -3,6 +3,7 @@ package ostie.app
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import ostie.core.Colours
 import ostie.core.MapObject
 import ostie.core.ObjectId
 import ostie.core.Session
@@ -88,6 +89,12 @@ class LibraryController(
         )
 
         fun delete(o: MapObject)
+
+        /** A line's or an area's new colour, one of the format's (block L1). */
+        fun recolour(
+            o: MapObject,
+            colour: String,
+        )
 
         /** The eye of an object changed: draw the map again. */
         fun hiddenChanged()
@@ -188,24 +195,15 @@ class LibraryController(
         screen = null
     }
 
-    fun objectOf(id: ObjectId): MapObject? = session().state().objects[id]
+    /** Read in a screen: a change made from the sheet (a colour) draws it again. */
+    fun objectOf(id: ObjectId): MapObject? = changes.let { session().state().objects[id] }
 
     fun items(tab: LibraryTab): List<LibraryItem> {
         val from = host.crosshair() ?: return emptyList()
         return libraryItems(session().state().objects.values, tab, from, host::bearing, hidden)
     }
 
-    fun actions(o: MapObject): List<SheetAction> =
-        sheetActions(
-            if (o.kind ==
-                LibraryTab.TRACKS.kind
-            ) {
-                LibraryTab.TRACKS
-            } else {
-                LibraryTab.POINTS
-            },
-            session().mayDecide(o.id),
-        )
+    fun actions(o: MapObject): List<SheetAction> = sheetActions(LibraryTab.of(o.kind), session().mayDecide(o.id))
 
     /** Touching a line: it is selected, then done. */
     fun choose(index: Int) {
@@ -374,6 +372,10 @@ class LibraryController(
                 host.changeSymbol(o)
             }
             SheetAction.RENAME -> show(LibraryScreen.Rename(s, o.name.orEmpty()))
+            SheetAction.COLOUR -> {
+                host.recolour(o, Colours.all[(Colours.all.indexOf(o.colour) + 1) % Colours.all.size])
+                changes++
+            }
             SheetAction.COPY_POSITION -> places.firstOrNull()?.let(host::copy)
             SheetAction.ON_MAP -> {
                 hidden = toggled(hidden, o.id)

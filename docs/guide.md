@@ -236,7 +236,7 @@ Touch an action to do it; touch the map around it, or **Back**, to close the whe
 | **Point** | Opens the symbols with the plain point chosen: confirm once more for a plain point. With the crosshair on a point, it reads **Open the point** and opens the sheet of that point (see *My points and tracks*). |
 | **Go there** | Starts the guiding to the crosshair; reads **Stop guiding** while you are guided. |
 | **Measure** | Starts a measure from the crosshair; reads **End measure** during one. |
-| **Line**, **Area** | Draws a line or an area at the crosshair, point by point. Move the map so the crosshair is on the next place (touch, or the arrows), then **Add a point here** (or OK). **Undo** takes the last point back (or X); **Colour** goes to the next of eight colours; **Done** keeps it (or Back). The volume keys move from button to button. The panel shows the number of points, the length, and for an area its surface. A line needs two points, an area three; with fewer, Done does nothing and Back keeps nothing. It is saved with a name (*Line 1*, *Area 1*) and drawn under the points, above the tracks. Renaming, the list and deleting come in a next version. |
+| **Line**, **Area** | Draws a line or an area at the crosshair, point by point: see *Lines and areas* (section 5). While a measure runs, **Line** reads **Keep as a line** (section 6). |
 | **Keep the map** | *Keep this area offline*: with one map source, straight to how much the area on screen weighs, with an orange frame around it on the map, then **Download**; with several, **My maps** on the sources to pick one. A source must have been added first (see *A map from another server*). |
 | **Track** | Starts recording your track; reads **Stop track** while recording. |
 | **Copy position** | Copies the position of the crosshair, in the format shown at the top left, ready to paste in a message. |
@@ -247,13 +247,13 @@ Touch an action to do it; touch the map around it, or **Back**, to close the whe
 
 ### My points and tracks
 
-**Menu** → **My points and tracks**. Two tabs, **Points** and **Tracks** (left and right change tab). Each line gives the name and how far and in which magnetic bearing it is from the crosshair, the nearest first; a track also gives its length. The **eye** at the end of a line hides the object from the map, or shows it again (**X** on a gamepad); the last line hides or shows them all. For now what the eyes hide shows again when OSTIE restarts.
+**Menu** → **My points and tracks**. Three tabs, **Points**, **Tracks** and **Lines** (lines and areas; left and right change tab). Each line gives the name and how far and in which magnetic bearing it is from the crosshair, the nearest first; a track or a line also gives its length first, an area its surface then its outline. The **eye** at the end of a line hides the object from the map, or shows it again (**X** on a gamepad); the last line hides or shows them all. For now what the eyes hide shows again when OSTIE restarts.
 
 Touch a line (or **OK**) to open its sheet:
 
-| Sheet of a point | Sheet of a track |
-| --- | --- |
-| **Go there**, **See on the map**, **Change the symbol**, **Rename**, **Copy the position**, **On the map** *yes*/*no*, **Delete** | **On the map** *yes*/*no*, **See on the map**, **Rename**, **Delete** |
+| Sheet of a point | Sheet of a track | Sheet of a line or an area |
+| --- | --- | --- |
+| **Go there**, **See on the map**, **Change the symbol**, **Rename**, **Copy the position**, **On the map** *yes*/*no*, **Delete** | **On the map** *yes*/*no*, **See on the map**, **Rename**, **Delete** | **See on the map**, **Rename**, **Colour** (each press, the next colour), **On the map** *yes*/*no*, **Delete** |
 
 **Delete** asks first, on **Cancel**: move right to **Delete** and confirm. A track being recorded stops when it is deleted. **Rename** opens the keyboard; **OK** (or the keyboard's tick) keeps the new name. **Back** goes back one screen; the cross closes everything.
 
@@ -332,6 +332,24 @@ Good to know:
 - **Change or delete a point**: put the crosshair on it and open the same menu. The panel shows the point's name, with **A · Change** and **X · Delete**.
 - **Saved at once:** a point dropped, changed or deleted is written to the phone right away. If OSTIE or the phone stops, it is there at the next start.
 
+### Lines and areas
+
+A **line** is a path drawn by hand: a route to follow, a limit, a stream. An **area** is closed: a field, a sector, a zone to search. Both are drawn at the crosshair, point by point, with no drag, so it works with gloves and with keys.
+
+**By touch.** Open the wheel (orange **Actions** button), then **Line** or **Area**. A panel opens beside the map (landscape) or under it (portrait).
+1. Move the map until the crosshair is on the first place, then **Add a point here**.
+2. Move to the next place, **Add a point here** again. The line follows the crosshair; each point has a dot.
+3. **Undo** takes back the last point. **Colour** goes to the next of eight colours (red, orange, yellow, green, blue, purple, black, white).
+4. **Done** keeps it. A line needs 2 points, an area 3; before that, Done does nothing.
+
+The top of the panel shows the number of points, the length and, for an area, its surface (m², ha, then km²).
+
+**With keys only.** The arrows move the map one small step. **OK** presses the selected button (it starts on *Add a point here* and comes back to it). **Volume +** and **Volume −** move from button to button, to reach *Colour* and *Done*. **X** undoes. **Back** finishes: it keeps the shape if it has enough points, and keeps nothing otherwise.
+
+Nothing is written before **Done**: a drawing not finished when OSTIE is closed or stopped is lost.
+
+**Afterwards.** The shape is saved as *Line 1*, *Area 1*… It is drawn on the map under the points and above the tracks. It is in **Menu** → **My points and tracks**, tab **Lines**: rename it, change its colour, hide it or delete it there (see *My points and tracks*).
+
 ## 6. Measuring
 
 **Menu** → **Measure**. The start is under the crosshair. Then move the map: a line follows, with the distance and the bearing. Rings around the start give the scale; the panel says how far apart they are ("Rings every 500 m").
@@ -343,6 +361,8 @@ When the map stops moving, the panel adds what the ground does along that straig
 - **In sight** or **Hidden at 1.2 km**: can someone standing at the start see someone standing at the end, and if not, how far away the ground cuts the view. Trees and buildings are not counted.
 
 To finish: **Menu** → **End measure**.
+
+**Keep a measure as a line.** While a measure runs, the wheel's **Line** reads **Keep as a line**. It keeps the straight line from the start to the crosshair as a line (*Line n*, red) and ends the measure. It is then in **Menu** → **My points and tracks**, tab **Lines**.
 
 ## 7. Recording my track
 

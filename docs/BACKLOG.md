@@ -4,6 +4,7 @@ Parked ideas. Nothing here is decided or coded; an entry leaves this file by bec
 
 | Idea | Why parked | Source |
 | --- | --- | --- |
+| Keep a drawing in progress (a line or an area not yet *Done*) across a restart of OSTIE | Today nothing is written before *Done*, so one event per shape; keeping the draft needs a place to store it outside the journal | Block L1a, 10/12/2026 |
 | Mobile Atlas Creator's other kinds of source in a file: WMS (`customWmsMapSource`), several layers (`customMultiLayerMapSource`), quadkey addresses (`{$q}`, Bing-like) and rows counted from the south (`invertYCoordinate`) | C7a reads the plain `customMapSource` only (ADR 0005, option A); each needs its own way of numbering or asking for tiles | Block C7a, 10/12/2026 |
 | A source server that answers only in `http`: OSTIE asks every source over `https` (F-24), so such a server gives no tiles | Allowing clear text would let anyone on the way see the area asked for; no real case yet | Block C7a, 10/12/2026 |
 | After a source file is added, the Maps screen opens at the top of its list: the new line is at the bottom and has to be reached by scrolling | Selecting it needs the row number, which changes when the list of maps on the phone arrives a moment later | Block C7a, 10/12/2026 |
