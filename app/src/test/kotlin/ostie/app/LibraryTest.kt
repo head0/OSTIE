@@ -149,6 +149,8 @@ class LibraryTest {
     }
 
     private val did = mutableListOf<String>()
+    private var layersNow =
+        MapLayers(MapViewMode.MAP, alpha = 50, grid = true, relief = true, contours = true, hasPhoto = true)
     private val lib =
         LibraryController(
             { session },
@@ -197,6 +199,16 @@ class LibraryTest {
 
                 override fun hiddenChanged() {
                     did += "redraw"
+                }
+
+                override fun layers() = layersNow
+
+                override fun setLayers(l: MapLayers) {
+                    layersNow = l
+                }
+
+                override fun keepArea() {
+                    did += "keep"
                 }
             },
         )
@@ -266,5 +278,41 @@ class LibraryTest {
         keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
         keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
         assertEquals(listOf("maps", "all"), did)
+    }
+
+    @Test
+    fun I3_theMapPanelWithKeysOnly() {
+        lib.openLayers()
+        assertEquals(LibraryScreen.Layers, lib.screen)
+        // The see-through photo, then its percent appears under it.
+        keys(
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+        )
+        assertEquals(MapViewMode.SEE_THROUGH, layersNow.view)
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_RIGHT)
+        assertEquals(60, layersNow.alpha)
+        repeat(9) { keys(KeyEvent.KEYCODE_DPAD_LEFT) }
+        assertEquals(10, layersNow.alpha)
+        keys(KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(20, layersNow.alpha)
+        // Grid, relief, contours: yes or no at each press.
+        keys(
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+            KeyEvent.KEYCODE_DPAD_DOWN,
+            KeyEvent.KEYCODE_DPAD_CENTER,
+        )
+        assertFalse(layersNow.grid)
+        assertFalse(layersNow.relief)
+        assertTrue(layersNow.contours)
+        // Keep this area, All my maps.
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        keys(KeyEvent.KEYCODE_DPAD_DOWN, KeyEvent.KEYCODE_DPAD_CENTER)
+        assertEquals(listOf("keep", "maps"), did)
+        keys(KeyEvent.KEYCODE_BACK)
+        assertNull(lib.screen)
     }
 }

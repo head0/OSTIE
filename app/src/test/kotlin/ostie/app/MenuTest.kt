@@ -12,7 +12,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class MenuTest {
-    private fun titles(expert: Boolean) = menuGroups(expert).map { it.actions }
+    private fun titles() = menuGroups().map { it.actions }
 
     @Test
     fun D59_theMenuHasThreeGroupsInOrderWithTheLinesOfD59() {
@@ -21,9 +21,10 @@ class MenuTest {
                 listOf(
                     BuiltinModules.RECENTER,
                     BuiltinModules.SEARCH,
+                    BuiltinModules.MAP_PANEL,
+                    BuiltinModules.NEXT_VIEW,
                     BuiltinModules.CHOOSE_MAP,
                     BuiltinModules.NEXT_MAP,
-                    BuiltinModules.GRID,
                 ),
                 listOf(
                     BuiltinModules.DROP_POINT,
@@ -33,23 +34,20 @@ class MenuTest {
                     BuiltinModules.TRACK,
                 ),
                 listOf(
+                    BuiltinModules.GRID,
                     BuiltinModules.POSITION_FORMATS,
                     BuiltinModules.THEME,
-                    BuiltinModules.EXPERT_MODE,
                     BuiltinModules.LOCK_SCREEN,
                 ),
             )
-        assertEquals(expected, titles(expert = true))
-        assertEquals(listOf("Map", "Points and measures", "Settings"), menuGroups(true).map { english(it.title) })
+        assertEquals(expected, titles())
+        assertEquals(listOf("Map", "Points and measures", "Settings"), menuGroups().map { english(it.title) })
     }
 
     @Test
-    fun D56_theLockScreenLineIsThereOnlyInExpertMode() {
-        assertTrue(BuiltinModules.LOCK_SCREEN in menuActions(expert = true))
-        assertFalse(BuiltinModules.LOCK_SCREEN in menuActions(expert = false))
-        // The other lines are the same, and the settings group is not left empty.
-        assertEquals(menuActions(true) - BuiltinModules.LOCK_SCREEN, menuActions(false))
-        assertEquals(3, menuGroups(false).size)
+    fun D72_noExpertLineAndTheLockScreenLineForEveryone() {
+        assertTrue(BuiltinModules.LOCK_SCREEN in menuActions())
+        assertFalse(menuActions().any { it.contains("expert") })
     }
 
     @Test
@@ -61,9 +59,9 @@ class MenuTest {
                 .values
                 .map { it.id }
         // Only the menu itself has no line of its own.
-        assertEquals(emptyList(), onButtons - menuActions(true).toSet() - BuiltinModules.MENU)
+        assertEquals(emptyList(), onButtons - menuActions().toSet() - BuiltinModules.MENU)
         // Volume − has its line, and says nothing of "coming" any more.
-        assertTrue(BuiltinModules.NEXT_MAP in onButtons)
+        assertTrue(BuiltinModules.NEXT_VIEW in onButtons)
         assertNull(string("values", "coming_display_modes"))
         assertNull(string("values-fr", "coming_display_modes"))
     }
@@ -71,7 +69,7 @@ class MenuTest {
     @Test
     fun D59_everyLabelFitsOnOneLineInBothLanguagesAndBothStates() {
         for (dir in listOf("values", "values-fr")) {
-            for (action in menuActions(true)) {
+            for (action in menuActions()) {
                 for (state in states()) {
                     val line = menuLine(action, state)
                     val text = string(dir, name(line.label))
@@ -83,7 +81,7 @@ class MenuTest {
                     )
                 }
             }
-            for (group in menuGroups(true)) {
+            for (group in menuGroups()) {
                 val title = string(dir, name(group.title))
                 assertNotNull(title, dir)
                 assertTrue(title.length <= MENU_LINE_MAX, "$dir: \"$title\"")
@@ -93,9 +91,9 @@ class MenuTest {
 
     @Test
     fun D59_aSettingShowsItsStateAndKeepsItsLabel() {
-        for (action in listOf(BuiltinModules.GRID, BuiltinModules.EXPERT_MODE, BuiltinModules.LOCK_SCREEN)) {
-            val on = menuLine(action, MenuState(grid = true, expert = true, lockScreen = true))
-            val off = menuLine(action, MenuState(grid = false, expert = false, lockScreen = false))
+        for (action in listOf(BuiltinModules.GRID, BuiltinModules.LOCK_SCREEN)) {
+            val on = menuLine(action, MenuState(grid = true, lockScreen = true))
+            val off = menuLine(action, MenuState(grid = false, lockScreen = false))
             assertEquals(on.label, off.label, action)
             assertNotNull(on.state, action)
             assertNotNull(off.state, action)
@@ -111,12 +109,13 @@ class MenuTest {
 
     @Test
     fun D59_leftAndRightMoveToTheNeighbouringGroupOnTheSameRow() {
-        val groups = menuGroups(expert = true) // 5, 5, 4 lines: flat indexes 0..4, 5..9, 10..13
-        assertEquals(6, menuAcross(groups, 1, +1))
-        assertEquals(1, menuAcross(groups, 6, -1))
-        assertEquals(13, menuAcross(groups, 9, +1), "the last row of a shorter group")
+        val groups = menuGroups() // 6, 5, 4 lines: flat indexes 0..5, 6..10, 11..14
+        assertEquals(7, menuAcross(groups, 1, +1))
+        assertEquals(1, menuAcross(groups, 7, -1))
+        assertEquals(10, menuAcross(groups, 5, +1), "the last row of a shorter group")
+        assertEquals(14, menuAcross(groups, 10, +1), "the last row of a shorter group")
         assertEquals(0, menuAcross(groups, 0, -1), "nothing left of the first group")
-        assertEquals(13, menuAcross(groups, 13, +1), "nothing right of the last group")
+        assertEquals(14, menuAcross(groups, 14, +1), "nothing right of the last group")
     }
 
     // --- Gamepad letters (D-59) ---
@@ -157,7 +156,6 @@ class MenuTest {
                 measuring = true,
                 tracking = true,
                 grid = false,
-                expert = true,
                 lockScreen = true,
                 theme = Theme.RED_NIGHT,
             ),
