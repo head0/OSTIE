@@ -35,6 +35,10 @@ jobs:
           "$RUNNER_TEMP/vectors/bin/pip" install --quiet -r tools/protocol/requirements.txt
           "$RUNNER_TEMP/vectors/bin/python" tools/protocol/make_vectors.py --check
 
+      # The vectors of the text to paste must be exactly what their script makes (ADR 0006).
+      - name: Text-to-paste vectors match their script
+        run: python3 tools/paste/make_vectors.py --check
+
       # The light world map ships inside the app (D-23). Rebuilt once a month, kept in the cache otherwise.
       - name: Month of the world map
         id: month

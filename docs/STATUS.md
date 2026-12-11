@@ -120,6 +120,7 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 ## Open questions for Hugo
 
 - **Settled on 11/12/2026:** the map gets a real night style (D-77, block N1; the veil stays until then); the text to paste is designed for SMS, Rattlegram or a mesh later (D-78, block X1). The name OSTIE stays for now: Hugo has not decided (proposals of 10/12/2026: Jalon, Vallon, Ubac). The APK of `main` at e60bb15 is on the Galaxy S7 since 11/12/2026; nothing tried yet.
+- **Block X1, the text to paste: the study is done, Hugo picks** ([ADR 0006](adr/0006-text-to-paste.md), proposed 11/12/2026). His answers before it: positions to 1 m, an element already on the phone is skipped, tracks go lightened (two actions: *send everything*, *choose*), no notes. To decide: the five picks of its first table, the marker `OST1` if the app is renamed, and pasting an element marked private. Ten points take 2 SMS. No code until he picks.
 - **Still open:** are the eyes of the lists (an object hidden from the map) kept after a restart? Today they are not.
 - **Block I2: should the eyes (*On the map* yes/no) be kept after a restart?** Today they live in memory only and everything shows again at the next start. Keeping them is a new field: in the session (it would then travel with shared objects) or in a settings file of the phone (it would not). Not coded until Hugo picks, since a stored field is hard to take back.
 
@@ -139,7 +140,7 @@ Settled on 09/12/2026: the maps come first, by whole regions with relief, and no
 
 ## Next
 
-**Since D-69 (10/12/2026), which replaces the order written below:** the plan is [`PLAN-phase2.md`](PLAN-phase2.md), one block per session, each waiting for Hugo's word to start. **Next: block 2**, the track recorded with the screen off and shown again (F-02); then C5, C3, C9 (more map, F-27); then the routing study R0 and the places study P0, each ending in an ADR Hugo picks from. Hugo's checks on the Galaxy S7 listed under *Not verified* still stand. The interface block waits for his validation of the mock-up (D-62, D-70 to D-72). **Since D-74 (10/12/2026, evening): the interface first**, blocks I1 to I4 then L1 (`PLAN-phase2.md`), before block 2; I1 to I4 and L1a are merged, L1b is done in code. **Then the night stops:** X1 (the text to paste) and block 2 wait for Hugo.
+**Since D-69 (10/12/2026), which replaces the order written below:** the plan is [`PLAN-phase2.md`](PLAN-phase2.md), one block per session, each waiting for Hugo's word to start. **Next: block 2**, the track recorded with the screen off and shown again (F-02); then C5, C3, C9 (more map, F-27); then the routing study R0 and the places study P0, each ending in an ADR Hugo picks from. Hugo's checks on the Galaxy S7 listed under *Not verified* still stand. The interface block waits for his validation of the mock-up (D-62, D-70 to D-72). **Since D-74 (10/12/2026, evening): the interface first**, blocks I1 to I4 then L1 (`PLAN-phase2.md`), before block 2; I1 to I4 and L1a are merged, L1b is done in code. **Then the night stops:** X1 (the text to paste) and block 2 wait for Hugo. The X1 study is written (ADR 0006); its code waits for his pick.
 
 History, kept as it was written:
 
