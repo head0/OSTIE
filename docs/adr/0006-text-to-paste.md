@@ -1,6 +1,6 @@
 # ADR 0006 — Elements as a text to paste
 
-**Status:** proposed · 11/12/2026 · for F-30, D-75, D-78 (block X1)
+**Status:** accepted by Hugo on 11/12/2026 (D-80) · written 11/12/2026 · for F-30, D-75, D-78 (block X1)
 
 ## In one table
 

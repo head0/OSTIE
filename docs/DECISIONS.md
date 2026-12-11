@@ -516,3 +516,15 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 **Context:** D-75 plans mission elements exported and imported as a text to paste (F-30, block X1), with a study of the format first.
 **Choice (Hugo):** the text will end up carried by SMS, by Rattlegram over a walkie-talkie or by a mesh radio. The study of X1 takes this as a constraint from the start: short, plain characters that survive an SMS and a copy by hand, cut in numbered pieces when it is long, each piece checked. The message size of the shelved protocol (172 bytes, `docs/protocol/`) is the reference for a piece.
 **Limits:** this is a constraint on the format only. No transport is coded: the user carries the text (D-75), team mode stays shelved (D-67).
+
+### D-79 — The default map: regions picked in a list, six countries to start, the most detail, contours every 5 m where possible · accepted · 11/12/2026
+**Choice (Hugo):**
+1. Maps are got by **picking regions in a list**, country by country, as the OpenStreetMap-based apps do. That list is the default way to have a map.
+2. **To start with:** France, Benelux (Belgium, the Netherlands, Luxembourg), Germany, Switzerland, Italy, Spain.
+3. Every region is the **OSTIE topographic map**: the most detail the open data allows, in the one style already set (D-52), with hillshade and **contours every 5 m where an open elevation model allows it, every 10 m otherwise**. Source of the base map: BD TOPO in France, OpenStreetMap elsewhere, or better open national data where a study finds some.
+4. **One's own maps come second:** whoever wants adds their own (F-24 to F-26), but the default is this map.
+**What it changes:** F-27 names the six countries and the contour rule. Blocks C5 (France), C3 and C9 (other countries) carry it; C9 starts with a study per country (elevation source and its licence, contour interval reached, size and build time of a region, how regions are cut), and Hugo picks before the builds. The order of D-69 is unchanged until he says otherwise.
+
+### D-80 — The format of the text to paste is accepted (ADR 0006) · accepted · 11/12/2026
+**Choice (Hugo):** the five picks of [ADR 0006](adr/0006-text-to-paste.md) are accepted as a whole, with his answers of the same day (positions to 1 m, an element already on the phone is skipped, notes stay on the phone, tracks go lightened, two actions *send everything* and *choose what to send*). "Valide le code": the second half of block X1, the code, can start.
+**With it (the orchestrator's reading of the ADR's two open points, for Hugo to reverse with a word):** the marker `OST1` is the name of the format and stays whatever the app is called; an element marked private can be pasted, the mark being ignored while F-17 is shelved (D-68).
