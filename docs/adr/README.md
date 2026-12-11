@@ -25,3 +25,9 @@ Longer records for decisions that are expensive to reverse: options, trade-offs,
 | No. | Decision | Proposal |
 | --- | --- | --- |
 | [0005](0005-maps-from-outside.md) | Maps from outside the catalogue: imagery, other servers, maps made on a computer | Open aerial photos already work as a source added by its address; build the opening of a source file and of an MBTiles file; no imagery in the catalogue; nothing for Google |
+
+## Proposed on 11/12/2026
+
+| No. | Decision | Proposal |
+| --- | --- | --- |
+| [0006](0006-text-to-paste.md) | Elements as a text to paste (F-30, D-75, D-78) | Capitals and digits (Crockford base32) after the marker `OST1`; Protocol Buffers in columns, positions to 1 m as differences; pieces of at most 160 characters (one SMS), each with a 4-symbol check; preview, duplicates skipped, the receiving phone is the creator |
