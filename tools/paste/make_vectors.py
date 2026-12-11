@@ -78,8 +78,8 @@ def encode(elements: list, scale: int = 100_000) -> bytes:
         names += varint(2 << 3 | 2) + varint(len(e.get("name", "").encode())) + e.get("name", "").encode()
         if e["kind"] == "poi":
             styles.append(SYMBOLS.index(e.get("symbol", "point")))
-            if e.get("symbol") == "custom":
-                glyphs += field_bytes(6, e["glyph"].encode())
+            if e.get("symbol") == "custom":  # written even when empty, so the glyphs stay in step
+                glyphs += varint(6 << 3 | 2) + varint(len(e["glyph"].encode())) + e["glyph"].encode()
         else:
             styles.append(COLOURS.index(e.get("colour", "red")))
             counts.append(len(e["points"]))
