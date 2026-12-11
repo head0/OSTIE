@@ -32,6 +32,8 @@ tasks.withType<Test>().configureEach {
     val protocolDir = rootProject.file("docs/protocol")
     inputs.dir(protocolDir)
     systemProperty("ostie.protocolDir", protocolDir.path)
+    // PasteVectorsTest reads the vectors of ADR 0006.
+    inputs.file(rootProject.file("tools/paste/vectors.json")).withPathSensitivity(PathSensitivity.RELATIVE)
     // ObjectsFormatDocTest reads this page: a change to it alone must run the tests again.
     inputs.file(rootProject.file("docs/formats/objects.md")).withPathSensitivity(PathSensitivity.RELATIVE)
 }

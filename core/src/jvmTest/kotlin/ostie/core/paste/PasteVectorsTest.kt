@@ -1,0 +1,90 @@
+package ostie.core.paste
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import ostie.core.Colours
+import ostie.core.PointSymbols
+import ostie.core.grid.LatLon
+import java.io.File
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.fail
+
+/** ADR 0006: the writer and the reader reproduce `tools/paste/vectors.json`, made by its Python script. */
+class PasteVectorsTest {
+    private val vectors: JsonObject = Json.parseToJsonElement(findVectors().readText()).jsonObject
+    private val example = vectors.getValue("example").jsonObject
+
+    private fun findVectors(): File {
+        var dir: File? = File("").absoluteFile
+        while (dir != null) {
+            val candidate = File(dir, "tools/paste/vectors.json")
+            if (candidate.isFile) return candidate
+            dir = dir.parentFile
+        }
+        fail("tools/paste/vectors.json not found above ${File("").absolutePath}")
+    }
+
+    private fun strings(
+        key: String,
+        from: JsonObject = vectors,
+    ): List<String> = from.getValue(key).jsonArray.map { it.jsonPrimitive.content }
+
+    private fun elements(key: String): List<PasteElement> =
+        example.getValue(key).jsonArray.map { e ->
+            val o = e.jsonObject
+
+            fun text(k: String) = o[k]?.jsonPrimitive?.content
+            PasteElement(
+                kind = text("kind")!!,
+                name = text("name")!!,
+                points =
+                    (o.getValue("points") as JsonArray).map { p ->
+                        LatLon(
+                            p.jsonArray[0]
+                                .jsonPrimitive.content
+                                .toDouble(),
+                            p.jsonArray[1]
+                                .jsonPrimitive.content
+                                .toDouble(),
+                        )
+                    },
+                symbol = text("symbol") ?: PointSymbols.POINT,
+                colour = text("colour") ?: Colours.DEFAULT,
+                glyph = text("glyph"),
+            )
+        }
+
+    @Test
+    fun F30_theTablesAreInTheOrderOfTheVectors() {
+        assertEquals(strings("symbols"), PasteFormat.symbols)
+        assertEquals(strings("colours"), PasteFormat.colours)
+        assertEquals(strings("kinds"), PasteFormat.kinds)
+        assertEquals(vectors.getValue("alphabet").jsonPrimitive.content, PasteFormat.ALPHABET)
+    }
+
+    @Test
+    fun F30_theExampleIsWrittenByteForByte() {
+        val payload = PasteFormat.encode(elements("elements"))
+        assertEquals(
+            example.getValue("payload_hex").jsonPrimitive.content,
+            payload.joinToString("") { "%02x".format(it) },
+        )
+        assertEquals(example.getValue("text_id").jsonPrimitive.content, PasteFormat.textId(payload))
+        assertEquals(strings("pieces", example), PasteFormat.cut(payload))
+        assertEquals(strings("pieces_of_40_bytes", example), PasteFormat.cut(payload, pieceBytes = 40))
+    }
+
+    @Test
+    fun F30_theExampleReadsBackAsTheDecodedElements() {
+        val expected = elements("decoded")
+        for (pieces in listOf(strings("pieces", example), strings("pieces_of_40_bytes", example).reversed())) {
+            val result = PasteReader().paste(pieces.joinToString("\n"))
+            assertEquals(PasteResult.Complete(expected, unreadable = 0), result)
+        }
+    }
+}
