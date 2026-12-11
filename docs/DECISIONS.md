@@ -506,3 +506,13 @@ Statuses: **accepted**, **proposed** (to be validated), **replaced**.
 2. The readouts are those useful on a hike, a hunt or a reconnaissance: slope at the crosshair, back bearing, angles in mils, sunrise, sunset, moon, estimated walking time. Each is off until chosen.
 3. The accent colour can be chosen among five. In his words it is a gadget: it sits at the very bottom of Settings.
 **Scope:** drawn in the mock-up and validated with it. A mission is close to the sessions of F-16, which D-68 parks: drawing it does not put it in the plan.
+
+### D-77 — A real map style for the night · accepted · 11/12/2026
+**Context:** block I1 gave the night and red night themes a dark veil over the day map; in red night the map's details are faint. Two other ways were on the table: night colours in the map style, or a colour filter on the map view (slower, not measured on the Galaxy S7).
+**Choice (Hugo):** "on va faire un vrai style pour la nuit": the map gets its own night colours, in the style. The veil stays until that block lands.
+**What it means:** a block N1 in the plan. The style is one (D-52), so its night colours are copied to `OSTIE-Maps` like block M3 did. Red night is drawn from the same night style. Image maps (photos) cannot be recoloured and keep a veil.
+
+### D-78 — The text to paste is made to travel by SMS, Rattlegram or a mesh later · accepted · 11/12/2026
+**Context:** D-75 plans mission elements exported and imported as a text to paste (F-30, block X1), with a study of the format first.
+**Choice (Hugo):** the text will end up carried by SMS, by Rattlegram over a walkie-talkie or by a mesh radio. The study of X1 takes this as a constraint from the start: short, plain characters that survive an SMS and a copy by hand, cut in numbered pieces when it is long, each piece checked. The message size of the shelved protocol (172 bytes, `docs/protocol/`) is the reference for a piece.
+**Limits:** this is a constraint on the format only. No transport is coded: the user carries the text (D-75), team mode stays shelved (D-67).

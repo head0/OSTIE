@@ -119,6 +119,8 @@ Plan: [`PLAN-phase1.md`](PLAN-phase1.md). Core and transport: 170 tests pass (ru
 
 ## Open questions for Hugo
 
+- **Settled on 11/12/2026:** the map gets a real night style (D-77, block N1; the veil stays until then); the text to paste is designed for SMS, Rattlegram or a mesh later (D-78, block X1). The name OSTIE stays for now: Hugo has not decided (proposals of 10/12/2026: Jalon, Vallon, Ubac). The APK of `main` at e60bb15 is on the Galaxy S7 since 11/12/2026; nothing tried yet.
+- **Still open:** are the eyes of the lists (an object hidden from the map) kept after a restart? Today they are not.
 - **Block I2: should the eyes (*On the map* yes/no) be kept after a restart?** Today they live in memory only and everything shows again at the next start. Keeping them is a new field: in the session (it would then travel with shared objects) or in a settings file of the phone (it would not). Not coded until Hugo picks, since a stored field is hard to take back.
 
 - **Planned on 10/12/2026 (D-75, F-30):** mission elements exported and imported as a text to paste; its block comes after lines and areas, and starts with a short study of the format that Hugo picks from.
