@@ -1,3 +1,8 @@
+> [!IMPORTANT]
+> **This first version of OSTIE is paused.** Nothing new is added here. Development continues in **OSTIE2**: https://github.com/head0/OSTIE2
+>
+> **Cette première version d'OSTIE est mise en pause.** Rien de nouveau n'est ajouté ici. Le développement continue dans **OSTIE2** : https://github.com/head0/OSTIE2
+
 <div align="center">
 
 # OSTIE
